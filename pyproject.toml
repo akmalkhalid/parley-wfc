@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parley-wfc"
+version = "1.0.0"
+description = "PARLEY: Agentic Wave Function Collapse through Homogeneous Agent Negotiation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Mohd Nor Akmal Khalid"}]
+dependencies = ["numpy>=1.23", "scipy>=1.9", "matplotlib>=3.5"]
+
+[tool.setuptools]
+packages = ["pcg"]
