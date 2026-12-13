@@ -41,3 +41,26 @@ python journal/wp1/verify_theory.py --quick                    # ~1 min version
 cd journal/wp1 && latexmk -pdf theory.tex                      # builds theory.pdf, 0 overfull boxes
 python journal/wp0/build_baseline_record.py                    # WP0 still 13/13 after the cap fix
 ```
+
+## Follow-up (13 Dec, evening): Stage A rules and the temperature range
+
+Scripts: `phase_a_rules.py` (6 decision rules for Stage A, WFC and noisy
+drafts), `tau_range.py` (tau sweep with the clamp, without it, and with
+Stage A off). Logs and JSON are in this folder and `results/`.
+
+1. **Stage A is close to vacuous in the dungeon domain.** It learns tile-level
+   adjacency from the 8x8 example, and that example lets walls and floors
+   touch in every direction. Imperfect agreement occurs only next to enemy
+   tiles, so Stage A changes about 21 cells per level and raises its own
+   utility by +0.004 at most. No rule (current, ID priority, random priority,
+   majority vote, DSA, central overseer) changes fitness or validity, and no
+   rule ever lowered the shared utility on these drafts.
+2. **Stage A lowers diversity.** With Stage A off, diversity at tau = 0 is
+   0.513 instead of 0.418, at the same fitness (0.920). Most of the
+   "quality-diversity knob" in the conference paper comes from concessions
+   switching Stage A off as tau rises; Stages B and C alone move diversity
+   only from 0.513 to 0.527.
+3. **Removing the clamp gives no infinite values.** With p = 0.3*tau
+   unclamped, every agent concedes once tau > 3.33, Stage A commits nothing,
+   and results equal "Stage A off". The softmax rule tends to uniform choice
+   over the feasible set as tau grows (finite at tau = 100).

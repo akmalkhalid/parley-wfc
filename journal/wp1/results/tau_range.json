@@ -1,0 +1,202 @@
+{
+  "0.0": {
+    "clamped": {
+      "diversity": 0.4183818247126437,
+      "fitness": 0.9200065402950035,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.41814834770114945,
+      "fitness": 0.9200065402950035,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5127334770114943,
+      "fitness": 0.9200325543030302,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "0.5": {
+    "clamped": {
+      "diversity": 0.4260955459770115,
+      "fitness": 0.9152793693310257,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.4274245689655172,
+      "fitness": 0.9149407245890951,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5190104166666667,
+      "fitness": 0.9097835182299269,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "1.0": {
+    "clamped": {
+      "diversity": 0.4285650143678161,
+      "fitness": 0.9079135564717776,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.42367097701149425,
+      "fitness": 0.9090161892183821,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5200520833333333,
+      "fitness": 0.897860558029324,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "2.0": {
+    "clamped": {
+      "diversity": 0.4323096264367816,
+      "fitness": 0.9009500802376309,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.44104705459770116,
+      "fitness": 0.9027771420919329,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5223239942528736,
+      "fitness": 0.8974863596125849,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "3.0": {
+    "clamped": {
+      "diversity": 0.48693426724137934,
+      "fitness": 0.9038004360033071,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.507201867816092,
+      "fitness": 0.8995700894508121,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5230423850574712,
+      "fitness": 0.8966933032118586,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "3.5": {
+    "clamped": {
+      "diversity": 0.49292385057471266,
+      "fitness": 0.9065591891673144,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.5204561781609195,
+      "fitness": 0.900470568339372,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5222880747126437,
+      "fitness": 0.8933777947700337,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "4.0": {
+    "clamped": {
+      "diversity": 0.49064295977011496,
+      "fitness": 0.9021453517354393,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.5203035201149425,
+      "fitness": 0.9039417625343644,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5218301005747127,
+      "fitness": 0.8972786964019226,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "6.0": {
+    "clamped": {
+      "diversity": 0.4880387931034483,
+      "fitness": 0.9044003193664518,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.5182022270114942,
+      "fitness": 0.9081804182898316,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5254130747126436,
+      "fitness": 0.9002395201705995,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "10.0": {
+    "clamped": {
+      "diversity": 0.49335488505747127,
+      "fitness": 0.9019887056255994,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.5199353448275862,
+      "fitness": 0.9066352480861936,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5268318965517241,
+      "fitness": 0.9000990232838223,
+      "playable": 1.0,
+      "finite": true
+    }
+  },
+  "100.0": {
+    "clamped": {
+      "diversity": 0.4876257183908046,
+      "fitness": 0.8947622001703531,
+      "playable": 1.0,
+      "finite": true
+    },
+    "unclamped": {
+      "diversity": 0.5225844109195402,
+      "fitness": 0.9069423245864897,
+      "playable": 1.0,
+      "finite": true
+    },
+    "off": {
+      "diversity": 0.5266253591954023,
+      "fitness": 0.8935361048021805,
+      "playable": 1.0,
+      "finite": true
+    }
+  }
+}
