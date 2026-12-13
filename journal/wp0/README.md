@@ -30,7 +30,7 @@ ones reported.
 
 ```bash
 python journal/wp0/build_baseline_record.py; echo "exit=$?"    # expect 13/13 checks passed, exit=0
-git diff --stat journal/wp0/BASELINE_RECORD.md                  # expect no change after a clean re-run
+git diff --word-diff journal/wp0/BASELINE_RECORD.md             # expect only "Time per level" cells to change
 ```
 
 The fast methods are deterministic given their seeds, so their numbers
