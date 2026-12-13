@@ -4,3 +4,12 @@ __pycache__/
 .ipynb_checkpoints/
 results/*.json
 .DS_Store
+
+# LaTeX build files
+*.aux
+*.log
+!journal/**/verify_theory.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

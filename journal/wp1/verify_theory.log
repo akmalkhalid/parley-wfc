@@ -1,0 +1,9 @@
+PASS [Thm 1] every adversarial input repaired to a playable level, any tau, with or without Phase A  (1344/1344 runs; first failure: None)
+PASS [Lemma 2] Phase B reaches one region within k0 - 1 merges (checkerboard)  (largest k0 tested = 2048)
+PASS [Remark 1] the former fixed cap of 400 merges fails at 64x64 (regression guard)  (1617 regions left with cap 400)
+PASS [Remark 1] WFC drafts in the experiments never came near the old cap of 400  (8²: max 3, 16²: max 9, 32²: max 36, 48²: max 81, 64²: max 130)
+PASS [Prop 2] without Phase B, a level is unplayable exactly when the player's region has fewer than 3 cells  (30/30 seeds agree)
+PASS [Prop 1] Phase C places P, K, D validly on the smallest legal region (3 cells)
+PASS [Remark 3] Phase A concessions are identical for every tau >= 2.84 (p_concede = min(0.85, 0.3 tau) saturates)
+
+7/7 checks passed

@@ -1,0 +1,460 @@
+% WP1 -- Formal model and guarantees of PARLEY.
+% Standalone draft; the section body moves into the elsarticle manuscript in WP5.
+% Every numbered result is checked by journal/wp1/verify_theory.py (see Table 2).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Pass}{\pi}
+\newcommand{\Reg}{\mathcal{R}}
+\newcommand{\sel}{\sigma_\tau}
+\newcommand{\Feas}{F}
+\newcommand{\w}{\mathsf{w}}
+\newcommand{\f}{\mathsf{f}}
+\newcommand{\pl}{\mathsf{p}}
+\newcommand{\ke}{\mathsf{k}}
+\newcommand{\dr}{\mathsf{d}}
+\newcommand{\en}{\mathsf{e}}
+
+\title{PARLEY: formal model and guarantees\\[2pt]
+\large Draft of the theory section for the journal extension (WP1)}
+\author{Mohd Nor Akmal Khalid}
+\date{Draft of 13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We model PARLEY as a three-stage negotiation among identical cell agents and
+prove that its output is playable for every negotiation temperature, every
+initial level and every outcome of the local-repair stage. The guarantee rests
+on two facts: connectivity negotiation strictly reduces the number of regions
+at every merge, and every auction draws its winner from a non-empty feasible
+set, whatever the temperature. We bound the running time by
+$O(R_A n + k_0 n)$ for $n$ cells and $k_0$ initial regions, characterise the
+constraints the protocol enforces, and show that the connectivity stage is
+necessary: without it, a level fails exactly when the player lands in a region
+of fewer than three cells. Proving the guarantee exposed a fixed bound of 400
+merges in the reference implementation that invalidated it on adversarial
+inputs with more than 401 regions; the bound is now $n$.
+\end{abstract}
+
+%=====================================================================
+\section{Formal model}\label{sec:model}
+
+\paragraph{Levels.}
+Let $\G=(V,E)$ be the $H\times W$ grid graph with 4-neighbourhood, $n=|V|=HW$,
+and $N(i)$ the neighbours of cell $i$. A \emph{level} is a map
+$x\colon V\to\Sigma$ over a finite tile alphabet $\Sigma$. In the dungeon
+domain $\Sigma=\{\w,\f,\pl,\ke,\dr,\en\}$ (wall, floor, player, key, door,
+enemy). Tiles split into \emph{structural} tiles $\Sigma_S=\{\w,\f\}$, the
+\emph{unique entities} $U=\{\pl,\ke,\dr\}$ and the \emph{bounded entity}
+$\en$ with cap $m_\en$ ($m_\en=25$). A set $P\subseteq\Sigma$ of tiles is
+passable; for the dungeon $P=\Sigma\setminus\{\w\}$.
+
+\begin{definition}[Passable support, regions]
+The passable support of $x$ is $\Pass(x)=\{i\in V: x_i\in P\}$. Its regions
+$\Reg(x)$ are the connected components of the subgraph of $\G$ induced by
+$\Pass(x)$; $k(x)=|\Reg(x)|$. For $i\in\Pass(x)$, $R_x(i)$ is the region
+containing $i$.
+\end{definition}
+
+\begin{definition}[Playability]\label{def:playable}
+A level $x$ is \emph{playable} if (i) each $u\in U$ occupies exactly one cell,
+$c_u$, and (ii) $c_\ke$ and $c_\dr$ are reachable from $c_\pl$ within
+$\Pass(x)$. It is \emph{strongly valid} if, in addition, $k(x)=1$ and at most
+$m_\en$ cells hold $\en$.
+\end{definition}
+
+Playability is exactly the criterion used in all experiments
+(\texttt{zelda.evaluate}); strong validity is what PARLEY actually delivers.
+
+\begin{assumption}\label{ass:wall}
+(A1) The wall $\w$ is the only non-passable tile. (A2) $n\ge 3$.
+\end{assumption}
+
+(A1) holds for the dungeon and maze domains. It matters because connectivity
+negotiation opens corridors by turning walls into floor; a domain with several
+blocking tiles (e.g.\ water and lava) needs the carving rule extended to all of
+them. (A2) excludes degenerate grids that cannot hold three distinct entities.
+
+\paragraph{Agents and the contest rule.}
+Every cell $i$ hosts an agent $a_i$, and all agents run the same protocol
+(homogeneity). Each contest among agents, whether a local repair, a choice of
+corridor or an auction for an entity, is resolved by one rule. Given bids
+$b\in(\mathbb{R}\cup\{-\infty\})^m$ over $m$ candidates, let
+$\Feas(b)=\{j:b_j>-\infty\}$ be the feasible candidates and $z_j$ the
+z-scores of the feasible bids. The temperature-$\tau$ selection is
+\begin{equation}\label{eq:sigma}
+\sel(b)=
+\begin{cases}
+\arg\max_j b_j, & \tau=0,\\[2pt]
+j \text{ with probability } \dfrac{\mathbb{1}[j\in\Feas]\,e^{z_j/\tau}}
+{\sum_{l\in\Feas}e^{z_l/\tau}}, & \tau>0.
+\end{cases}
+\end{equation}
+For $\tau>0$ this is a logit quantal response with rationality $1/\tau$
+\cite{mckelvey1995}. Standardising the bids makes the rule scale-invariant, so
+one temperature means the same across contests whose bids live on different
+scales (distances, region sizes, path-length balance). In code, infeasible
+candidates carry the bid $-10^9$, and the rule is
+\texttt{\_softmax\_choice} (\texttt{parley.py}, l.~27--43).
+
+\begin{lemma}[Feasible support]\label{lem:support}
+If $\Feas(b)\neq\emptyset$, then $\sel(b)\in\Feas(b)$ for every $\tau\ge 0$
+and every random draw.
+\end{lemma}
+
+\begin{proof}
+For $\tau=0$ every feasible bid exceeds every infeasible one, so the arg max is
+feasible. For $\tau>0$ infeasible candidates get probability $0$. The
+normaliser is at least $1$, because the largest feasible z-score is shifted to
+$0$ and contributes $e^0=1$, and every term is at most $1$, so it is finite and
+positive and the implementation's fallback branch is never reached.
+\end{proof}
+
+Lemma~\ref{lem:support} is what makes the guarantee independent of $\tau$:
+temperature changes \emph{which} feasible candidate wins, never \emph{whether}
+the winner is feasible.
+
+\paragraph{The protocol.}
+PARLEY takes an initial level $x^0$, usually a WFC draft whose $U$-tiles have
+been reset to floor, and runs three stages (Algorithm~\ref{alg:parley}).
+
+\begin{algorithm}[t]
+\caption{PARLEY (dungeon domain)}\label{alg:parley}
+\KwIn{initial level $x^0$, temperature $\tau\ge0$, rounds $R_A$ (default 40)}
+$x\gets x^0$; replace every $U$-tile by $\f$\;
+\tcp{Stage A: local repair (MGM-style, structural tiles only)}
+\For{$r=1,\dots,R_A$}{
+  each agent on $\Sigma_S$ with imperfect neighbour agreement proposes its best tile and gain $g_i$\;
+  agents whose $g_i$ is not exceeded by a neighbour commit, each conceding with probability $\min(0.85,0.3\tau)$\;
+  \lIf{no agent committed}{\textbf{break}}
+}
+\lIf{$|\Pass(x)|<3$}{replace every $\w$ by $\f$}
+\tcp{Stage B: connectivity negotiation (region coalitions)}
+\While{$k(x)>1$}{
+  $T\gets$ largest region; $S\gets$ another region, chosen by $\sel$ on region sizes\;
+  open every wall on a shortest grid path from $S$ to $T$\;
+}
+\tcp{Stage C: resource negotiation (sequential auctions)}
+replace every $U$- and $\en$-tile by $\f$; $Q\gets\Pass(x)$\;
+$c_\pl\gets\sel(\text{distance to centroid over }Q)$\;
+$c_\dr\gets\sel(\text{path distance from }c_\pl\text{ over }Q\setminus\{c_\pl\}\text{ reachable from }c_\pl)$\;
+$c_\ke\gets\sel(-|\text{dist}(c_\pl,\cdot)-\text{dist}(c_\dr,\cdot)|\text{ over cells of }Q\setminus\{c_\pl,c_\dr\}\text{ reachable from both})$\;
+place $\pl,\ke,\dr$; place $\min(m_\en,\cdot)$ enemies on other cells of $Q$\;
+\Return{$x$}
+\end{algorithm}
+
+\paragraph{Correspondence with distributed constraint optimisation.}
+Stage~A is a distributed constraint optimisation problem
+\cite{fioretto2018}: variables $x_i\in\Sigma_S$, unary utility from the tile
+prior and binary utilities from the adjacency relation learned from the input
+example, solved by a maximum-gain-message rule \cite{maheswaran2004}. Stage~B
+is coalition formation \cite{shehory1998} in which regions are coalitions and
+each merge absorbs one coalition into the largest. Stage~C is a sequence of
+single-item auctions whose winner determination is $\sel$.
+
+%=====================================================================
+\section{Guarantees}\label{sec:guarantees}
+
+\subsection{Connectivity negotiation}
+
+\begin{lemma}[Monotone merging]\label{lem:merge}
+Under (A1), every iteration of Stage~B with $k(x)\ge2$ ends with
+$k(x')\le k(x)-1$ and $\Pass(x)\subseteq\Pass(x')$. Hence Stage~B stops with
+$k=1$ after at most $k_0-1$ merges, where $k_0$ is the number of regions on
+entry, and $k_0\le\lceil n/2\rceil$.
+\end{lemma}
+
+\begin{proof}
+Stage~B changes tiles only from $\w$ to $\f$, so the support can only grow and
+no region can split. The corridor is a shortest path in the full grid from a
+cell of $S$ to a cell of $T$. Every cell on it either already lies in
+$\Pass(x)$ or, by (A1), is a wall that becomes floor. Afterwards the path,
+$S$ and $T$ form one connected set, so at least two regions become one. The
+count therefore falls by at least one per merge. Cells of different regions
+are never adjacent, so one cell from each region gives an independent set of
+$\G$; a grid graph is bipartite with independence number $\lceil n/2\rceil$,
+which bounds $k_0$. (If $\Pass(x)=\emptyset$, which the guard before Stage~B
+rules out, one floor cell is created and $k=1$.)
+\end{proof}
+
+\begin{remark}[The fixed merge bound]\label{rem:cap}
+The reference implementation stopped Stage~B after a fixed 400 merges. By
+Lemma~\ref{lem:merge} this is enough only when $k_0\le401$. A checkerboard
+input has $k_0=n/2$ regions, which exceeds 401 from $32\times32$ upwards. With
+the fixed bound, a $64\times64$ checkerboard ended with 1{,}617 regions and was
+not playable. On WFC drafts the bound was never approached: the largest number
+of merges observed was 130, at $64\times64$. That is why every experiment was
+100\% valid. The bound is now $n$, which by Lemma~\ref{lem:merge} is never
+reached. This changes no reported result (all WP0 outputs are identical) but
+makes the guarantee unconditional.
+\end{remark}
+
+\subsection{Resource negotiation}
+
+\begin{proposition}[Sound auctions]\label{prop:auction}
+Suppose Stage~C starts from a level whose support $Q$ is one region with
+$|Q|\ge3$. Then for every $\tau\ge0$ it places $\pl,\ke,\dr$ on three distinct
+cells of $Q$, at most $m_\en$ enemies on further cells of $Q$, and leaves the
+support unchanged. The result is strongly valid.
+\end{proposition}
+
+\begin{proof}
+Stage~C first resets every $U$- and $\en$-tile to floor, so no unique entity
+remains anywhere and $\Pass$ is unchanged. The player's feasible set is $Q$.
+Because $Q$ is connected, every cell is reachable from $c_\pl$, so the door's
+feasible set is $Q\setminus\{c_\pl\}$, of size at least 2, and the key's is
+$Q\setminus\{c_\pl,c_\dr\}$, of size at least 1. By
+Lemma~\ref{lem:support} each winner is feasible, so the three cells are
+distinct cells of $Q$. Enemies are drawn without replacement from the remaining
+cells of $Q$ and capped at $m_\en$. All placed tiles are passable, so the
+support stays $Q$, one region, and $\ke,\dr$ are reachable from $\pl$.
+\end{proof}
+
+\begin{corollary}[More unique entities]\label{cor:entities}
+The argument extends verbatim to any set $U$ of unique entity types placed by
+sequential auctions with masked feasible sets: Stage~C succeeds for every
+$\tau$ whenever $|Q|\ge|U|$. For the dungeon, $|U|=3$ gives the threshold of
+three cells.
+\end{corollary}
+
+\subsection{Validity}
+
+\begin{theorem}[Validity for every temperature]\label{thm:validity}
+Under Assumption~\ref{ass:wall}, for every initial level $x^0$, every
+temperature $\tau\ge0$, every random seed, and with Stage~A enabled or
+disabled, PARLEY returns a strongly valid, hence playable, level.
+\end{theorem}
+
+\begin{proof}
+Stage~A rewrites only structural tiles, so its output is some level over
+$\Sigma$, about which nothing else is assumed. The guard that follows ensures
+$|\Pass(x)|\ge3$: if fewer than three cells are passable, every wall becomes
+floor and $|\Pass|=n\ge3$ by (A2). By Lemma~\ref{lem:merge}, Stage~B ends with
+a single region, and since it only adds cells the region still has at least
+three. Proposition~\ref{prop:auction} then applies.
+\end{proof}
+
+The proof never uses the input example, the WFC model or the outcome of
+Stage~A. Validity is therefore \emph{by construction}: it does not depend on
+how good the draft is, and Stage~A can only affect quality. This matches the
+ablation, where removing Stage~A changed neither validity nor fitness (0.920
+vs 0.920, $p=0.52$).
+
+\subsection{Necessity of connectivity negotiation}
+
+\begin{proposition}[Failure without Stage B]\label{prop:noB}
+If Stage~B is removed, PARLEY's output is playable if and only if
+$|R_x(c_\pl)|\ge3$ after the player is placed, for every $\tau$.
+\end{proposition}
+
+\begin{proof}
+($\Leftarrow$) Without Stage~B the door's feasible set is
+$R_x(c_\pl)\setminus\{c_\pl\}$ and the key's is
+$R_x(c_\pl)\setminus\{c_\pl,c_\dr\}$. Both are non-empty when the region has
+at least three cells, and the proof of Proposition~\ref{prop:auction} goes
+through inside that region.
+($\Rightarrow$) If the region has one cell, the door's feasible set is empty;
+if it has two, the key's is. An empty feasible set leaves every bid at
+$-10^9$, so the rule returns the first candidate in scan order. That cell
+either lies outside the player's region, and is then unreachable, or coincides
+with an already placed entity and overwrites it, breaking the exactly-one
+condition. Either way the level is not playable.
+\end{proof}
+
+At $\tau=0$ the player's auction favours cells far from the centroid of the
+support. That biases it towards small peripheral pockets, which is why removing
+Stage~B lowers playability to 53\% rather than slightly below 100\%. All 30
+seeds of the ablation agree with Proposition~\ref{prop:noB}.
+
+\subsection{Termination and complexity}
+
+\begin{theorem}[Termination and running time]\label{thm:complexity}
+PARLEY terminates on every input. With $n$ cells, $R_A$ local rounds and $k_0$
+regions on entry to Stage~B, it runs in time
+\[
+O\big(R_A\,n\,|\Sigma_S|\;+\;k_0\,n\;+\;n\big)\;\subseteq\;O(R_A n+n^2).
+\]
+\end{theorem}
+
+\begin{proof}
+Stage~A runs at most $R_A$ rounds, and each round evaluates every structural
+cell against $|\Sigma_S|$ candidates with four neighbours each. By
+Lemma~\ref{lem:merge}, Stage~B performs at most $k_0-1$ merges, each needing
+one region labelling and one breadth-first search, both $O(n)$. Stage~C runs
+two breadth-first searches and three selections over at most $n$ candidates,
+$O(n)$.
+\end{proof}
+
+Both terms are reached in practice. On WFC drafts $k_0$ is small (at most 130
+at $n=4096$), so the repair is close to linear: from $16^2$ to $64^2$ cells
+($16\times$ more) its time grew from 6\,ms to 306\,ms, about $n^{1.4}$. On a
+$64^2$ checkerboard ($k_0=2048$) the quadratic term dominates: 2{,}016 merges in
+7.5\,s.
+
+\begin{remark}[Stage A need not converge]\label{rem:mgm}
+The maximum-gain-message rule is monotone when ties between neighbours are
+broken by agent identity \cite{maheswaran2004}. The implementation lets tied
+neighbours commit together, so Stage~A can oscillate and is stopped by $R_A$.
+Validity is unaffected (Theorem~\ref{thm:validity}). Adding identity
+tie-breaking would make Stage~A a monotone anytime repair. It would also change
+the reported numbers, so it is a decision for the full experimental re-run, not
+a silent fix.
+\end{remark}
+
+\begin{remark}[Where the temperature saturates]\label{rem:saturation}
+In Stage~A, an agent concedes with probability $\min(0.85,0.3\tau)$. The
+probability stops rising at $\tau\approx2.83$, so Stage~A behaves identically
+for every $\tau\ge2.84$, and the verification suite confirms identical
+concession counts. Above that point only Stages~B and~C still respond to
+$\tau$, and their rule tends to uniform selection over the feasible set as
+$\tau\to\infty$. The diversity plateau between $\tau=3$ and $\tau=4$ is
+therefore largely an artefact of this clamp, not an emergent limit of
+negotiation. The journal should either remove the clamp or report the sweep
+over $\tau\in[0,3]$ and state the saturation.
+\end{remark}
+
+%=====================================================================
+\section{What the protocol can enforce}\label{sec:class}
+
+Theorem~\ref{thm:validity} and Corollary~\ref{cor:entities} together cover
+the following class of global constraints, for every temperature:
+\begin{enumerate}
+\item \textbf{Connectivity}: the passable support is a single region.
+\item \textbf{Exact cardinality}: each of $|U|$ unique entity types appears
+exactly once, provided the support has at least $|U|$ cells.
+\item \textbf{Bounded cardinality}: other entity types appear at most a given
+number of times.
+\item \textbf{Mutual reachability}: every pair of placed entities is connected
+within the support (implied by 1).
+\end{enumerate}
+
+\paragraph{Ordering is not yet enforced.} Definition~\ref{def:playable}, like
+the PCG benchmark it follows, counts the door as passable, so a path from the
+player to the key may run through the door. True lock-and-key semantics
+require the key to be reachable \emph{without} crossing the door. The current
+Stage~C does not guarantee this: if the door lands on a cut cell that isolates
+the player from every other cell, no admissible key exists. The next result
+shows that a small change to the door's auction is enough, and it is the basis
+of the multi-key lock-and-key domain in WP2.
+
+\begin{proposition}[Gated placement always exists]\label{prop:gate}
+Let $Q$ be connected with $|Q|\ge3$ and $c_\pl\in Q$. Then some
+$c_\dr\in Q\setminus\{c_\pl\}$ leaves the component of $c_\pl$ in
+$Q\setminus\{c_\dr\}$ with at least two cells. Consequently, if the door's
+feasible set is restricted to non-cut cells of $Q$ and the key's to the
+player's side of $Q\setminus\{c_\dr\}$, Stage~C enforces gated reachability for
+every $\tau$.
+\end{proposition}
+
+\begin{proof}
+Take a spanning tree of $Q$ rooted at $c_\pl$. Since $|Q|\ge2$ the root has a
+child, so the tree has a leaf $\ell\ne c_\pl$. Removing a leaf keeps a tree
+connected, so $Q\setminus\{\ell\}$ is connected and has $|Q|-1\ge2$ cells,
+including $c_\pl$. Setting $c_\dr=\ell$ makes the key's feasible set
+$Q\setminus\{c_\pl,\ell\}$, which is non-empty. More generally, for any
+non-cut cell $c_\dr\neq c_\pl$ the set $Q\setminus\{c_\dr\}$ is connected and
+has at least two cells, so the key's restricted feasible set
+$Q\setminus\{c_\pl,c_\dr\}$ is non-empty and lies entirely on the player's
+side. Non-cut cells other than $c_\pl$ always exist (every such leaf is one),
+so the restricted door auction has a non-empty feasible set, and
+Lemma~\ref{lem:support} completes the argument.
+\end{proof}
+
+For several keys and doors in a required order, applying the same argument
+door by door suggests a recursive version that partitions $Q$ into nested
+gated zones. Whether this always succeeds for $q$ key--door pairs, given only
+$|Q|\ge2q+1$, is open and will be settled together with the WP2
+implementation.
+
+%=====================================================================
+\section{Verification}\label{sec:verification}
+
+\Cref{tab:code} maps each result to the code it describes, and
+\cref{tab:checks} lists the checks in the verification script
+(\path{journal/wp1/verify_theory.py}), all of which pass.
+
+\begin{table}[h]
+\centering\small
+\caption{Where each result lives in the reference implementation
+(\texttt{pcg/parley.py}).}\label{tab:code}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Mechanism & Code \\
+\midrule
+Lemma~\ref{lem:support} & masked contest rule & \texttt{\_softmax\_choice}, l.~27--43\\
+Lemma~\ref{lem:merge}, Remark~\ref{rem:cap} & corridor carving, merge bound & \texttt{\_phase\_connect}, \texttt{\_carve\_path}\\
+Prop.~\ref{prop:auction}, Cor.~\ref{cor:entities} & masked sequential auctions & \texttt{\_phase\_resources}\\
+Theorem~\ref{thm:validity} & guard before Stage B & \texttt{generate}\\
+Remark~\ref{rem:mgm} & ties commit together & \texttt{\_phase\_local}\\
+Remark~\ref{rem:saturation} & concession clamp & \texttt{\_phase\_local}\\
+Prop.~\ref{prop:gate} & gated door auction & not yet implemented (WP2)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
+mode).}\label{tab:checks}
+\begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
+\toprule
+Result & Check & Outcome\\
+\midrule
+Theorem~\ref{thm:validity} & 7 adversarial inputs (checkerboard, all walls, all
+floor, isolated cells, noise at two densities, two-cell floor), sizes $8^2$ to
+$64^2$, $\tau\in\{0,\dots,10\}$, Stage~A on and off & 1{,}344/1{,}344 playable\\
+Lemma~\ref{lem:merge} & checkerboard up to $k_0=2048$: one region within $k_0-1$
+merges & pass\\
+Remark~\ref{rem:cap} & former bound of 400 fails at $64^2$ (regression guard);
+WFC drafts need at most 130 merges & pass\\
+Prop.~\ref{prop:noB} & without Stage B, failure $\Leftrightarrow$ player region
+$<3$ cells & 30/30 seeds\\
+Prop.~\ref{prop:auction} & three-cell supports, every $\tau$ & pass\\
+Remark~\ref{rem:saturation} & identical concessions for $\tau\ge2.84$ & pass\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\begin{thebibliography}{9}
+\bibitem{fioretto2018}
+F.~Fioretto, E.~Pontelli, W.~Yeoh.
+Distributed constraint optimization problems and applications: a survey.
+\emph{Journal of Artificial Intelligence Research} 61 (2018) 623--698.
+
+\bibitem{maheswaran2004}
+R.~T. Maheswaran, J.~P. Pearce, M.~Tambe.
+Distributed algorithms for DCOP: a graphical-game-based approach.
+In \emph{Proc.\ ISCA PDCS} (2004) 432--439.
+
+\bibitem{mckelvey1995}
+R.~D. McKelvey, T.~R. Palfrey.
+Quantal response equilibria for normal form games.
+\emph{Games and Economic Behavior} 10(1) (1995) 6--38.
+
+\bibitem{shehory1998}
+O.~Shehory, S.~Kraus.
+Methods for task allocation via agent coalition formation.
+\emph{Artificial Intelligence} 101(1--2) (1998) 165--200.
+\end{thebibliography}
+
+\end{document}

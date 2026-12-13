@@ -215,7 +215,13 @@ class PARLEY:
         return rounds, tot_commit, tot_defer
 
     # ---- Phase B : connectivity negotiation --------------------------------
-    def _phase_connect(self, grid, rng, max_merges=400, temp=0.0):
+    def _phase_connect(self, grid, rng, max_merges=None, temp=0.0):
+        # Every merge joins at least one region to the largest, so the region
+        # count falls by >= 1 per merge and at most H*W merges are ever needed
+        # (Lemma 2 in journal/wp1/theory.tex). The bound used to be a fixed 400,
+        # which broke validity on inputs with more than 401 initial regions.
+        if max_merges is None:
+            max_merges = grid.size
         merges = 0
         for _ in range(max_merges):
             mask = self._passable(grid)

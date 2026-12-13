@@ -1,0 +1,138 @@
+{
+  "checks": [
+    {
+      "result": "Thm 1",
+      "check": "every adversarial input repaired to a playable level, any tau, with or without Phase A",
+      "pass": true,
+      "detail": "1344/1344 runs; first failure: None"
+    },
+    {
+      "result": "Lemma 2",
+      "check": "Phase B reaches one region within k0 - 1 merges (checkerboard)",
+      "pass": true,
+      "detail": "largest k0 tested = 2048"
+    },
+    {
+      "result": "Remark 1",
+      "check": "the former fixed cap of 400 merges fails at 64x64 (regression guard)",
+      "pass": true,
+      "detail": "1617 regions left with cap 400"
+    },
+    {
+      "result": "Remark 1",
+      "check": "WFC drafts in the experiments never came near the old cap of 400",
+      "pass": true,
+      "detail": "8\u00b2: max 3, 16\u00b2: max 9, 32\u00b2: max 36, 48\u00b2: max 81, 64\u00b2: max 130"
+    },
+    {
+      "result": "Prop 2",
+      "check": "without Phase B, a level is unplayable exactly when the player's region has fewer than 3 cells",
+      "pass": true,
+      "detail": "30/30 seeds agree"
+    },
+    {
+      "result": "Prop 1",
+      "check": "Phase C places P, K, D validly on the smallest legal region (3 cells)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "result": "Remark 3",
+      "check": "Phase A concessions are identical for every tau >= 2.84 (p_concede = min(0.85, 0.3 tau) saturates)",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "data": {
+    "adversarial": {
+      "runs": 1344,
+      "valid": 1344,
+      "seconds": 85.10538101196289
+    },
+    "merges_on_wfc_drafts": {
+      "8": {
+        "max_merges": 3,
+        "mean_merges": 2.4
+      },
+      "16": {
+        "max_merges": 9,
+        "mean_merges": 8.0
+      },
+      "32": {
+        "max_merges": 36,
+        "mean_merges": 30.8
+      },
+      "48": {
+        "max_merges": 81,
+        "mean_merges": 73.2
+      },
+      "64": {
+        "max_merges": 130,
+        "mean_merges": 120.8
+      }
+    },
+    "concessions_by_tau": {
+      "2.0": [
+        28,
+        49,
+        21,
+        33,
+        40,
+        33,
+        42,
+        21,
+        39,
+        25
+      ],
+      "2.84": [
+        77,
+        92,
+        10,
+        68,
+        118,
+        114,
+        70,
+        108,
+        54,
+        52
+      ],
+      "3.0": [
+        77,
+        92,
+        10,
+        68,
+        118,
+        114,
+        70,
+        108,
+        54,
+        52
+      ],
+      "4.0": [
+        77,
+        92,
+        10,
+        68,
+        118,
+        114,
+        70,
+        108,
+        54,
+        52
+      ],
+      "10.0": [
+        77,
+        92,
+        10,
+        68,
+        118,
+        114,
+        70,
+        108,
+        54,
+        52
+      ]
+    }
+  },
+  "quick": false
+}
