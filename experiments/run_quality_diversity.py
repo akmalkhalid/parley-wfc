@@ -21,7 +21,7 @@ def main():
     seeds = [model.generate(H, W, np.random.default_rng(1000 + s), max_restarts=30)[0]
              for s in range(args.seeds)]
     out = {}
-    print(f"{'tau':>5}{'Play':>7}{'Fit':>7}{'Div':>7}{'Uniq':>7}{'Rounds':>8}{'Conc':>7}")
+    print(f"{'tau':>5}{'Play':>7}{'Fit':>7}{'Div':>7}{'Uniq':>7}{'Rounds':>8}{'Yield':>7}")
     for temp in args.temps:
         gs, ev, rounds, conc = [], [], [], []
         for s in range(args.seeds):

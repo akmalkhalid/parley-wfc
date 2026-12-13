@@ -1,9 +1,14 @@
 PASS [Thm 1] every adversarial input repaired to a playable level, any tau, with or without Phase A  (1344/1344 runs; first failure: None)
 PASS [Lemma 2] Phase B reaches one region within k0 - 1 merges (checkerboard)  (largest k0 tested = 2048)
 PASS [Remark 1] the former fixed cap of 400 merges fails at 64x64 (regression guard)  (1617 regions left with cap 400)
-PASS [Remark 1] WFC drafts in the experiments never came near the old cap of 400  (8²: max 3, 16²: max 9, 32²: max 36, 48²: max 81, 64²: max 130)
+PASS [Remark 1] WFC drafts in the experiments never came near the old cap of 400  (8²: max 4, 16²: max 14, 32²: max 46, 48²: max 107, 64²: max 184)
 PASS [Prop 2] without Phase B, a level is unplayable exactly when the player's region has fewer than 3 cells  (30/30 seeds agree)
 PASS [Prop 1] Phase C places P, K, D validly on the smallest legal region (3 cells)
-PASS [Remark 3] Phase A concessions are identical for every tau >= 2.84 (p_concede = min(0.85, 0.3 tau) saturates)
+PASS [Prop 3] Stage A objective strictly increases in every round with a commit  (120 rounds checked, WFC and noisy drafts, 16^2 and 32^2)
+PASS [Prop 3] no two agents sharing a 2x2 window ever move in the same round
+PASS [Prop 3] Stage A reaches a local optimum (no agent can gain) within the default 40 rounds  (max 5 rounds, mean 3.0)
+PASS [Remark 2] Stage A output is identical for every tau
+PASS [Remark 2] enemy count is the same function of support size for every tau
 
-7/7 checks passed
+11/11 checks passed
+exit 0

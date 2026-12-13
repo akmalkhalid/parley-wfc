@@ -4,17 +4,20 @@ A homogeneous, non-learning multi-agent negotiation layer that repairs a WFC
 output into a globally valid level. Every grid cell is an identical agent.
 Global structure emerges from negotiation at two scales:
 
-  Phase A -- local repair negotiation (maximum-gain-message rule): neighbouring
-             cell agents repair local incoherence; only the strictly dominant
-             agent commits, neighbours concede.
+  Phase A -- local repair negotiation (maximum-gain-message rule): each agent
+             scores itself by how many of the 2x2 windows covering it are
+             patterns learned by WFC; an agent commits its best tile only if
+             its gain beats every agent sharing a window with it (ties broken
+             by a fresh random priority), so the shared objective never falls.
   Phase B -- connectivity negotiation (coalition formation): region coalitions
              negotiate connective corridors until one traversable region remains.
   Phase C -- resource negotiation (auctions): agents bid to host the unique
              player/key/door; losers concede; enemies fill a bounded share.
 
-A single temperature tau turns each contest from an argmax (tau=0, deterministic)
-into a scale-invariant softmax over z-scored bids (tau>0, stochastic), giving a
-quality-diversity knob at constant validity.
+A single temperature tau turns each contest of Phases B and C from an argmax
+(tau=0, deterministic) into a scale-invariant softmax over z-scored bids
+(tau>0, stochastic). tau enters nowhere else, so validity holds for every tau
+(journal/wp1/theory.tex, Lemma 1 and Theorem 1).
 """
 import time
 from collections import deque
@@ -63,8 +66,21 @@ class PARLEY:
         counts = np.bincount(example.ravel(), minlength=self.num_tiles).astype(float)
         self.freq = counts / counts.sum()
 
-        # learn tile-level adjacency (periodic) : allowed[d][a, b]
+        # 2x2 patterns of the example (periodic, no symmetry: as the WFC model
+        # used throughout), encoded as integers for fast lookup
         H, W = example.shape
+        K = self.num_tiles
+        self._win_w = np.array([K ** 3, K ** 2, K, 1], dtype=np.int64)   # TL, TR, BL, BR
+        self.valid_win = np.zeros(K ** 4, dtype=bool)
+        for r in range(H):
+            for c in range(W):
+                code = (example[r, c] * K ** 3 + example[r, (c + 1) % W] * K ** 2
+                        + example[(r + 1) % H, c] * K + example[(r + 1) % H, (c + 1) % W])
+                self.valid_win[code] = True
+        self.prior_weight = 0.2
+
+        # tile-level adjacency (periodic) : allowed[d][a, b]; kept for reference
+        # and for the first released Phase A rule (see journal/wp1)
         self.allowed = [np.zeros((self.num_tiles, self.num_tiles), dtype=bool)
                         for _ in _DIRS]
         for r in range(H):
@@ -162,57 +178,80 @@ class PARLEY:
                 cur = prev[cur]
         return path
 
-    # ---- Phase A : local repair negotiation (MGM) --------------------------
-    def _phase_local(self, grid, rng, max_rounds=40, repair_thresh=1.0, temp=0.0):
+    # ---- Phase A : local repair negotiation (MGM over 2x2 patterns) ---------
+    def _window_scores(self, grid):
+        """For every cell and every structural tile t: the number of in-grid 2x2
+        windows covering the cell that are learned patterns when the cell holds
+        t (all other cells fixed). Returns (scores[t_idx], current_score)."""
         H, W = grid.shape
-        cand = self.struct_tiles
-        rounds = tot_commit = tot_defer = 0
+        g = grid.astype(np.int64)
+        code = (g[:-1, :-1] * self._win_w[0] + g[:-1, 1:] * self._win_w[1]
+                + g[1:, :-1] * self._win_w[2] + g[1:, 1:] * self._win_w[3])
+        corners = [(0, 0, 0), (0, 1, 1), (1, 0, 2), (1, 1, 3)]   # (dr, dc, weight idx)
+        cur = np.zeros((H, W))
+        for dr, dc, k in corners:
+            cur[dr:dr + H - 1, dc:dc + W - 1] += self.valid_win[code]
+        scores = []
+        for t in self.struct_tiles:
+            s = np.zeros((H, W))
+            for dr, dc, k in corners:
+                cell = g[dr:dr + H - 1, dc:dc + W - 1]
+                alt = code + (t - cell) * self._win_w[k]
+                s[dr:dr + H - 1, dc:dc + W - 1] += self.valid_win[alt]
+            scores.append(s)
+        return scores, cur
+
+    def _moore_max(self, a):
+        """Elementwise max over the 8 surrounding cells (outside = -inf)."""
+        H, W = a.shape
+        p = np.full((H + 2, W + 2), -np.inf)
+        p[1:-1, 1:-1] = a
+        out = np.full((H, W), -np.inf)
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if dr or dc:
+                    out = np.maximum(out, p[1 + dr:1 + dr + H, 1 + dc:1 + dc + W])
+        return out
+
+    def _phase_local(self, grid, rng, max_rounds=40):
+        """Maximum-gain-message repair. Agents sharing a 2x2 window are
+        neighbours (Moore neighbourhood); an agent with positive gain commits
+        iff its (gain, random priority) beats every neighbour's, so no two
+        neighbours move together and the shared objective strictly increases
+        in every round with a commit. Returns (rounds, commits, yields)."""
+        H, W = grid.shape
+        is_struct = np.isin(grid, self.struct_tiles)
+        prior = self.prior_weight * self.freq
+        rounds = tot_commit = tot_yield = 0
         for rounds in range(1, max_rounds + 1):
-            gains = np.full((H, W), -1.0)
+            scores, cur = self._window_scores(grid)
+            n_win = np.zeros((H, W))
+            for dr in (0, 1):
+                for dc in (0, 1):
+                    n_win[dr:dr + H - 1, dc:dc + W - 1] += 1
+            u_cur = cur + prior[grid]
+            best_gain = np.zeros((H, W))
             best_t = grid.copy()
-            for r in range(H):
-                for c in range(W):
-                    cur = grid[r, c]
-                    if cur not in cand:
-                        continue
-                    cur_u = self._neighbor_agreement(grid, r, c, cur)
-                    if cur_u >= repair_thresh - 1e-9:
-                        continue
-                    cur_u += 0.05 * self.freq[cur]
-                    best_g, bt = 0.0, cur
-                    for t in cand:
-                        if t == cur:
-                            continue
-                        u = self._neighbor_agreement(grid, r, c, t) + 0.05 * self.freq[t]
-                        if u - cur_u > best_g + 1e-9:
-                            best_g, bt = u - cur_u, t
-                    gains[r, c] = best_g
-                    best_t[r, c] = bt
-            committed = deferred = 0
-            new = grid.copy()
-            for r in range(H):
-                for c in range(W):
-                    g = gains[r, c]
-                    if g <= 1e-9:
-                        continue
-                    dominant = True
-                    for dr, dc in _DIRS:
-                        nr, nc = r + dr, c + dc
-                        if 0 <= nr < H and 0 <= nc < W and gains[nr, nc] > g + 1e-9:
-                            dominant = False
-                            break
-                    p_concede = 0.0 if temp <= 1e-9 else min(0.85, temp * 0.3)
-                    if dominant and rng.random() >= p_concede:
-                        new[r, c] = best_t[r, c]
-                        committed += 1
-                    elif dominant:
-                        deferred += 1
-            grid[:] = new
-            tot_commit += committed
-            tot_defer += deferred
-            if committed == 0:
+            for t, s in zip(self.struct_tiles, scores):
+                gain = s + prior[t] - u_cur
+                better = (gain > best_gain + 1e-9) & (grid != t)
+                best_gain = np.where(better, gain, best_gain)
+                best_t = np.where(better, t, best_t)
+            # only agents in an unlearned window negotiate
+            active = is_struct & (cur < n_win) & (best_gain > 1e-9)
+            gain = np.where(active, best_gain, -np.inf)
+            prio = rng.random((H, W))
+            # random priority only breaks (near-)ties; any strict order keeps neighbours
+            # from moving together, which is all monotonicity needs
+            key = np.where(active, gain + 1e-6 * prio, -np.inf)
+            movers = active & (key > self._moore_max(key))
+            n_move = int(movers.sum())
+            if n_move == 0:
                 break
-        return rounds, tot_commit, tot_defer
+            grid[movers] = best_t[movers]
+            tot_commit += n_move
+            tot_yield += int(active.sum()) - n_move
+        return rounds, tot_commit, tot_yield
 
     # ---- Phase B : connectivity negotiation --------------------------------
     def _phase_connect(self, grid, rng, max_merges=None, temp=0.0):
@@ -286,12 +325,8 @@ class PARLEY:
 
         remaining = [tuple(p) for p in pts if tuple(p) not in (player, key, door)]
         if n_enemies is None:
-            if temp > 1e-9:
-                hi = min(T.ZELDA_MAX_ENEMIES, max(2, int(0.25 * len(remaining))))
-                lo = max(1, min(int(0.03 * len(remaining)), hi - 1))
-                n_enemies = int(rng.integers(lo, hi + 1))
-            else:
-                n_enemies = max(1, int(0.12 * len(remaining)))
+            # independent of tau: tau acts only through the contest rule
+            n_enemies = max(1, int(0.12 * len(remaining)))
         n_enemies = min(n_enemies, len(remaining), T.ZELDA_MAX_ENEMIES)
         if n_enemies > 0 and remaining:
             idx = rng.choice(len(remaining), size=n_enemies, replace=False)
@@ -320,13 +355,14 @@ class PARLEY:
                     grid[grid == t] = T.Z_FLOOR
         r_local = n_commit = n_defer = 0
         if do_local:
-            r_local, n_commit, n_defer = self._phase_local(grid, rng, temp=temp)
+            r_local, n_commit, n_defer = self._phase_local(grid, rng)
         if self._passable(grid).sum() < 3:
             grid[grid == self.wall] = self.floor
         r_conn = self._phase_connect(grid, rng, temp=temp) if do_connect else 0
         if self.place_entities and resource_mode != "none":
             self._phase_resources(grid, rng, n_enemies=n_enemies,
                                   mode=resource_mode, temp=temp)
+        # "concessions": agents with a positive gain that yielded to a neighbour
         tel = {"local_rounds": r_local, "merges": r_conn,
                "commits": n_commit, "concessions": n_defer,
                "time": time.perf_counter() - t0}

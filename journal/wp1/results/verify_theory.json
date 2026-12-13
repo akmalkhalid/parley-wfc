@@ -22,7 +22,7 @@
       "result": "Remark 1",
       "check": "WFC drafts in the experiments never came near the old cap of 400",
       "pass": true,
-      "detail": "8\u00b2: max 3, 16\u00b2: max 9, 32\u00b2: max 36, 48\u00b2: max 81, 64\u00b2: max 130"
+      "detail": "8\u00b2: max 4, 16\u00b2: max 14, 32\u00b2: max 46, 48\u00b2: max 107, 64\u00b2: max 184"
     },
     {
       "result": "Prop 2",
@@ -37,8 +37,32 @@
       "detail": ""
     },
     {
-      "result": "Remark 3",
-      "check": "Phase A concessions are identical for every tau >= 2.84 (p_concede = min(0.85, 0.3 tau) saturates)",
+      "result": "Prop 3",
+      "check": "Stage A objective strictly increases in every round with a commit",
+      "pass": true,
+      "detail": "120 rounds checked, WFC and noisy drafts, 16^2 and 32^2"
+    },
+    {
+      "result": "Prop 3",
+      "check": "no two agents sharing a 2x2 window ever move in the same round",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "result": "Prop 3",
+      "check": "Stage A reaches a local optimum (no agent can gain) within the default 40 rounds",
+      "pass": true,
+      "detail": "max 5 rounds, mean 3.0"
+    },
+    {
+      "result": "Remark 2",
+      "check": "Stage A output is identical for every tau",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "result": "Remark 2",
+      "check": "enemy count is the same function of support size for every tau",
       "pass": true,
       "detail": ""
     }
@@ -47,91 +71,34 @@
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 85.10538101196289
+      "seconds": 66.96385765075684
     },
     "merges_on_wfc_drafts": {
       "8": {
-        "max_merges": 3,
-        "mean_merges": 2.4
+        "max_merges": 4,
+        "mean_merges": 3.2
       },
       "16": {
-        "max_merges": 9,
-        "mean_merges": 8.0
+        "max_merges": 14,
+        "mean_merges": 11.4
       },
       "32": {
-        "max_merges": 36,
-        "mean_merges": 30.8
+        "max_merges": 46,
+        "mean_merges": 42.6
       },
       "48": {
-        "max_merges": 81,
-        "mean_merges": 73.2
+        "max_merges": 107,
+        "mean_merges": 93.4
       },
       "64": {
-        "max_merges": 130,
-        "mean_merges": 120.8
+        "max_merges": 184,
+        "mean_merges": 163.8
       }
     },
-    "concessions_by_tau": {
-      "2.0": [
-        28,
-        49,
-        21,
-        33,
-        40,
-        33,
-        42,
-        21,
-        39,
-        25
-      ],
-      "2.84": [
-        77,
-        92,
-        10,
-        68,
-        118,
-        114,
-        70,
-        108,
-        54,
-        52
-      ],
-      "3.0": [
-        77,
-        92,
-        10,
-        68,
-        118,
-        114,
-        70,
-        108,
-        54,
-        52
-      ],
-      "4.0": [
-        77,
-        92,
-        10,
-        68,
-        118,
-        114,
-        70,
-        108,
-        54,
-        52
-      ],
-      "10.0": [
-        77,
-        92,
-        10,
-        68,
-        118,
-        114,
-        70,
-        108,
-        54,
-        52
-      ]
+    "stage_a": {
+      "rounds_checked": 120,
+      "max_rounds_to_local_optimum": 5,
+      "mean_rounds": 3.0
     }
   },
   "quick": false

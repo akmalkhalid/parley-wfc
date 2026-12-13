@@ -1,0 +1,56 @@
+{
+  "wfc_drafts_tau0.0": {
+    "draft_diversity": 0.4720096982758621,
+    "parley_diversity": 0.5097880747126436,
+    "draft_fidelity": 1.0,
+    "parley_fidelity": 0.7925925925925926
+  },
+  "wfc_drafts_tau2.0": {
+    "draft_diversity": 0.4720096982758621,
+    "parley_diversity": 0.5141612787356322,
+    "draft_fidelity": 1.0,
+    "parley_fidelity": 0.7917037037037037
+  },
+  "noise0.3_stageA_on": {
+    "draft_fidelity": 0.9336296296296295,
+    "fidelity": 0.7758518518518519,
+    "fitness": 0.9028162704854736,
+    "playable": 1.0,
+    "diversity": 0.5336386494252874
+  },
+  "noise0.3_stageA_off": {
+    "draft_fidelity": 0.9336296296296295,
+    "fidelity": 0.733925925925926,
+    "fitness": 0.892537334149432,
+    "playable": 1.0,
+    "diversity": 0.5450520833333333
+  },
+  "noise0.5_stageA_on": {
+    "draft_fidelity": 0.8084444444444444,
+    "fidelity": 0.7284444444444447,
+    "fitness": 0.8929386042769671,
+    "playable": 1.0,
+    "diversity": 0.5600125718390805
+  },
+  "noise0.5_stageA_off": {
+    "draft_fidelity": 0.8084444444444444,
+    "fidelity": 0.6359999999999999,
+    "fitness": 0.8904160522674825,
+    "playable": 1.0,
+    "diversity": 0.5670438218390804
+  },
+  "noise0.7_stageA_on": {
+    "draft_fidelity": 0.6117037037037037,
+    "fidelity": 0.7349629629629629,
+    "fitness": 0.8979751927227905,
+    "playable": 1.0,
+    "diversity": 0.5634428879310345
+  },
+  "noise0.7_stageA_off": {
+    "draft_fidelity": 0.6117037037037037,
+    "fidelity": 0.49037037037037035,
+    "fitness": 0.8710585358500708,
+    "playable": 1.0,
+    "diversity": 0.528430316091954
+  }
+}

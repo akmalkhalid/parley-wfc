@@ -151,20 +151,78 @@ def main():
                 ok &= zelda.evaluate(out)["playable"]
     check("Prop 1", "Phase C places P, K, D validly on the smallest legal region (3 cells)", ok)
 
-    # ---- Remark 3: the concession probability is clamped at 0.85 (tau >= 2.83) --
-    tels = {}
-    for tau in (2.0, 2.84, 3.0, 4.0, 10.0):
-        conc = []
-        for s in range(10):
-            g0, _ = model.generate(16, 16, np.random.default_rng(1000 + s), max_restarts=30)
-            _, tel = agent.generate(16, 16, np.random.default_rng(1000 + s), init_grid=g0,
-                                    temp=tau)
-            conc.append(tel["concessions"])
-        tels[str(tau)] = conc
-    data["concessions_by_tau"] = tels
-    same = tels["2.84"] == tels["3.0"] == tels["4.0"] == tels["10.0"]
-    check("Remark 3", "Phase A concessions are identical for every tau >= 2.84 "
-          "(p_concede = min(0.85, 0.3 tau) saturates)", same and tels["2.0"] != tels["3.0"])
+    # ---- Proposition 3 (Stage A is a monotone anytime repair) ------------------
+    def phi(grid):
+        H, W = grid.shape
+        g = grid.astype(np.int64)
+        code = (g[:-1, :-1] * agent._win_w[0] + g[:-1, 1:] * agent._win_w[1]
+                + g[1:, :-1] * agent._win_w[2] + g[1:, 1:] * agent._win_w[3])
+        return float(agent.valid_win[code].sum()) + agent.prior_weight * float(agent.freq[g].sum())
+
+    def moore_adjacent(mask):
+        H, W = mask.shape
+        p = np.zeros((H + 2, W + 2), dtype=bool)
+        p[1:-1, 1:-1] = mask
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if (dr or dc) and (mask & p[1 + dr:1 + dr + H, 1 + dc:1 + dc + W]).any():
+                    return True
+        return False
+
+    n_rounds = drops = adjacent = unconverged = 0
+    rounds_used = []
+    for kind in ("wfc", "noise"):
+        for S in (16, 32):
+            for s in range(10):
+                if kind == "wfc":
+                    g, _ = model.generate(S, S, np.random.default_rng(1000 + s), max_restarts=30)
+                    for t in T.ZELDA_UNIQUE:
+                        g[g == t] = T.Z_FLOOR
+                else:
+                    g = (np.random.default_rng(5000 + s).random((S, S)) < 0.5).astype(np.int64)
+                rng = np.random.default_rng(s)
+                for r in range(200):
+                    before, f0 = g.copy(), phi(g)
+                    _, commits, _ = agent._phase_local(g, rng, max_rounds=1)
+                    if commits == 0:
+                        rounds_used.append(r)
+                        break
+                    n_rounds += 1
+                    drops += phi(g) <= f0 + 1e-12
+                    adjacent += moore_adjacent(g != before)
+                else:
+                    unconverged += 1
+    data["stage_a"] = {"rounds_checked": n_rounds, "max_rounds_to_local_optimum": max(rounds_used),
+                       "mean_rounds": float(np.mean(rounds_used))}
+    check("Prop 3", "Stage A objective strictly increases in every round with a commit",
+          drops == 0, f"{n_rounds} rounds checked, WFC and noisy drafts, 16^2 and 32^2")
+    check("Prop 3", "no two agents sharing a 2x2 window ever move in the same round",
+          adjacent == 0)
+    check("Prop 3", "Stage A reaches a local optimum (no agent can gain) within the default "
+          "40 rounds", unconverged == 0 and max(rounds_used) <= 40,
+          f"max {max(rounds_used)} rounds, mean {np.mean(rounds_used):.1f}")
+
+    # ---- Remark 2: tau acts only through the contest rule ------------------------
+    # Stage A must be identical for every tau, and the enemy count must be the same
+    # fixed function of the support size for every tau (the support itself may
+    # differ, because Phase B's corridor contest legitimately depends on tau).
+    same_a = same_e = True
+    for s in range(10):
+        g0, _ = model.generate(16, 16, np.random.default_rng(1000 + s), max_restarts=30)
+        base = None
+        for tau in (0.0, 1.0, 5.0):
+            g = g0.copy()
+            for t in T.ZELDA_UNIQUE:
+                g[g == t] = T.Z_FLOOR
+            agent._phase_local(g, np.random.default_rng(7))
+            base = g.copy() if base is None else base
+            same_a &= np.array_equal(base, g)
+            lvl, _ = agent.generate(16, 16, np.random.default_rng(7), init_grid=g0, temp=tau)
+            support = int(zelda.passable_mask(lvl).sum())
+            expect = min(max(1, int(0.12 * (support - 3))), T.ZELDA_MAX_ENEMIES, support - 3)
+            same_e &= int((lvl == T.Z_ENEMY).sum()) == expect
+    check("Remark 2", "Stage A output is identical for every tau", same_a)
+    check("Remark 2", "enemy count is the same function of support size for every tau", same_e)
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:

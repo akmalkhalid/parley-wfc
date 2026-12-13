@@ -50,9 +50,12 @@ set, whatever the temperature. We bound the running time by
 $O(R_A n + k_0 n)$ for $n$ cells and $k_0$ initial regions, characterise the
 constraints the protocol enforces, and show that the connectivity stage is
 necessary: without it, a level fails exactly when the player lands in a region
-of fewer than three cells. Proving the guarantee exposed a fixed bound of 400
-merges in the reference implementation that invalidated it on adversarial
-inputs with more than 401 regions; the bound is now $n$.
+of fewer than three cells. Local repair is a maximum-gain negotiation over the
+$2\times2$ patterns learned by WFC; with random-priority tie-breaking it is a
+monotone anytime procedure that ends at a local optimum. Proving the guarantee
+exposed a fixed bound of 400 merges in the reference implementation that
+invalidated it on adversarial inputs with more than 401 regions; the bound is
+now $n$.
 \end{abstract}
 
 %=====================================================================
@@ -96,8 +99,9 @@ them. (A2) excludes degenerate grids that cannot hold three distinct entities.
 
 \paragraph{Agents and the contest rule.}
 Every cell $i$ hosts an agent $a_i$, and all agents run the same protocol
-(homogeneity). Each contest among agents, whether a local repair, a choice of
-corridor or an auction for an entity, is resolved by one rule. Given bids
+(homogeneity). Each contest of Stages~B and~C, whether a choice of corridor or
+an auction for an entity, is resolved by one rule, and the temperature $\tau$
+enters the protocol through this rule only. Given bids
 $b\in(\mathbb{R}\cup\{-\infty\})^m$ over $m$ candidates, let
 $\Feas(b)=\{j:b_j>-\infty\}$ be the feasible candidates and $z_j$ the
 z-scores of the feasible bids. The temperature-$\tau$ selection is
@@ -141,10 +145,10 @@ been reset to floor, and runs three stages (Algorithm~\ref{alg:parley}).
 \caption{PARLEY (dungeon domain)}\label{alg:parley}
 \KwIn{initial level $x^0$, temperature $\tau\ge0$, rounds $R_A$ (default 40)}
 $x\gets x^0$; replace every $U$-tile by $\f$\;
-\tcp{Stage A: local repair (MGM-style, structural tiles only)}
+\tcp{Stage A: local repair (MGM over learned $2\times2$ patterns)}
 \For{$r=1,\dots,R_A$}{
-  each agent on $\Sigma_S$ with imperfect neighbour agreement proposes its best tile and gain $g_i$\;
-  agents whose $g_i$ is not exceeded by a neighbour commit, each conceding with probability $\min(0.85,0.3\tau)$\;
+  each agent on $\Sigma_S$ in an unlearned window proposes its best tile, with gain $g_i>0$\;
+  each draws a priority $\rho_i\sim U(0,1)$ and commits iff $(g_i,\rho_i)$ beats every Moore neighbour's\;
   \lIf{no agent committed}{\textbf{break}}
 }
 \lIf{$|\Pass(x)|<3$}{replace every $\w$ by $\f$}
@@ -164,9 +168,10 @@ place $\pl,\ke,\dr$; place $\min(m_\en,\cdot)$ enemies on other cells of $Q$\;
 
 \paragraph{Correspondence with distributed constraint optimisation.}
 Stage~A is a distributed constraint optimisation problem
-\cite{fioretto2018}: variables $x_i\in\Sigma_S$, unary utility from the tile
-prior and binary utilities from the adjacency relation learned from the input
-example, solved by a maximum-gain-message rule \cite{maheswaran2004}. Stage~B
+\cite{fioretto2018}: variables $x_i\in\Sigma_S$, a unary utility from the tile
+prior and one 4-ary constraint per $2\times2$ window, satisfied when the window
+is a pattern of the input example (the same patterns WFC learns), solved by a
+maximum-gain-message rule \cite{maheswaran2004}. Stage~B
 is coalition formation \cite{shehory1998} in which regions are coalitions and
 each merge absorbs one coalition into the largest. Stage~C is a sequence of
 single-item auctions whose winner determination is $\sel$.
@@ -202,10 +207,10 @@ Lemma~\ref{lem:merge} this is enough only when $k_0\le401$. A checkerboard
 input has $k_0=n/2$ regions, which exceeds 401 from $32\times32$ upwards. With
 the fixed bound, a $64\times64$ checkerboard ended with 1{,}617 regions and was
 not playable. On WFC drafts the bound was never approached: the largest number
-of merges observed was 130, at $64\times64$. That is why every experiment was
+of merges observed was 184, at $64\times64$. That is why every experiment was
 100\% valid. The bound is now $n$, which by Lemma~\ref{lem:merge} is never
-reached. This changes no reported result (all WP0 outputs are identical) but
-makes the guarantee unconditional.
+reached. This changed no reported result (all WP0 outputs were identical) but
+made the guarantee unconditional.
 \end{remark}
 
 \subsection{Resource negotiation}
@@ -257,7 +262,7 @@ The proof never uses the input example, the WFC model or the outcome of
 Stage~A. Validity is therefore \emph{by construction}: it does not depend on
 how good the draft is, and Stage~A can only affect quality. This matches the
 ablation, where removing Stage~A changed neither validity nor fitness (0.920
-vs 0.920, $p=0.52$).
+vs 0.920, $p=0.47$; on WFC drafts there is almost nothing for it to repair, see Proposition~\ref{prop:mgm}).
 
 \subsection{Necessity of connectivity negotiation}
 
@@ -282,7 +287,7 @@ condition. Either way the level is not playable.
 
 At $\tau=0$ the player's auction favours cells far from the centroid of the
 support. That biases it towards small peripheral pockets, which is why removing
-Stage~B lowers playability to 53\% rather than slightly below 100\%. All 30
+Stage~B lowers playability to 60\% rather than slightly below 100\%. All 30
 seeds of the ablation agree with Proposition~\ref{prop:noB}.
 
 \subsection{Termination and complexity}
@@ -296,40 +301,75 @@ O\big(R_A\,n\,|\Sigma_S|\;+\;k_0\,n\;+\;n\big)\;\subseteq\;O(R_A n+n^2).
 \end{theorem}
 
 \begin{proof}
-Stage~A runs at most $R_A$ rounds, and each round evaluates every structural
-cell against $|\Sigma_S|$ candidates with four neighbours each. By
+Stage~A runs at most $R_A$ rounds (by Proposition~\ref{prop:mgm} it usually
+stops earlier), and each round evaluates every cell against $|\Sigma_S|$
+candidates over at most four windows and compares it with eight neighbours. By
 Lemma~\ref{lem:merge}, Stage~B performs at most $k_0-1$ merges, each needing
 one region labelling and one breadth-first search, both $O(n)$. Stage~C runs
 two breadth-first searches and three selections over at most $n$ candidates,
 $O(n)$.
 \end{proof}
 
-Both terms are reached in practice. On WFC drafts $k_0$ is small (at most 130
+Both terms are reached in practice. On WFC drafts $k_0$ is small (at most 184
 at $n=4096$), so the repair is close to linear: from $16^2$ to $64^2$ cells
-($16\times$ more) its time grew from 6\,ms to 306\,ms, about $n^{1.4}$. On a
+($16\times$ more) its time grew from 4\,ms to 317\,ms, about $n^{1.6}$. On a
 $64^2$ checkerboard ($k_0=2048$) the quadratic term dominates: 2{,}016 merges in
 7.5\,s.
 
-\begin{remark}[Stage A need not converge]\label{rem:mgm}
-The maximum-gain-message rule is monotone when ties between neighbours are
-broken by agent identity \cite{maheswaran2004}. The implementation lets tied
-neighbours commit together, so Stage~A can oscillate and is stopped by $R_A$.
-Validity is unaffected (Theorem~\ref{thm:validity}). Adding identity
-tie-breaking would make Stage~A a monotone anytime repair. It would also change
-the reported numbers, so it is a decision for the full experimental re-run, not
-a silent fix.
-\end{remark}
+\subsection{Local repair}
 
-\begin{remark}[Where the temperature saturates]\label{rem:saturation}
-In Stage~A, an agent concedes with probability $\min(0.85,0.3\tau)$. The
-probability stops rising at $\tau\approx2.83$, so Stage~A behaves identically
-for every $\tau\ge2.84$, and the verification suite confirms identical
-concession counts. Above that point only Stages~B and~C still respond to
-$\tau$, and their rule tends to uniform selection over the feasible set as
-$\tau\to\infty$. The diversity plateau between $\tau=3$ and $\tau=4$ is
-therefore largely an artefact of this clamp, not an emergent limit of
-negotiation. The journal should either remove the clamp or report the sweep
-over $\tau\in[0,3]$ and state the saturation.
+Write $v(Q)\in\{0,1\}$ for whether the $2\times2$ window $Q$ is a learned
+pattern, $\mathcal{W}(i)$ for the in-grid windows containing cell $i$ (at most
+four), and $p(t)$ for the frequency of tile $t$ in the example. Agent $i$'s
+utility for tile $t$, all other cells fixed, is
+$u_i(t)=\sum_{Q\in\mathcal{W}(i)}v(Q\mid x_i=t)+\lambda\,p(t)$ with
+$\lambda=0.2$, and the shared objective is
+\[
+\Phi(x)=\sum_{Q}v(Q)+\lambda\sum_{i\in V}p(x_i).
+\]
+Two cells share a window exactly when they are Moore neighbours (they differ by
+at most one in each coordinate).
+
+\begin{proposition}[Monotone anytime repair]\label{prop:mgm}
+In every round of Stage~A with at least one commit, $\Phi$ increases strictly,
+by the sum of the committed gains. Stage~A therefore never revisits a level and
+stops after finitely many rounds at a local optimum: no agent in an unlearned
+window can raise its utility by changing its tile. The round budget $R_A$ only
+truncates this anytime procedure.
+\end{proposition}
+
+\begin{proof}
+An agent commits only if its key $(g_i,\rho_i)$ is strictly larger than every
+Moore neighbour's. With continuous priorities, ties occur with probability
+zero, so no two Moore neighbours commit in the same round, and no window
+contains two movers. Each window term of $\Phi$ therefore changes because of
+at most one mover, and the unary terms are additive, so
+$\Delta\Phi=\sum_{i\text{ moves}}g_i>0$. The set of levels is finite and
+$\Phi$ rises strictly between distinct levels, so no level repeats and the
+procedure stops; it stops exactly when no active agent has a positive gain.
+\end{proof}
+
+The released implementation compared agents over the 4-neighbourhood, used
+single-tile adjacency, and let tied neighbours commit together, so none of
+this held. With the dungeon example, single-tile adjacency allows walls and
+floors to touch in every direction, and Stage~A acted only next to enemy tiles.
+The pattern-based objective is the one WFC itself satisfies. A WFC draft is
+therefore already optimal except where unique entities were reset to floor,
+which is why Stage~A leaves fitness unchanged on WFC drafts. Its value appears
+on drafts from other sources: on uniform noise with 70\% floor, it raises the
+share of learned windows in the final level from 0.49 to 0.74.
+
+
+\begin{remark}[Where the temperature acts]\label{rem:saturation}
+The temperature enters only through $\sel$ in Stages~B and~C. Stage~A uses
+random priorities but no temperature, and the enemy count is a fixed function
+of the support size. The released implementation also tied an agent's
+concession probability to $\min(0.85,0.3\tau)$ and drew the enemy count from a
+$\tau$-dependent range. The clamp made Stage~A identical for all
+$\tau\ge2.84$, and the concessions mainly switched Stage~A off, which explained
+most of the diversity gain previously attributed to negotiation. Both links
+are removed. As $\tau\to\infty$, $\sel$ tends to uniform choice over the
+feasible set, so no bound on $\tau$ is needed.
 \end{remark}
 
 %=====================================================================
@@ -404,8 +444,8 @@ Lemma~\ref{lem:support} & masked contest rule & \texttt{\_softmax\_choice}, l.~2
 Lemma~\ref{lem:merge}, Remark~\ref{rem:cap} & corridor carving, merge bound & \texttt{\_phase\_connect}, \texttt{\_carve\_path}\\
 Prop.~\ref{prop:auction}, Cor.~\ref{cor:entities} & masked sequential auctions & \texttt{\_phase\_resources}\\
 Theorem~\ref{thm:validity} & guard before Stage B & \texttt{generate}\\
-Remark~\ref{rem:mgm} & ties commit together & \texttt{\_phase\_local}\\
-Remark~\ref{rem:saturation} & concession clamp & \texttt{\_phase\_local}\\
+Prop.~\ref{prop:mgm} & pattern objective, random priorities & \texttt{\_phase\_local}, \texttt{\_window\_scores}\\
+Remark~\ref{rem:saturation} & $\tau$ only in the contest rule & \texttt{generate}, \texttt{\_phase\_resources}\\
 Prop.~\ref{prop:gate} & gated door auction & not yet implemented (WP2)\\
 \bottomrule
 \end{tabular}
@@ -425,11 +465,15 @@ $64^2$, $\tau\in\{0,\dots,10\}$, Stage~A on and off & 1{,}344/1{,}344 playable\\
 Lemma~\ref{lem:merge} & checkerboard up to $k_0=2048$: one region within $k_0-1$
 merges & pass\\
 Remark~\ref{rem:cap} & former bound of 400 fails at $64^2$ (regression guard);
-WFC drafts need at most 130 merges & pass\\
+WFC drafts need at most 184 merges & pass\\
 Prop.~\ref{prop:noB} & without Stage B, failure $\Leftrightarrow$ player region
 $<3$ cells & 30/30 seeds\\
 Prop.~\ref{prop:auction} & three-cell supports, every $\tau$ & pass\\
-Remark~\ref{rem:saturation} & identical concessions for $\tau\ge2.84$ & pass\\
+Prop.~\ref{prop:mgm} & $\Phi$ strictly rises in every committing round (120
+rounds, WFC and noisy drafts, $16^2$ and $32^2$); no two movers share a window;
+local optimum within 5 rounds & pass\\
+Remark~\ref{rem:saturation} & Stage~A identical for every $\tau$; enemy count a
+fixed function of support size & pass\\
 \bottomrule
 \end{tabular}
 \end{table}
