@@ -13,3 +13,4 @@ results/*.json
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+!journal/**/logs/*.log

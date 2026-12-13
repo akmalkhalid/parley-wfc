@@ -1,0 +1,5 @@
+Method              Play  Excl1  Reach  1-reg    Fit
+Vanilla WFC          0%     0%     0%     0%  0.298
+Constrained WFC     13%    97%    13%     0%  0.728
+PARLEY (ours)      100%   100%   100%   100%  0.897
+saved results/robustness.json

@@ -1,0 +1,8 @@
+wfc_drafts_tau0.0 {'draft_diversity': 0.472, 'parley_diversity': 0.51, 'draft_fidelity': 1.0, 'parley_fidelity': 0.793}
+wfc_drafts_tau2.0 {'draft_diversity': 0.472, 'parley_diversity': 0.514, 'draft_fidelity': 1.0, 'parley_fidelity': 0.792}
+noise0.3_stageA_on {'draft_fidelity': 0.934, 'fidelity': 0.776, 'fitness': 0.903, 'playable': 1.0, 'diversity': 0.534}
+noise0.3_stageA_off {'draft_fidelity': 0.934, 'fidelity': 0.734, 'fitness': 0.893, 'playable': 1.0, 'diversity': 0.545}
+noise0.5_stageA_on {'draft_fidelity': 0.808, 'fidelity': 0.728, 'fitness': 0.893, 'playable': 1.0, 'diversity': 0.56}
+noise0.5_stageA_off {'draft_fidelity': 0.808, 'fidelity': 0.636, 'fitness': 0.89, 'playable': 1.0, 'diversity': 0.567}
+noise0.7_stageA_on {'draft_fidelity': 0.612, 'fidelity': 0.735, 'fitness': 0.898, 'playable': 1.0, 'diversity': 0.563}
+noise0.7_stageA_off {'draft_fidelity': 0.612, 'fidelity': 0.49, 'fitness': 0.871, 'playable': 1.0, 'diversity': 0.528}
