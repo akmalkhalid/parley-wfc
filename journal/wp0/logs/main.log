@@ -1,0 +1,13 @@
+
+
+Method              Play  Excl1  Reach  1-reg  Fitness
+Vanilla WFC          0%     0%     0%     0%  0.639
+Constrained WFC      3%   100%     3%     0%  0.724
+PARLEY (ours)      100%   100%   100%   100%  0.901
+
+vs PARLEY (Mann-Whitney one-sided, Vargha-Delaney A12):
+  Vanilla WFC        p=1.45e-11  A12=1.000
+  Constrained WFC    p=4.97e-11  A12=0.979
+
+saved results/main.json
+wall 6 s

@@ -1,0 +1,23 @@
+{
+  "Vanilla WFC": {
+    "playable": 0.0,
+    "exactly_one": 0.0,
+    "reachable": 0.0,
+    "single_region": 0.0,
+    "fitness": 0.29796666666666666
+  },
+  "Constrained WFC": {
+    "playable": 0.13333333333333333,
+    "exactly_one": 0.9666666666666667,
+    "reachable": 0.13333333333333333,
+    "single_region": 0.0,
+    "fitness": 0.7281450114351055
+  },
+  "PARLEY (ours)": {
+    "playable": 1.0,
+    "exactly_one": 1.0,
+    "reachable": 1.0,
+    "single_region": 1.0,
+    "fitness": 0.9024960452920947
+  }
+}

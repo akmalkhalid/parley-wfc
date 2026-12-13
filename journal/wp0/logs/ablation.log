@@ -1,0 +1,7 @@
+Variant                         Play  1-reg    Fit         p    A12
+Full PARLEY                    100%   100%  0.920        --     --
+- Phase A (local repair)       100%   100%  0.920   5.2e-01   0.50
+- Phase B (connectivity)        53%     0%  0.725   1.4e-11   1.00
+- Phase C (bidding->random)    100%   100%  0.898   1.3e-05   0.82
+saved results/ablation.json
+wall 3 s

@@ -1,0 +1,22 @@
+{
+  "Full PARLEY": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fitness_mean": 0.9200065402950035
+  },
+  "- Phase A (local repair)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fitness_mean": 0.9200325543030302
+  },
+  "- Phase B (connectivity)": {
+    "playable": 0.5333333333333333,
+    "single_region": 0.0,
+    "fitness_mean": 0.7249519758811792
+  },
+  "- Phase C (bidding->random)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fitness_mean": 0.897743283132753
+  }
+}

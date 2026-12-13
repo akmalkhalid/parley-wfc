@@ -1,0 +1,58 @@
+{
+  "0.0": {
+    "playable": 1.0,
+    "fitness": 0.9200065402950035,
+    "pairwise_div": 0.4183818247126437,
+    "unique_rate": 1.0,
+    "rounds": 2.8666666666666667,
+    "concessions": 0.0
+  },
+  "0.5": {
+    "playable": 1.0,
+    "fitness": 0.9152793693310257,
+    "pairwise_div": 0.4260955459770115,
+    "unique_rate": 1.0,
+    "rounds": 3.433333333333333,
+    "concessions": 3.566666666666667
+  },
+  "1.0": {
+    "playable": 1.0,
+    "fitness": 0.9079135564717776,
+    "pairwise_div": 0.4285650143678161,
+    "unique_rate": 1.0,
+    "rounds": 4.333333333333333,
+    "concessions": 9.133333333333333
+  },
+  "1.5": {
+    "playable": 1.0,
+    "fitness": 0.9037527063312233,
+    "pairwise_div": 0.43183369252873566,
+    "unique_rate": 1.0,
+    "rounds": 5.166666666666667,
+    "concessions": 17.666666666666668
+  },
+  "2.0": {
+    "playable": 1.0,
+    "fitness": 0.9009500802376309,
+    "pairwise_div": 0.4323096264367816,
+    "unique_rate": 1.0,
+    "rounds": 5.733333333333333,
+    "concessions": 27.633333333333333
+  },
+  "3.0": {
+    "playable": 1.0,
+    "fitness": 0.9038004360033071,
+    "pairwise_div": 0.48693426724137934,
+    "unique_rate": 1.0,
+    "rounds": 5.833333333333333,
+    "concessions": 67.96666666666667
+  },
+  "4.0": {
+    "playable": 1.0,
+    "fitness": 0.9021453517354393,
+    "pairwise_div": 0.49064295977011496,
+    "unique_rate": 1.0,
+    "rounds": 5.833333333333333,
+    "concessions": 67.96666666666667
+  }
+}

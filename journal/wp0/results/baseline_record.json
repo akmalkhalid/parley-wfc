@@ -1,0 +1,307 @@
+{
+  "summary": {
+    "Random search": {
+      "playable": 0.0,
+      "exactly_one": 0.0,
+      "reachable": 0.0,
+      "single_region": 0.5666666666666667,
+      "fitness_mean": 0.5205958333333333,
+      "fitness_std": 0.0665331815973971,
+      "time_mean_s": 19.453775857266667,
+      "n": 30
+    },
+    "Vanilla WFC": {
+      "playable": 0.0,
+      "exactly_one": 0.0,
+      "reachable": 0.0,
+      "single_region": 0.0,
+      "fitness_mean": 0.6385458333333334,
+      "fitness_std": 0.0787677194570988,
+      "time_mean_s": 0.06663387443331885,
+      "n": 30
+    },
+    "Evolutionary WFC": {
+      "playable": 0.0,
+      "exactly_one": 0.0,
+      "reachable": 0.0,
+      "single_region": 0.4,
+      "fitness_mean": 0.5634708333333333,
+      "fitness_std": 0.07056373953246493,
+      "time_mean_s": 24.682721640833336,
+      "n": 30
+    },
+    "Constrained WFC": {
+      "playable": 0.03333333333333333,
+      "exactly_one": 1.0,
+      "reachable": 0.03333333333333333,
+      "single_region": 0.0,
+      "fitness_mean": 0.7238333333333332,
+      "fitness_std": 0.047476894965399294,
+      "time_mean_s": 0.06726772479998999,
+      "n": 30
+    },
+    "PARLEY (ours)": {
+      "playable": 1.0,
+      "exactly_one": 1.0,
+      "reachable": 1.0,
+      "single_region": 1.0,
+      "fitness_mean": 0.9009500802376309,
+      "fitness_std": 0.02149379248968774,
+      "time_mean_s": 0.005712639066647777,
+      "n": 30,
+      "time_end_to_end_mean_s": 0.07234651349996662
+    }
+  },
+  "stats": {
+    "Random search": {
+      "p": 1.450446955678672e-11,
+      "p_holm": 5.801787822714688e-11,
+      "A12": 1.0
+    },
+    "Vanilla WFC": {
+      "p": 1.451359689087431e-11,
+      "p_holm": 5.801787822714688e-11,
+      "A12": 1.0
+    },
+    "Evolutionary WFC": {
+      "p": 1.4855015061462294e-11,
+      "p_holm": 5.801787822714688e-11,
+      "A12": 1.0
+    },
+    "Constrained WFC": {
+      "p": 4.9729325620835514e-11,
+      "p_holm": 5.801787822714688e-11,
+      "A12": 0.9788888888888889
+    }
+  },
+  "scalability": {
+    "16": {
+      "cells": 256,
+      "playable": 1.0,
+      "fitness": 0.8956120072920056,
+      "parley_time_ms": 5.719397766668995,
+      "wfc_gen_ms": 74.85941226666787,
+      "ea_projected_s": 61.4,
+      "ea_projected_measured_s": 24.682721640833336,
+      "speedup_vs_ea": 4315.615497959791
+    },
+    "24": {
+      "cells": 576,
+      "playable": 1.0,
+      "fitness": 0.8876120629326082,
+      "parley_time_ms": 16.405527999999947,
+      "wfc_gen_ms": 293.54554143333286,
+      "ea_projected_s": 240.76726891471898,
+      "ea_projected_measured_s": 96.7881348346201,
+      "speedup_vs_ea": 5899.726899044054
+    },
+    "32": {
+      "cells": 1024,
+      "playable": 1.0,
+      "fitness": 0.8760804970703588,
+      "parley_time_ms": 35.28440350000276,
+      "wfc_gen_ms": 907.8891767666665,
+      "ea_projected_s": 744.6544631541843,
+      "ea_projected_measured_s": 299.35014385405395,
+      "speedup_vs_ea": 8483.922474529874
+    },
+    "48": {
+      "cells": 2304,
+      "playable": 1.0,
+      "fitness": 0.870417528187899,
+      "parley_time_ms": 115.11485213332975,
+      "wfc_gen_ms": 4302.524595233333,
+      "ea_projected_s": 3528.9484935610963,
+      "ea_projected_measured_s": 1418.632790739522,
+      "speedup_vs_ea": 12323.629526939023
+    },
+    "64": {
+      "cells": 4096,
+      "playable": 1.0,
+      "fitness": 0.8559279613294292,
+      "parley_time_ms": 306.1014934333381,
+      "wfc_gen_ms": 13393.38103343334,
+      "ea_projected_s": 10985.306597430643,
+      "ea_projected_measured_s": 4416.079232631768,
+      "speedup_vs_ea": 14426.846413258316
+    }
+  },
+  "measured_search_time_16_s": {
+    "Evolutionary WFC": 24.682721640833336,
+    "Random search": 19.453775857266667
+  },
+  "checks": [
+    {
+      "check": "per-seed re-run matches results/main.json: Vanilla WFC",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "per-seed re-run matches results/main.json: Constrained WFC",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "per-seed re-run matches results/main.json: PARLEY (ours)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Evolutionary WFC: 30 seeds present",
+      "pass": true,
+      "detail": "n=30"
+    },
+    {
+      "check": "Random search: 30 seeds present",
+      "pass": true,
+      "detail": "n=30"
+    },
+    {
+      "check": "PARLEY playable 100% (main, tau=2)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "PARLEY playable 100% (second input example)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "PARLEY playable 100% at every tau",
+      "pass": true,
+      "detail": "0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0"
+    },
+    {
+      "check": "PARLEY playable 100% at every size",
+      "pass": true,
+      "detail": "16, 24, 32, 48, 64"
+    },
+    {
+      "check": "Full PARLEY playable 100% (ablation, tau=0)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Removing Phase B breaks playability",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Maze: PARLEY valid 100%",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "PARLEY beats every baseline on fitness (Holm p<0.05)",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "conference": {
+    "main": {
+      "Random search": [
+        0.0,
+        0.671
+      ],
+      "Vanilla WFC": [
+        0.0,
+        0.696
+      ],
+      "Evolutionary WFC": [
+        0.1,
+        0.714
+      ],
+      "Constrained WFC": [
+        0.17,
+        0.752
+      ],
+      "PARLEY (ours)": [
+        1.0,
+        0.886
+      ]
+    },
+    "main_time_s": {
+      "Random search": 56.73,
+      "Vanilla WFC": 0.069,
+      "Evolutionary WFC": 61.38,
+      "Constrained WFC": 0.068,
+      "PARLEY (ours)": 0.006
+    },
+    "ablation": {
+      "Full PARLEY": [
+        1.0,
+        0.894
+      ],
+      "- Phase A (local repair)": [
+        1.0,
+        0.901
+      ],
+      "- Phase B (connectivity)": [
+        0.67,
+        0.81
+      ],
+      "- Phase C (bidding->random)": [
+        1.0,
+        0.886
+      ]
+    },
+    "qd": {
+      "0.0": [
+        0.894,
+        0.42,
+        0
+      ],
+      "1.0": [
+        0.887,
+        0.43,
+        10
+      ],
+      "2.0": [
+        0.886,
+        0.45,
+        31
+      ],
+      "3.0": [
+        0.887,
+        0.5,
+        81
+      ],
+      "4.0": [
+        0.886,
+        0.51,
+        81
+      ]
+    },
+    "scal": {
+      "16": [
+        0.892,
+        8,
+        94
+      ],
+      "24": [
+        0.883,
+        20,
+        235
+      ],
+      "32": [
+        0.876,
+        44,
+        439
+      ],
+      "48": [
+        0.868,
+        150,
+        1101
+      ],
+      "64": [
+        0.866,
+        386,
+        2142
+      ]
+    },
+    "maze": {
+      "Vanilla WFC": 0.577,
+      "PARLEY (ours)": 0.573
+    }
+  }
+}
