@@ -22,7 +22,8 @@ A single temperature tau turns each contest of Phases B and C from an argmax
 import time
 from collections import deque
 import numpy as np
-from . import tiles as T
+from scipy import ndimage
+from . import repair, tiles as T
 
 _DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]
 
@@ -78,6 +79,9 @@ class PARLEY:
                         + example[(r + 1) % H, c] * K + example[(r + 1) % H, (c + 1) % W])
                 self.valid_win[code] = True
         self.prior_weight = 0.2
+        # optional map from a domain's tile ids to the example's tile ids, used
+        # only when scoring windows (e.g. lock-and-key: KEY2 -> KEY, GOAL -> DOOR)
+        self.alias = None
 
         # tile-level adjacency (periodic) : allowed[d][a, b]; kept for reference
         # and for the first released Phase A rule (see journal/wp1)
@@ -184,7 +188,7 @@ class PARLEY:
         windows covering the cell that are learned patterns when the cell holds
         t (all other cells fixed). Returns (scores[t_idx], current_score)."""
         H, W = grid.shape
-        g = grid.astype(np.int64)
+        g = self.alias[grid] if self.alias is not None else grid.astype(np.int64)
         code = (g[:-1, :-1] * self._win_w[0] + g[:-1, 1:] * self._win_w[1]
                 + g[1:, :-1] * self._win_w[2] + g[1:, 1:] * self._win_w[3])
         corners = [(0, 0, 0), (0, 1, 1), (1, 0, 2), (1, 1, 3)]   # (dr, dc, weight idx)
@@ -213,44 +217,54 @@ class PARLEY:
                     out = np.maximum(out, p[1 + dr:1 + dr + H, 1 + dc:1 + dc + W])
         return out
 
-    def _phase_local(self, grid, rng, max_rounds=40):
-        """Maximum-gain-message repair. Agents sharing a 2x2 window are
-        neighbours (Moore neighbourhood); an agent with positive gain commits
-        iff its (gain, random priority) beats every neighbour's, so no two
-        neighbours move together and the shared objective strictly increases
-        in every round with a commit. Returns (rounds, commits, yields)."""
+    def _repair_movers(self, grid, rng, blocked=None):
+        """One round of the maximum-gain negotiation over learned 2x2 patterns.
+        Returns (movers, best_tile). An agent is active if it holds a
+        structural tile, lies in an unlearned window, has a positive gain and
+        is not blocked; it moves iff its (gain, random priority) beats every
+        Moore neighbour's, so no two movers share a window."""
         H, W = grid.shape
-        is_struct = np.isin(grid, self.struct_tiles)
+        scores, cur = self._window_scores(grid)
+        n_win = np.zeros((H, W))
+        for dr in (0, 1):
+            for dc in (0, 1):
+                n_win[dr:dr + H - 1, dc:dc + W - 1] += 1
         prior = self.prior_weight * self.freq
+        pid = self.alias[grid] if self.alias is not None else grid
+        u_cur = cur + prior[pid]
+        best_gain = np.zeros((H, W))
+        best_t = grid.copy()
+        for t, sc in zip(self.struct_tiles, scores):
+            gain = sc + prior[t] - u_cur
+            better = (gain > best_gain + 1e-9) & (grid != t)
+            best_gain = np.where(better, gain, best_gain)
+            best_t = np.where(better, t, best_t)
+        active = np.isin(grid, self.struct_tiles) & (cur < n_win) & (best_gain > 1e-9)
+        if blocked is not None:
+            active &= ~blocked
+        prio = rng.random((H, W))
+        # random priority only breaks (near-)ties; any strict order keeps
+        # neighbours from moving together, which is all monotonicity needs
+        key = np.where(active, best_gain + 1e-6 * prio, -np.inf)
+        movers = active & (key > self._moore_max(key))
+        self._last_active = int(active.sum())
+        return movers, best_t
+
+    def _phase_local(self, grid, rng, max_rounds=40):
+        """Maximum-gain-message repair (Stage A). Agents sharing a 2x2 window
+        are neighbours (Moore neighbourhood); no two neighbours move together,
+        so the shared objective strictly increases in every round with a
+        commit. Returns (rounds, commits, yields)."""
         rounds = tot_commit = tot_yield = 0
         for rounds in range(1, max_rounds + 1):
-            scores, cur = self._window_scores(grid)
-            n_win = np.zeros((H, W))
-            for dr in (0, 1):
-                for dc in (0, 1):
-                    n_win[dr:dr + H - 1, dc:dc + W - 1] += 1
-            u_cur = cur + prior[grid]
-            best_gain = np.zeros((H, W))
-            best_t = grid.copy()
-            for t, s in zip(self.struct_tiles, scores):
-                gain = s + prior[t] - u_cur
-                better = (gain > best_gain + 1e-9) & (grid != t)
-                best_gain = np.where(better, gain, best_gain)
-                best_t = np.where(better, t, best_t)
-            # only agents in an unlearned window negotiate
-            active = is_struct & (cur < n_win) & (best_gain > 1e-9)
-            gain = np.where(active, best_gain, -np.inf)
-            prio = rng.random((H, W))
-            # random priority only breaks (near-)ties; any strict order keeps neighbours
-            # from moving together, which is all monotonicity needs
-            key = np.where(active, gain + 1e-6 * prio, -np.inf)
-            movers = active & (key > self._moore_max(key))
+            movers, best_t = self._repair_movers(grid, rng)
             n_move = int(movers.sum())
             if n_move == 0:
                 break
+            # yields: active agents that lost to a neighbour this round
             grid[movers] = best_t[movers]
             tot_commit += n_move
-            tot_yield += int(active.sum()) - n_move
+            tot_yield += self._last_active - n_move
         return rounds, tot_commit, tot_yield
 
     # ---- Phase B : connectivity negotiation --------------------------------
@@ -339,11 +353,24 @@ class PARLEY:
             p = np.ones_like(p)
         return p / p.sum()
 
+    # ---- validity predicate used by Stage D ------------------------------------
+    def is_valid(self, grid):
+        """Strong validity (theory Definition 2): one passable region and, when
+        the domain has entities, exactly one of each unique entity."""
+        _, k = ndimage.label(self._passable(grid))
+        if k != 1:
+            return False
+        if self.place_entities:
+            return all(int((grid == t).sum()) == 1 for t in T.ZELDA_UNIQUE)
+        return True
+
     # ---- driver ------------------------------------------------------------
     def generate(self, H, W, rng, init_grid=None, n_enemies=None,
-                 do_local=True, do_connect=True, resource_mode="bid", temp=0.0):
+                 do_local=True, do_connect=True, resource_mode="bid", temp=0.0,
+                 polish=True):
         """Generate a level. `temp` (>=0) sets negotiation temperature; the
-        do_local / do_connect / resource_mode flags enable phase ablations."""
+        do_local / do_connect / resource_mode flags enable phase ablations;
+        `polish` runs Stage D (validity-preserving pattern repair) at the end."""
         t0 = time.perf_counter()
         if init_grid is None:
             flat = rng.choice(len(self.struct_tiles), size=H * W, p=self._struct_prior())
@@ -362,8 +389,13 @@ class PARLEY:
         if self.place_entities and resource_mode != "none":
             self._phase_resources(grid, rng, n_enemies=n_enemies,
                                   mode=resource_mode, temp=temp)
+        pol = {"rounds": 0, "commits": 0, "rejected": 0, "checks": 0}
+        if polish and self.is_valid(grid):
+            pol = repair.polish(self, grid, rng, self.is_valid)
         # "concessions": agents with a positive gain that yielded to a neighbour
         tel = {"local_rounds": r_local, "merges": r_conn,
                "commits": n_commit, "concessions": n_defer,
+               "polish_rounds": pol["rounds"], "polish_commits": pol["commits"],
+               "polish_rejected": pol["rejected"], "polish_checks": pol["checks"],
                "time": time.perf_counter() - t0}
         return grid, tel

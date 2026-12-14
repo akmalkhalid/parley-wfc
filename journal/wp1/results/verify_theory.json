@@ -65,13 +65,31 @@
       "check": "enemy count is the same function of support size for every tau",
       "pass": true,
       "detail": ""
+    },
+    {
+      "result": "Prop 4",
+      "check": "Stage D leaves the level valid after every round (dungeon and lock-and-key, WFC and noisy drafts)",
+      "pass": true,
+      "detail": "162 rounds checked"
+    },
+    {
+      "result": "Prop 4",
+      "check": "Stage D objective strictly increases in every round that keeps a move",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "result": "Prop 6",
+      "check": "every adversarial input becomes a valid ordered lock-and-key level (q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)",
+      "pass": true,
+      "detail": "504/504 runs, shallow-support guard used 6 times; first failure: None"
     }
   ],
   "data": {
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 66.96385765075684
+      "seconds": 87.41147661209106
     },
     "merges_on_wfc_drafts": {
       "8": {
@@ -99,6 +117,11 @@
       "rounds_checked": 120,
       "max_rounds_to_local_optimum": 5,
       "mean_rounds": 3.0
+    },
+    "lockkey_adversarial": {
+      "runs": 504,
+      "valid": 504,
+      "guard_used": 6
     }
   },
   "quick": false

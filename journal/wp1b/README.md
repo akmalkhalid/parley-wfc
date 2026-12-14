@@ -75,5 +75,5 @@ for x in main ablation quality_diversity maze robustness scalability; do
 done
 python journal/wp0/build_baseline_record.py --out journal/wp1b   # expect 13/13
 python journal/wp1b/stage_a_value.py --seeds 30
-python journal/wp1/verify_theory.py                              # expect 11/11
+python journal/wp1/verify_theory.py                              # expect 14/14 since WP2 (11/11 at WP1b)
 ```

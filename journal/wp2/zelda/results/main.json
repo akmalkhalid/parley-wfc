@@ -1,0 +1,44 @@
+{
+  "summary": {
+    "Vanilla WFC": {
+      "playable": 0.0,
+      "exactly_one": 0.0,
+      "reachable": 0.0,
+      "single_region": 0.0,
+      "fitness_mean": 0.6385458333333334,
+      "fitness_std": 0.0787677194570988
+    },
+    "Constrained WFC": {
+      "playable": 0.03333333333333333,
+      "exactly_one": 1.0,
+      "reachable": 0.03333333333333333,
+      "single_region": 0.0,
+      "fitness_mean": 0.7238333333333332,
+      "fitness_std": 0.047476894965399294
+    },
+    "PARLEY (ours)": {
+      "playable": 1.0,
+      "exactly_one": 1.0,
+      "reachable": 1.0,
+      "single_region": 1.0,
+      "fitness_mean": 0.9037459262926718,
+      "fitness_std": 0.019608241332178873
+    }
+  },
+  "stats": {
+    "Vanilla WFC": {
+      "p": 1.451359689087431e-11,
+      "A12": 1.0
+    },
+    "Constrained WFC": {
+      "p": 3.017041936917971e-11,
+      "A12": 0.9844444444444445
+    }
+  },
+  "config": {
+    "seeds": 30,
+    "size": 16,
+    "temp": 2.0,
+    "full": false
+  }
+}

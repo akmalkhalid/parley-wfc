@@ -1,0 +1,14 @@
+{
+  "Vanilla WFC": {
+    "fitness": 0.6337167705046143,
+    "single_region": 1.0,
+    "connectivity": 1.0,
+    "valid": 1.0
+  },
+  "PARLEY (ours)": {
+    "fitness": 0.6337167705046143,
+    "single_region": 1.0,
+    "connectivity": 1.0,
+    "valid": 1.0
+  }
+}

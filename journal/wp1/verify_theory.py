@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from pcg import parley, tiles as T, wfc, zelda  # noqa: E402
+from pcg import lockkey as LK, parley, repair, tiles as T, wfc, zelda  # noqa: E402
 
 OUT = os.path.join(ROOT, "journal", "wp1", "results")
 TEMPS = (0.0, 0.5, 1.0, 2.0, 4.0, 10.0)
@@ -36,6 +36,14 @@ def adversarial_inputs(S, rng):
         "uniform noise p=0.5": (rng.random((S, S)) < 0.5).astype(np.int64),
         "two-cell floor": np.pad(np.ones((1, 2), dtype=np.int64), ((0, S - 1), (0, S - 2))),
     }
+
+
+def phi_alias(agent, grid):
+    """Stage A/D shared objective, scoring domain tiles through agent.alias."""
+    g = agent.alias[grid] if agent.alias is not None else grid.astype(np.int64)
+    code = (g[:-1, :-1] * agent._win_w[0] + g[:-1, 1:] * agent._win_w[1]
+            + g[1:, :-1] * agent._win_w[2] + g[1:, 1:] * agent._win_w[3])
+    return float(agent.valid_win[code].sum()) + agent.prior_weight * float(agent.freq[g].sum())
 
 
 def player_region_size(grid):
@@ -217,12 +225,72 @@ def main():
             agent._phase_local(g, np.random.default_rng(7))
             base = g.copy() if base is None else base
             same_a &= np.array_equal(base, g)
-            lvl, _ = agent.generate(16, 16, np.random.default_rng(7), init_grid=g0, temp=tau)
+            # Stage D off: it runs after Stage C and may change the support size
+            lvl, _ = agent.generate(16, 16, np.random.default_rng(7), init_grid=g0, temp=tau,
+                                    polish=False)
             support = int(zelda.passable_mask(lvl).sum())
             expect = min(max(1, int(0.12 * (support - 3))), T.ZELDA_MAX_ENEMIES, support - 3)
             same_e &= int((lvl == T.Z_ENEMY).sum()) == expect
     check("Remark 2", "Stage A output is identical for every tau", same_a)
     check("Remark 2", "enemy count is the same function of support size for every tau", same_e)
+
+    # ---- Proposition 4 (Stage D keeps validity and raises the objective) ---------
+    viol_valid = viol_phi = rounds_d = 0
+    for dom in ("dungeon", "lockkey"):
+        ag = agent if dom == "dungeon" else LK.LockKeyPARLEY(T.ZELDA_CANONICAL, q=2)
+        for kind in ("wfc", "noise"):
+            for s in range(8):
+                if kind == "wfc":
+                    g0, _ = model.generate(16, 16, np.random.default_rng(1000 + s), max_restarts=30)
+                else:
+                    g0 = (np.random.default_rng(5000 + s).random((16, 16)) < 0.5).astype(np.int64)
+                g, _ = ag.generate(16, 16, np.random.default_rng(s), init_grid=g0, temp=2.0,
+                                   polish=False)
+                rng = np.random.default_rng(s)
+                blocked = np.zeros(g.shape, dtype=bool)
+                for _ in range(40):
+                    movers, best = ag._repair_movers(g, rng, blocked)
+                    if not movers.any():
+                        break
+                    f0 = phi_alias(ag, g)
+                    st = {"checks": 0, "rejected": 0}
+                    cells = np.argwhere(movers)
+                    got = repair._accept(g, cells, best[movers], ag.is_valid, st, blocked)
+                    rounds_d += 1
+                    viol_valid += not ag.is_valid(g)
+                    if got > 0 and phi_alias(ag, g) <= f0 + 1e-12:
+                        viol_phi += 1
+    check("Prop 4", "Stage D leaves the level valid after every round (dungeon and "
+          "lock-and-key, WFC and noisy drafts)", viol_valid == 0, f"{rounds_d} rounds checked")
+    check("Prop 4", "Stage D objective strictly increases in every round that keeps a move",
+          viol_phi == 0)
+
+    # ---- Proposition 6 (ordered lock-and-key validity for every tau and input) ---
+    lk_runs = lk_valid = lk_guard = 0
+    lk_fail = None
+    lk_sizes = (5, 8, 16) if args.quick else (5, 8, 16, 32)
+    for q in (1, 2, 3):
+        ag = LK.LockKeyPARLEY(T.ZELDA_CANONICAL, q=q)
+        for S in lk_sizes:
+            if 2 * S - 2 < 2 * q + 1:
+                continue
+            rng0 = np.random.default_rng(S + q)
+            for name, g in adversarial_inputs(S, rng0).items():
+                for tau in (0.0, 2.0, 10.0):
+                    for pol in (True, False):
+                        out, _ = ag.generate(S, S, np.random.default_rng(q * 100 + S), init_grid=g,
+                                             temp=tau, polish=pol)
+                        ok = LK.is_valid(out, q)
+                        lk_runs += 1
+                        lk_valid += ok
+                        lk_guard += ag.last["guard"]
+                        if not ok and lk_fail is None:
+                            lk_fail = (q, S, name, tau, pol)
+    data["lockkey_adversarial"] = {"runs": lk_runs, "valid": lk_valid, "guard_used": lk_guard}
+    check("Prop 6", "every adversarial input becomes a valid ordered lock-and-key level "
+          "(q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)", lk_valid == lk_runs,
+          f"{lk_valid}/{lk_runs} runs, shallow-support guard used {lk_guard} times; "
+          f"first failure: {lk_fail}")
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:

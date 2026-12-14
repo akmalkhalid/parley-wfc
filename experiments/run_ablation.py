@@ -12,6 +12,7 @@ VARIANTS = {
     "- Phase A (local repair)": {"do_local": False},
     "- Phase B (connectivity)": {"do_connect": False},
     "- Phase C (bidding->random)": {"resource_mode": "random"},
+    "- Stage D (validity-preserving repair)": {"polish": False},
 }
 
 

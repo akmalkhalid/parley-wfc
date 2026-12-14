@@ -118,7 +118,7 @@ For $\tau>0$ this is a logit quantal response with rationality $1/\tau$
 one temperature means the same across contests whose bids live on different
 scales (distances, region sizes, path-length balance). In code, infeasible
 candidates carry the bid $-10^9$, and the rule is
-\texttt{\_softmax\_choice} (\texttt{parley.py}, l.~27--43).
+\texttt{\_softmax\_choice} (\texttt{parley.py}, l.~31--47).
 
 \begin{lemma}[Feasible support]\label{lem:support}
 If $\Feas(b)\neq\emptyset$, then $\sel(b)\in\Feas(b)$ for every $\tau\ge 0$
@@ -163,6 +163,11 @@ $c_\pl\gets\sel(\text{distance to centroid over }Q)$\;
 $c_\dr\gets\sel(\text{path distance from }c_\pl\text{ over }Q\setminus\{c_\pl\}\text{ reachable from }c_\pl)$\;
 $c_\ke\gets\sel(-|\text{dist}(c_\pl,\cdot)-\text{dist}(c_\dr,\cdot)|\text{ over cells of }Q\setminus\{c_\pl,c_\dr\}\text{ reachable from both})$\;
 place $\pl,\ke,\dr$; place $\min(m_\en,\cdot)$ enemies on other cells of $Q$\;
+\tcp{Stage D: validity-preserving repair (structural cells only)}
+\Repeat{no agent moves or $R_D$ rounds}{
+  select movers as in Stage A; keep the largest subsets that leave $x$ valid (group testing)\;
+  block every single move that fails on its own\;
+}
 \Return{$x$}
 \end{algorithm}
 
@@ -245,8 +250,8 @@ three cells.
 
 \begin{theorem}[Validity for every temperature]\label{thm:validity}
 Under Assumption~\ref{ass:wall}, for every initial level $x^0$, every
-temperature $\tau\ge0$, every random seed, and with Stage~A enabled or
-disabled, PARLEY returns a strongly valid, hence playable, level.
+temperature $\tau\ge0$, every random seed, and with Stages~A and~D enabled
+or disabled, PARLEY returns a strongly valid, hence playable, level.
 \end{theorem}
 
 \begin{proof}
@@ -255,7 +260,8 @@ $\Sigma$, about which nothing else is assumed. The guard that follows ensures
 $|\Pass(x)|\ge3$: if fewer than three cells are passable, every wall becomes
 floor and $|\Pass|=n\ge3$ by (A2). By Lemma~\ref{lem:merge}, Stage~B ends with
 a single region, and since it only adds cells the region still has at least
-three. Proposition~\ref{prop:auction} then applies.
+three. Proposition~\ref{prop:auction} then applies, and by
+Proposition~\ref{prop:polish} Stage~D keeps the level strongly valid.
 \end{proof}
 
 The proof never uses the input example, the WFC model or the outcome of
@@ -360,6 +366,38 @@ on drafts from other sources: on uniform noise with 70\% floor, it raises the
 share of learned windows in the final level from 0.49 to 0.74.
 
 
+Stage~A runs before corridors are carved and entities placed, so it cannot
+repair the windows those steps break: on WFC drafts, 21\% of the final level's
+windows were outside the learned patterns. Stage~D repeats the same
+negotiation after Stage~C, but keeps a set of moves only if the level stays
+valid under the domain's own validity predicate $\mathcal{V}$ (strong validity
+for the dungeon, Definition~\ref{def:lockkey} for lock-and-key). Entity cells
+never move. Moves are accepted by group testing: all movers of a round are
+applied and $\mathcal{V}$ is checked once; if it fails, the movers are split in
+half and each half is tried in turn, so $h$ harmful moves among $m$ cost
+$O(h\log m)$ checks.
+
+\begin{proposition}[Validity-preserving repair]\label{prop:polish}
+If Stage~D starts from a level satisfying $\mathcal{V}$, the level satisfies
+$\mathcal{V}$ after every round, $\Phi$ rises strictly in every round that
+keeps at least one move, and Stage~D stops after finitely many rounds.
+\end{proposition}
+
+\begin{proof}
+A subset of moves is kept only after $\mathcal{V}$ has been checked on the
+level it produces, so $\mathcal{V}$ holds after every round. The movers of a
+round are pairwise non-neighbours, so, as in Proposition~\ref{prop:mgm}, any
+subset of them raises $\Phi$ by the sum of its gains. Group testing ends either
+by keeping a subset or by rejecting a single move, which is then blocked for
+the rest of the stage. Each round therefore either raises $\Phi$ or blocks a
+cell. $\Phi$ takes finitely many values and there are $n$ cells, so the
+number of rounds is finite.
+\end{proof}
+
+On the dungeon domain Stage~D raises the share of learned windows from 0.79 to
+0.87 at $16^2$ and from 0.91 to 0.96 at $64^2$, with fitness and validity
+unchanged, and adds 4\,ms at $16^2$ and 68\,ms at $64^2$.
+
 \begin{remark}[Where the temperature acts]\label{rem:saturation}
 The temperature enters only through $\sel$ in Stages~B and~C. Stage~A uses
 random priorities but no temperature, and the enemy count is a fixed function
@@ -387,14 +425,13 @@ number of times.
 within the support (implied by 1).
 \end{enumerate}
 
-\paragraph{Ordering is not yet enforced.} Definition~\ref{def:playable}, like
-the PCG benchmark it follows, counts the door as passable, so a path from the
-player to the key may run through the door. True lock-and-key semantics
-require the key to be reachable \emph{without} crossing the door. The current
-Stage~C does not guarantee this: if the door lands on a cut cell that isolates
-the player from every other cell, no admissible key exists. The next result
-shows that a small change to the door's auction is enough, and it is the basis
-of the multi-key lock-and-key domain in WP2.
+\paragraph{Ordering.} Definition~\ref{def:playable}, like the PCG benchmark it
+follows, counts the door as passable, so a path from the player to the key may
+run through the door. True lock-and-key semantics require the key to be
+reachable \emph{without} crossing the door, and, with several pairs, each door
+to guard everything that comes after it. For a single pair a small change to
+the door's auction is enough (Proposition~\ref{prop:gate}); for $q$ ordered
+pairs, Proposition~\ref{prop:lockkey} gives a construction.
 
 \begin{proposition}[Gated placement always exists]\label{prop:gate}
 Let $Q$ be connected with $|Q|\ge3$ and $c_\pl\in Q$. Then some
@@ -419,11 +456,64 @@ so the restricted door auction has a non-empty feasible set, and
 Lemma~\ref{lem:support} completes the argument.
 \end{proof}
 
-For several keys and doors in a required order, applying the same argument
-door by door suggests a recursive version that partitions $Q$ into nested
-gated zones. Whether this always succeeds for $q$ key--door pairs, given only
-$|Q|\ge2q+1$, is open and will be settled together with the WP2
-implementation.
+\begin{definition}[Ordered lock-and-key validity]\label{def:lockkey}
+A level with one player, keys $\ke_1,\dots,\ke_q$, doors $\dr_1,\dots,\dr_q$
+and one goal $g$ is valid if each appears exactly once, the support is a single
+region, and for every $j$: (i) $\ke_j$ is reachable from the player while doors
+$\dr_j,\dots,\dr_q$ are closed, and (ii) the next item ($\ke_{j+1}$, or $g$
+when $j=q$) is \emph{not} reachable while $\dr_j,\dots,\dr_q$ are closed.
+\end{definition}
+
+Condition~(ii) makes every door a real lock: no route bypasses it. The
+construction negotiates a goal anchor $f$ far from the player and the shortest
+path $P$ between them. It then cuts the support into $q+1$ bands of BFS
+distance $\delta$ from the player, at thresholds $b_1<\dots<b_q$ chosen by
+auctions for balanced band sizes. Door $\dr_j$ is placed at $P[b_j]$. A cell at
+distance exactly $b_j$ becomes wall if it touches the region beyond
+$\dr_j$; cells that lead only into side pockets stay open. Keys and goal are
+then auctioned within their reachability classes.
+
+\begin{proposition}[Ordered lock-and-key]\label{prop:lockkey}
+Under (A1) and $H+W-2\ge2q+1$, PARLEY with this resource stage returns a level
+valid under Definition~\ref{def:lockkey} for every $\tau\ge0$, initial level and
+seed, with Stages~A and~D on or off.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+After Stage~B the support is one region (Lemma~\ref{lem:merge}). A double
+breadth-first sweep finds a cell $u$; if every cell is closer than $2q+1$ to
+$u$, all walls are opened, and in the full grid the sweep reaches
+$H+W-2\ge2q+1$. The player's feasible set (cells at distance $\ge2q+1$ from
+$u$) and the anchor's (cells at distance $\ge2q+1$ from the player, containing
+$u$) are therefore non-empty. Let $D=\delta(f)$. The ranges
+$[b_{j-1}+2,\,D-1-2(q-j)]$ are non-empty by induction on $j$, so every
+threshold auction is feasible.
+
+\emph{Gates.} Distance $\delta$ changes by at most one per step along any path
+of the (shrinking) support. Let $C_j$ be the component of $P[b_j+1]$ once the
+layer $\delta=b_j$ is removed; it contains only cells with $\delta>b_j$. A
+path entering $C_j$ does so from a layer cell adjacent to $C_j$, and every such
+cell except $\dr_j=P[b_j]$ became wall. Hence every route from the player into
+$C_j$ crosses $\dr_j$. The suffix $P[b_j+1..D]$ lies in $C_j$ and is never
+walled, because walls are placed only on layer cells other than doors.
+
+\emph{Keys and goal.} $\ke_j$ is drawn from cells reachable with
+$\dr_j..\dr_q$ closed and, for $j>1$, not reachable with
+$\dr_{j-1}..\dr_q$ closed. $P[b_{j-1}+1]$ (with $b_0=0$) is such a cell: the
+prefix of $P$ reaches it through doors $1..j-1$ only, and it lies in $C_{j-1}$.
+It differs from earlier keys, which are reachable with $\dr_{j-1}$ closed. The
+goal is drawn from cells not reachable with $\dr_q$ closed; $f=P[D]\in C_q$
+qualifies and differs from every key, since keys are reachable with $\dr_q$
+closed. By Lemma~\ref{lem:support} every auction returns a feasible cell, which
+gives (i) and (ii). Cells no longer reachable with all doors open are pruned,
+so the support stays one region. By Proposition~\ref{prop:polish}, Stage~D
+preserves validity.
+\end{proof}
+
+The construction costs little on WFC drafts, which are long winding
+corridors: at most 0.9\% of the support is pruned. All 1{,}440 generated levels
+were valid ($q=1,2,3$; WFC and noise drafts; $16^2$ and $32^2$;
+$\tau\in\{0,2\}$; Stage~D on and off).
 
 %=====================================================================
 \section{Verification}\label{sec:verification}
@@ -440,13 +530,15 @@ implementation.
 \toprule
 Result & Mechanism & Code \\
 \midrule
-Lemma~\ref{lem:support} & masked contest rule & \texttt{\_softmax\_choice}, l.~27--43\\
+Lemma~\ref{lem:support} & masked contest rule & \texttt{\_softmax\_choice}, l.~31--47\\
 Lemma~\ref{lem:merge}, Remark~\ref{rem:cap} & corridor carving, merge bound & \texttt{\_phase\_connect}, \texttt{\_carve\_path}\\
 Prop.~\ref{prop:auction}, Cor.~\ref{cor:entities} & masked sequential auctions & \texttt{\_phase\_resources}\\
 Theorem~\ref{thm:validity} & guard before Stage B & \texttt{generate}\\
 Prop.~\ref{prop:mgm} & pattern objective, random priorities & \texttt{\_phase\_local}, \texttt{\_window\_scores}\\
 Remark~\ref{rem:saturation} & $\tau$ only in the contest rule & \texttt{generate}, \texttt{\_phase\_resources}\\
-Prop.~\ref{prop:gate} & gated door auction & not yet implemented (WP2)\\
+Prop.~\ref{prop:polish} & group-tested repair & \texttt{pcg/repair.py}, \texttt{\_repair\_movers}\\
+Prop.~\ref{prop:gate} & gated door auction (single pair) & not implemented; subsumed by Prop.~\ref{prop:lockkey}\\
+Prop.~\ref{prop:lockkey} & distance-band gates & \texttt{pcg/lockkey.py}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -454,7 +546,7 @@ Prop.~\ref{prop:gate} & gated door auction & not yet implemented (WP2)\\
 \begin{table}[h]
 \centering\small
 \caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
-mode).}\label{tab:checks}
+mode; 14 checks).}\label{tab:checks}
 \begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
 \toprule
 Result & Check & Outcome\\
@@ -474,6 +566,10 @@ rounds, WFC and noisy drafts, $16^2$ and $32^2$); no two movers share a window;
 local optimum within 5 rounds & pass\\
 Remark~\ref{rem:saturation} & Stage~A identical for every $\tau$; enemy count a
 fixed function of support size & pass\\
+Prop.~\ref{prop:polish} & valid after every Stage~D round; $\Phi$ rises in every
+round that keeps a move (dungeon and lock-and-key, WFC and noisy drafts) & pass\\
+Prop.~\ref{prop:lockkey} & 7 adversarial inputs, $q=1,2,3$, sizes $5^2$ to $32^2$,
+$\tau\in\{0,2,10\}$, Stage~D on and off & all valid\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -9,6 +9,8 @@ PASS [Prop 3] no two agents sharing a 2x2 window ever move in the same round
 PASS [Prop 3] Stage A reaches a local optimum (no agent can gain) within the default 40 rounds  (max 5 rounds, mean 3.0)
 PASS [Remark 2] Stage A output is identical for every tau
 PASS [Remark 2] enemy count is the same function of support size for every tau
+PASS [Prop 4] Stage D leaves the level valid after every round (dungeon and lock-and-key, WFC and noisy drafts)  (162 rounds checked)
+PASS [Prop 4] Stage D objective strictly increases in every round that keeps a move
+PASS [Prop 6] every adversarial input becomes a valid ordered lock-and-key level (q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)  (504/504 runs, shallow-support guard used 6 times; first failure: None)
 
-11/11 checks passed
-exit 0
+14/14 checks passed

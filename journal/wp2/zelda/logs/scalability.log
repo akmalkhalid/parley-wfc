@@ -1,0 +1,8 @@
+  size   Play    Fit    PARLEY    WFCgen  EA(proj)
+  16^2  100%  0.905       8ms      84ms      61s
+  24^2  100%  0.890      20ms     339ms     249s
+  32^2  100%  0.878      40ms     949ms     696s
+  48^2  100%  0.864     142ms    4566ms    3351s
+  64^2  100%  0.858     386ms   13895ms   10199s
+saved results/scalability.json
+ALLDONE
