@@ -424,6 +424,9 @@ number of times.
 \item \textbf{Mutual reachability}: every pair of placed entities is connected
 within the support (implied by 1).
 \end{enumerate}
+Sections below add two properties that need domain-specific resource stages:
+\textbf{ordering} (lock-and-key, Proposition~\ref{prop:lockkey}) and
+\textbf{solvability} (Sokoban, Proposition~\ref{prop:sokoban}).
 
 \paragraph{Ordering.} Definition~\ref{def:playable}, like the PCG benchmark it
 follows, counts the door as passable, so a path from the player to the key may
@@ -515,6 +518,62 @@ corridors: at most 0.9\% of the support is pruned. All 1{,}440 generated levels
 were valid ($q=1,2,3$; WFC and noise drafts; $16^2$ and $32^2$;
 $\tau\in\{0,2\}$; Stage~D on and off).
 
+\paragraph{Solvability.} Sokoban asks for a stronger property than any
+reachability condition: some sequence of walks and box pushes must put every
+box on a goal. Checking that needs search, and an unsolvable level can look
+perfectly ordinary. PARLEY gets solvability by construction, using reverse
+play \cite{taylor2011}: boxes start on their goals, and box agents negotiate a
+sequence of \emph{pulls}.
+
+\begin{definition}[Sokoban validity]\label{def:sokoban}
+A level with one player, $m$ boxes and $m$ goals is valid if its support is a
+single region, not every box starts on a goal, and some sequence of walks and
+pushes moves every box onto a goal.
+\end{definition}
+
+A pull of the box at $b$ in direction $\mathbf{d}$ is legal when the player can
+walk to $b+\mathbf{d}$ and the cell $b+2\mathbf{d}$ is free. Afterwards the box
+is at $b+\mathbf{d}$ and the player at $b+2\mathbf{d}$. The first goal is
+auctioned together with a legal first pull; the other goals avoid that pull's
+cells. Each later pull is auctioned among the legal ones, with a bid that
+rewards moving a box away from its goal. Two kinds of pull are never offered:
+the one that would undo the previous pull, and any that would put every box
+back on a goal. The pull sequence, reversed and read as pushes, is stored as a
+\emph{certificate}.
+
+\begin{proposition}[Solvable Sokoban]\label{prop:sokoban}
+Under (A1), $\max(H,W)\ge3$ and $n\ge m+2$, PARLEY with this resource stage
+returns a level that is valid under Definition~\ref{def:sokoban}, and whose
+certificate solves it, for every $\tau\ge0$, initial level and seed, with
+Stages~A and~D on or off.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+After Stage~B the support is one region. If no cell admits a pull, or fewer
+than $m+2$ cells are passable, every wall is opened; the full grid then has
+three cells in a row. Hence the first goal's auction is feasible. The $j$-th
+further goal chooses among at least $n-(j+2)\ge1$ cells, using $n\ge m+2$.
+The first pull is legal by construction, so one box leaves its goal, and no
+later pull returns every box to a goal; the level is therefore never solved at
+the start.
+
+\emph{Reversibility.} Suppose a legal pull takes state $S$ to $S'$. In $S'$ the
+player stands at $b+2\mathbf{d}$ and the box at $b+\mathbf{d}$, and $b$ is
+free, because the box has just left it. So pushing that box in direction
+$-\mathbf{d}$ is legal in $S'$ and restores the boxes of $S$, with the player
+at $b+\mathbf{d}$. Between pulls the player walks within one region of free
+cells, and walks are reversible for a fixed box configuration. By induction
+over the pulls, the reversed sequence of walks and pushes leads from the final
+state back to the state with every box on a goal. Stage~C places only passable
+tiles, so the support stays one region. Stage~D keeps a move only if the
+certificate still solves the level (Proposition~\ref{prop:polish}).
+\end{proof}
+
+Stage~D uses replay of the certificate, not a solver, as its validity
+predicate. A \emph{sufficient} predicate is enough for
+Proposition~\ref{prop:polish}, and replay costs one breadth-first search per
+push. An exact push-optimal solver is used only to verify.
+
 %=====================================================================
 \section{Verification}\label{sec:verification}
 
@@ -539,6 +598,7 @@ Remark~\ref{rem:saturation} & $\tau$ only in the contest rule & \texttt{generate
 Prop.~\ref{prop:polish} & group-tested repair & \texttt{pcg/repair.py}, \texttt{\_repair\_movers}\\
 Prop.~\ref{prop:gate} & gated door auction (single pair) & not implemented; subsumed by Prop.~\ref{prop:lockkey}\\
 Prop.~\ref{prop:lockkey} & distance-band gates & \texttt{pcg/lockkey.py}\\
+Prop.~\ref{prop:sokoban} & negotiated reverse play, certificate & \texttt{pcg/sokoban.py}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -546,7 +606,7 @@ Prop.~\ref{prop:lockkey} & distance-band gates & \texttt{pcg/lockkey.py}\\
 \begin{table}[h]
 \centering\small
 \caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
-mode; 14 checks).}\label{tab:checks}
+mode; 17 checks).}\label{tab:checks}
 \begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
 \toprule
 Result & Check & Outcome\\
@@ -570,6 +630,10 @@ Prop.~\ref{prop:polish} & valid after every Stage~D round; $\Phi$ rises in every
 round that keeps a move (dungeon and lock-and-key, WFC and noisy drafts) & pass\\
 Prop.~\ref{prop:lockkey} & 7 adversarial inputs, $q=1,2,3$, sizes $5^2$ to $32^2$,
 $\tau\in\{0,2,10\}$, Stage~D on and off & all valid\\
+Prop.~\ref{prop:sokoban} & 7 adversarial inputs, $m=1,2,3$, sizes $4^2$ to $10^2$,
+$\tau\in\{0,2,10\}$, Stage~D on and off: valid with a solving certificate; an
+independent push simulator replays every certificate; the exact solver
+(20k-state cap) never finds a level unsolvable or already solved & pass\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -590,6 +654,12 @@ In \emph{Proc.\ ISCA PDCS} (2004) 432--439.
 R.~D. McKelvey, T.~R. Palfrey.
 Quantal response equilibria for normal form games.
 \emph{Games and Economic Behavior} 10(1) (1995) 6--38.
+
+\bibitem{taylor2011}
+J.~Taylor, I.~Parberry.
+Procedural generation of Sokoban levels.
+In \emph{Proc.\ 6th International North American Conference on Intelligent
+Games and Simulation (GAMEON-NA)} (2011) 5--12.
 
 \bibitem{shehory1998}
 O.~Shehory, S.~Kraus.

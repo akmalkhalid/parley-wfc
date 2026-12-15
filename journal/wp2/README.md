@@ -1,4 +1,4 @@
-# WP2 (part 1): Stage D and the ordered lock-and-key domain
+# WP2: Stage D and new domains (lock-and-key, Sokoban)
 
 ## What was added
 
@@ -11,8 +11,10 @@
 | `experiments/run_ablation.py` | New variant "- Stage D". |
 | `journal/wp2/run_lockkey.py` | Lock-and-key experiment (below). |
 | `journal/wp2/make_gallery.py` | `figures/lockkey_gallery.png`. |
-| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key); 8 pages. |
-| `journal/wp1/verify_theory.py` | 14 checks (adds Stage D and lock-and-key). |
+| `pcg/sokoban.py` | **Domain 2: Sokoban.** `SokobanPARLEY(m)` with m = 1..3 boxes; `SOKOBAN_EXAMPLE` (original 10x10 input); `is_valid(grid, certificate)`; `replay()`; exact push-optimal `solve()` (verification only). |
+| `journal/wp2/run_sokoban.py`, `make_sokoban_gallery.py` | Sokoban experiment and `figures/sokoban_gallery.png`. |
+| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban); 9 pages. |
+| `journal/wp1/verify_theory.py` | 17 checks (adds Stage D, lock-and-key and Sokoban). |
 
 ## The lock-and-key domain
 
@@ -68,6 +70,59 @@ corridor). Validity is unaffected, but it is poor design. To fix in WP3/WP4:
 a minimum zone size or route-length share in the threshold auction, measured
 on the same runs.
 
+## Domain 2: Sokoban (`pcg/sokoban.py`)
+
+Validity (Definition 4): one player, m boxes and m goals, one passable
+region, not already solved, and solvable.
+
+Construction, by negotiated reverse play: the first goal is auctioned together
+with a legal first pull, and the other goals are spread out. Every box starts
+on a goal, and box agents then negotiate a sequence of *pulls* (reverse
+pushes), with bids rewarding moves away from the goal. Two kinds of pull are
+never offered: one that would undo the previous pull, and one that would put
+every box back on a goal. The reversed pull sequence is a push solution, the
+**certificate** (Proposition 7). Stage D uses "the certificate still solves
+the level" as its validity predicate, which is cheap and sufficient; an exact
+solver is used only to verify.
+
+### Results (`run_sokoban.py`, 30 seeds per cell, 1,440 levels)
+
+**Validity: 100% in every cell** (m = 1, 2, 3; WFC and 50% noise drafts; 10²
+and 14²; tau 0 and 2; Stage D on and off). The exact solver checked every
+Stage-D level (720) and confirmed **all solvable and none already solved**.
+The guard was never needed.
+
+| Drafts | Size | m | Optimal pushes τ=0 / τ=2 | Trivial (≤ 2 pushes) τ=0 / τ=2 | Fidelity without → with Stage D | Diversity | Time (ms) |
+|---|---|---|---|---|---|---|---|
+| WFC | 10² | 1 | 3.8 / 4.1 | 37% / 33% | 0.903 → 0.930 | 0.524 | 4 |
+| WFC | 10² | 2 | 6.3 / 5.3 | 23% / 33% | 0.884 → 0.919 | 0.539 | 5 |
+| WFC | 10² | 3 | 8.9 / 6.7 | 17% / 23% | 0.853 → 0.893 | 0.551 | 9 |
+| WFC | 14² | 1 | 3.6 / 3.9 | 47% / 30% | 0.953 → 0.968 | 0.513 | 8 |
+| WFC | 14² | 2 | 6.2 / 5.1 | 30% / 23% | 0.941 → 0.962 | 0.522 | 11 |
+| WFC | 14² | 3 | 7.4 / 6.4 | 20% / 17% | 0.929 → 0.955 | 0.527 | 14 |
+| Noise | 10² | 1 | 3.0 / 2.6 | 53% / 63% | 0.899 → 0.925 | 0.521 | 4 |
+| Noise | 10² | 2 | 3.9 / 3.8 | 43% / 40% | 0.880 → 0.920 | 0.537 | 6 |
+| Noise | 10² | 3 | 5.3 / 3.8 | 37% / 40% | 0.852 → 0.900 | 0.550 | 7 |
+| Noise | 14² | 1 | 2.7 / 3.2 | 63% / 43% | 0.946 → 0.964 | 0.514 | 6 |
+| Noise | 14² | 2 | 3.7 / 4.4 | 50% / 30% | 0.938 → 0.960 | 0.519 | 8 |
+| Noise | 14² | 3 | 4.2 / 4.0 | 47% / 23% | 0.926 → 0.953 | 0.525 | 8 |
+
+Times exclude the exact solver. At tau = 0 the certificate is usually
+optimal (certificate pushes equal solver pushes in most WFC cells).
+
+### Known weakness: the puzzles are easy
+
+Solvability is guaranteed, but difficulty is not: optimal solutions average
+2.6 to 8.9 pushes, and 17-63% of puzzles need 2 pushes or fewer (worst for
+one box on open noisy drafts). The bid only moves boxes away from their
+goals by path distance. To address in WP3/WP4, with the same validity
+guarantee:
+- bids that reward pulls creating box-box interaction or using corridors;
+- a longer pull budget with a lookahead of one or two pulls;
+- measuring difficulty with the solver's push count and search effort.
+Prior Sokoban generators (e.g. Taylor & Parberry 2011) also target
+difficulty explicitly, so reviewers will look for it.
+
 ## Stage D on the dungeon domain
 
 | Size | Fidelity without → with | Fitness without → with | Extra time |
@@ -83,5 +138,7 @@ The full dungeon re-run with Stage D on is in `journal/wp2/zelda/`.
 ```bash
 python journal/wp2/run_lockkey.py --seeds 30          # ~80 s; expect 100% valid in every row
 python journal/wp2/make_gallery.py
-python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 14/14, exit=0
+python journal/wp2/run_sokoban.py --seeds 30 --workers 2   # ~4 min; expect 100% valid and solvable
+python journal/wp2/make_sokoban_gallery.py
+python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 17/17, exit=0 (~20 min)
 ```

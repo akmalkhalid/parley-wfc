@@ -83,13 +83,31 @@
       "check": "every adversarial input becomes a valid ordered lock-and-key level (q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)",
       "pass": true,
       "detail": "504/504 runs, shallow-support guard used 6 times; first failure: None"
+    },
+    {
+      "result": "Prop 7",
+      "check": "every adversarial input becomes a valid Sokoban level whose certificate solves it (m = 1..3, tau 0-10, Stage D on and off, sizes from 4x4)",
+      "pass": true,
+      "detail": "504/504 runs; guard used 0 times; first failure: None"
+    },
+    {
+      "result": "Prop 7",
+      "check": "an independent push simulator confirms every certificate",
+      "pass": true,
+      "detail": "504/504"
+    },
+    {
+      "result": "Prop 7",
+      "check": "the exact solver never finds a level unsolvable or already solved",
+      "pass": true,
+      "detail": "480 confirmed solvable, 24 beyond the 20k-state cap"
     }
   ],
   "data": {
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 87.41147661209106
+      "seconds": 75.32612252235413
     },
     "merges_on_wfc_drafts": {
       "8": {
@@ -122,6 +140,14 @@
       "runs": 504,
       "valid": 504,
       "guard_used": 6
+    },
+    "sokoban_adversarial": {
+      "runs": 504,
+      "valid": 504,
+      "simulator_solved": 504,
+      "solver_confirmed": 480,
+      "solver_unchecked": 24,
+      "guard_used": 0
     }
   },
   "quick": false

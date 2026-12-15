@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from pcg import lockkey as LK, parley, repair, tiles as T, wfc, zelda  # noqa: E402
+from pcg import lockkey as LK, parley, repair, sokoban as SK, tiles as T, wfc, zelda  # noqa: E402
 
 OUT = os.path.join(ROOT, "journal", "wp1", "results")
 TEMPS = (0.0, 0.5, 1.0, 2.0, 4.0, 10.0)
@@ -291,6 +291,77 @@ def main():
           "(q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)", lk_valid == lk_runs,
           f"{lk_valid}/{lk_runs} runs, shallow-support guard used {lk_guard} times; "
           f"first failure: {lk_fail}")
+
+    # ---- Proposition 7 (solvable Sokoban for every tau and input) ---------------
+    # Two independent checks: (a) a push simulator written here, sharing no code
+    # with pcg/sokoban.py, replays the certificate from the raw grid; (b) the
+    # exact solver, capped at 20k states, must never find a level unsolvable or
+    # already solved (levels where it hits the cap are counted as unchecked).
+    def sim_solves(grid, cert):
+        H, W = grid.shape
+        wall = grid == SK.S_WALL
+        boxes = {(int(r), int(c)) for r, c in zip(*np.nonzero(np.isin(grid, (3, 5))))}
+        goals = {(int(r), int(c)) for r, c in zip(*np.nonzero(np.isin(grid, (4, 5, 6))))}
+        pl = [(int(r), int(c)) for r, c in zip(*np.nonzero(np.isin(grid, (2, 6))))]
+        if len(pl) != 1 or boxes == goals or len(boxes) != len(goals):
+            return False
+        pos = pl[0]
+        for (bx, (dr, dc)) in cert:
+            stand, dest = (bx[0] - dr, bx[1] - dc), (bx[0] + dr, bx[1] + dc)
+            frontier, seen = [pos], {pos}
+            while frontier:                       # walk (depth-first, no pushes)
+                r, c = frontier.pop()
+                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if (0 <= nr < H and 0 <= nc < W and not wall[nr, nc]
+                            and (nr, nc) not in boxes and (nr, nc) not in seen):
+                        seen.add((nr, nc))
+                        frontier.append((nr, nc))
+            if (bx not in boxes or stand not in seen or not (0 <= dest[0] < H and 0 <= dest[1] < W)
+                    or wall[dest] or dest in boxes):
+                return False
+            boxes = (boxes - {bx}) | {dest}
+            pos = bx
+        return boxes == goals
+
+    sk_runs = sk_valid = sk_sim = sk_conf = sk_unchecked = sk_guard = 0
+    sk_fail = None
+    sk_sizes = (4, 6, 8) if args.quick else (4, 6, 8, 10)
+    for m in (1, 2, 3):
+        ag = SK.SokobanPARLEY(m=m)
+        for S in sk_sizes:
+            if S * S < m + 2:
+                continue
+            rng0 = np.random.default_rng(S + 10 * m)
+            for name, g in adversarial_inputs(S, rng0).items():
+                for tau in (0.0, 2.0, 10.0):
+                    for pol in (True, False):
+                        out, _ = ag.generate(S, S, np.random.default_rng(m * 100 + S),
+                                             init_grid=g, temp=tau, polish=pol)
+                        ok = SK.is_valid(out, ag.certificate)
+                        sim = sim_solves(out, ag.certificate)
+                        opt = SK.solve(out, max_states=20_000)
+                        sk_runs += 1
+                        sk_valid += ok
+                        sk_sim += sim
+                        sk_guard += ag.last["guard"]
+                        if opt is None:
+                            sk_unchecked += 1
+                        elif opt > 0:
+                            sk_conf += 1
+                        if (not ok or not sim or (opt is not None and opt <= 0)) and sk_fail is None:
+                            sk_fail = (m, S, name, tau, pol, opt)
+    data["sokoban_adversarial"] = {"runs": sk_runs, "valid": sk_valid, "simulator_solved": sk_sim,
+                                   "solver_confirmed": sk_conf, "solver_unchecked": sk_unchecked,
+                                   "guard_used": sk_guard}
+    check("Prop 7", "every adversarial input becomes a valid Sokoban level whose certificate "
+          "solves it (m = 1..3, tau 0-10, Stage D on and off, sizes from 4x4)",
+          sk_valid == sk_runs, f"{sk_valid}/{sk_runs} runs; guard used {sk_guard} times; "
+          f"first failure: {sk_fail}")
+    check("Prop 7", "an independent push simulator confirms every certificate", sk_sim == sk_runs,
+          f"{sk_sim}/{sk_runs}")
+    check("Prop 7", "the exact solver never finds a level unsolvable or already solved",
+          sk_conf + sk_unchecked == sk_runs,
+          f"{sk_conf} confirmed solvable, {sk_unchecked} beyond the 20k-state cap")
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:

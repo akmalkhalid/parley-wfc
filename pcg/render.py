@@ -19,6 +19,16 @@ _LOCKKEY_COLORS.update({
     9:  (170, 220, 90),    # door 3 - lime
     10: (157, 78, 221),    # goal   - purple
 })
+# Sokoban (pcg/sokoban.py)
+_SOKOBAN_COLORS = {
+    0: (20, 33, 61),       # wall
+    1: (233, 224, 205),    # floor
+    2: (58, 134, 255),     # player
+    3: (166, 99, 47),      # box
+    4: (82, 183, 136),     # goal
+    5: (45, 106, 79),      # box on goal
+    6: (0, 180, 216),      # player on goal
+}
 _MAZE_COLORS = {
     T.M_WALL:  (20, 33, 61),
     T.M_FLOOR: (232, 224, 207),
@@ -27,7 +37,8 @@ _MAZE_COLORS = {
 
 def to_rgb(grid, domain="zelda"):
     """Return an (H, W, 3) uint8 image for a tile grid."""
-    palette = {"zelda": _ZELDA_COLORS, "lockkey": _LOCKKEY_COLORS}.get(domain, _MAZE_COLORS)
+    palette = {"zelda": _ZELDA_COLORS, "lockkey": _LOCKKEY_COLORS,
+               "sokoban": _SOKOBAN_COLORS}.get(domain, _MAZE_COLORS)
     H, W = grid.shape
     img = np.zeros((H, W, 3), dtype=np.uint8)
     for tid, col in palette.items():
