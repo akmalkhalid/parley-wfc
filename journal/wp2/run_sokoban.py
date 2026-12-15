@@ -16,7 +16,8 @@ Metrics per run
 Set-level: pairwise diversity.
 
     python journal/wp2/run_sokoban.py --seeds 30 --workers 2
-Writes journal/wp2/results/sokoban.json and sokoban_runs.jsonl
+    python journal/wp2/run_sokoban.py --seeds 30 --workers 2 --variant first --no-ablation
+Writes journal/wp2/results/sokoban[_first].json and sokoban[_first]_runs.jsonl
 """
 import argparse
 import json
@@ -49,8 +50,8 @@ def draft(source, S, s):
 
 
 def run_one(job):
-    source, S, m, tau, pol, s = job
-    agent = SK.SokobanPARLEY(m=m)
+    source, S, m, tau, pol, s, variant = job
+    agent = SK.SokobanPARLEY(m=m, **(SK.SokobanPARLEY.FIRST_VERSION if variant == "first" else {}))
     d = draft(source, S, s)
     t0 = time.perf_counter()
     g, tel = agent.generate(S, S, np.random.default_rng(1000 + s), init_grid=d, temp=tau,
@@ -65,8 +66,10 @@ def run_one(job):
            "polish_commits": tel["polish_commits"], "optimal": None, "solve_s": None}
     if pol:
         t1 = time.perf_counter()
-        row["optimal"] = SK.solve(g)
+        st = {}
+        row["optimal"] = SK.solve(g, stats=st)
         row["solve_s"] = time.perf_counter() - t1
+        row["solver_states"] = st.get("states")
     return row, g.tolist()
 
 
@@ -77,18 +80,24 @@ def main():
     ap.add_argument("--ms", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--temps", type=float, nargs="+", default=[0.0, 2.0])
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--variant", choices=["final", "first"], default="final",
+                    help="final: current defaults; first: SokobanPARLEY.FIRST_VERSION")
+    ap.add_argument("--no-ablation", action="store_true",
+                    help="run Stage D on only (skip the Stage D off cells)")
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    pols = (True,) if args.no_ablation else (True, False)
     cells = [(src, S, m, tau, pol) for src in ("wfc", "noise") for S in args.sizes
-             for m in args.ms for tau in args.temps for pol in (True, False)]
-    jobs = [c + (s,) for c in cells for s in range(args.seeds)]
+             for m in args.ms for tau in args.temps for pol in pols]
+    jobs = [c + (s, args.variant) for c in cells for s in range(args.seeds)]
+    tag = "" if args.variant == "final" else "_first"
     results = {}
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         for row, g in ex.map(run_one, jobs, chunksize=4):
             results.setdefault(tuple(row[k] for k in ("source", "S", "m", "tau", "polish")),
                                []).append((row, np.array(g)))
     summary = {}
-    with open(os.path.join(OUT, "sokoban_runs.jsonl"), "w") as fh:
+    with open(os.path.join(OUT, f"sokoban{tag}_runs.jsonl"), "w") as fh:
         print(f"{'src':>5} {'S':>3} {'m':>2} {'tau':>4} {'D':>2} | {'valid':>6} {'solved':>7} "
               f"{'opt':>5} {'triv':>5} {'cert':>5} {'moves':>6} {'off':>4} {'fid':>6} "
               f"{'div':>6} {'ms':>5}")
@@ -102,6 +111,9 @@ def main():
                  "solver_solvable": (float(np.mean([o > 0 for o in opts])) if opts else None),
                  "optimal_mean": float(np.mean(opts)) if opts else None,
                  "trivial_share": float(np.mean([o <= 2 for o in opts])) if opts else None,
+                 "solver_states": (float(np.median([r["solver_states"] for r in rows
+                                                    if r.get("solver_states") is not None]))
+                                   if c[4] else None),
                  "cert_pushes": float(np.mean([r["cert_pushes"] for r in rows])),
                  "cert_moves": float(np.mean([r["cert_moves"] for r in rows])),
                  "boxes_off": float(np.mean([r["boxes_off"] for r in rows])),
@@ -116,9 +128,9 @@ def main():
                   f"{f(d['optimal_mean'], '>5.1f')} {f(d['trivial_share'], '>5.0%')} "
                   f"{d['cert_pushes']:>5.1f} {d['cert_moves']:>6.1f} {d['boxes_off']:>4.1f} "
                   f"{d['fidelity']:>6.3f} {d['diversity']:>6.3f} {d['time_ms']:>5.0f}")
-    with open(os.path.join(OUT, "sokoban.json"), "w") as fh:
+    with open(os.path.join(OUT, f"sokoban{tag}.json"), "w") as fh:
         json.dump({"config": vars(args), "summary": summary}, fh, indent=2)
-    print("saved journal/wp2/results/sokoban.json")
+    print(f"saved journal/wp2/results/sokoban{tag}.json")
 
 
 if __name__ == "__main__":

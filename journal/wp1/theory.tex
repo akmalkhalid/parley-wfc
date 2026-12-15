@@ -533,12 +533,20 @@ pushes moves every box onto a goal.
 
 A pull of the box at $b$ in direction $\mathbf{d}$ is legal when the player can
 walk to $b+\mathbf{d}$ and the cell $b+2\mathbf{d}$ is free. Afterwards the box
-is at $b+\mathbf{d}$ and the player at $b+2\mathbf{d}$. The first goal is
-auctioned together with a legal first pull; the other goals avoid that pull's
-cells. Each later pull is auctioned among the legal ones, with a bid that
-rewards moving a box away from its goal. Two kinds of pull are never offered:
-the one that would undo the previous pull, and any that would put every box
-back on a goal. The pull sequence, reversed and read as pushes, is stored as a
+is at $b+\mathbf{d}$ and the player at $b+2\mathbf{d}$. Let the \emph{pull
+distance} $\rho_g(c)$ be the number of pulls a lone box needs to get from goal
+$g$ to cell $c$, and the \emph{pull reach} of $g$ the largest such distance.
+Goals are auctioned by pull reach, among cells with reach at least 4 when any
+exist, and otherwise among all pullable cells; the first goal is auctioned
+together with a legal first pull, and the other goals avoid that pull's cells.
+Each later pull is auctioned among the legal ones. Its bid is the pull
+distance it gains, plus a bonus for a box still on its goal, plus a one-step
+lookahead on how many legal pulls remain afterwards. Two kinds of pull are
+never offered: the one that would undo the previous pull, and any that would
+put every box back on a goal. At the end, agents keep the prefix of the
+sequence whose boxes are hardest to return, scored by the cheapest
+assignment of boxes to goals under $\rho$, which is a lower bound on the
+pushes needed. The kept prefix, reversed and read as pushes, is stored as a
 \emph{certificate}.
 
 \begin{proposition}[Solvable Sokoban]\label{prop:sokoban}
@@ -555,7 +563,9 @@ three cells in a row. Hence the first goal's auction is feasible. The $j$-th
 further goal chooses among at least $n-(j+2)\ge1$ cells, using $n\ge m+2$.
 The first pull is legal by construction, so one box leaves its goal, and no
 later pull returns every box to a goal; the level is therefore never solved at
-the start.
+the start. Every prefix of a legal pull sequence is itself a legal sequence,
+and the kept prefix contains the first pull, so prefix selection preserves
+both properties.
 
 \emph{Reversibility.} Suppose a legal pull takes state $S$ to $S'$. In $S'$ the
 player stands at $b+2\mathbf{d}$ and the box at $b+\mathbf{d}$, and $b$ is

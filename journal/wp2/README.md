@@ -12,7 +12,7 @@
 | `journal/wp2/run_lockkey.py` | Lock-and-key experiment (below). |
 | `journal/wp2/make_gallery.py` | `figures/lockkey_gallery.png`. |
 | `pcg/sokoban.py` | **Domain 2: Sokoban.** `SokobanPARLEY(m)` with m = 1..3 boxes; `SOKOBAN_EXAMPLE` (original 10x10 input); `is_valid(grid, certificate)`; `replay()`; exact push-optimal `solve()` (verification only). |
-| `journal/wp2/run_sokoban.py`, `make_sokoban_gallery.py` | Sokoban experiment and `figures/sokoban_gallery.png`. |
+| `journal/wp2/run_sokoban.py`, `compare_sokoban.py`, `make_sokoban_gallery.py` | Sokoban experiment (final or first version), first-vs-final comparison, and `figures/sokoban_gallery.png` (median-difficulty levels). |
 | `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban); 9 pages. |
 | `journal/wp1/verify_theory.py` | 17 checks (adds Stage D, lock-and-key and Sokoban). |
 
@@ -75,53 +75,106 @@ on the same runs.
 Validity (Definition 4): one player, m boxes and m goals, one passable
 region, not already solved, and solvable.
 
-Construction, by negotiated reverse play: the first goal is auctioned together
-with a legal first pull, and the other goals are spread out. Every box starts
-on a goal, and box agents then negotiate a sequence of *pulls* (reverse
-pushes), with bids rewarding moves away from the goal. Two kinds of pull are
-never offered: one that would undo the previous pull, and one that would put
-every box back on a goal. The reversed pull sequence is a push solution, the
-**certificate** (Proposition 7). Stage D uses "the certificate still solves
-the level" as its validity predicate, which is cheap and sufficient; an exact
-solver is used only to verify.
+Construction, by negotiated reverse play: every box starts on a goal, and box
+agents negotiate a sequence of *pulls* (reverse pushes). The reversed pull
+sequence is a push solution, the **certificate** (Proposition 7). Stage D
+uses "the certificate still solves the level" as its validity predicate,
+which is cheap and sufficient; an exact solver is used only to verify.
+
+The negotiation was tuned for difficulty (15 Dec) without touching the
+guarantee:
+- **Goal auction by pull reach.** Every goal must admit a pull, and goals bid
+  by how far a lone box can be pulled from them, among cells with reach ≥ 4
+  when any exist. Goals no longer land in cramped pockets, where boxes
+  never left their goal or the player got trapped after one pull.
+- **Pull bids by pull distance**, the number of pulls a lone box needs from
+  its goal, rather than walking distance, plus a one-step lookahead on how
+  many legal pulls remain, so agents avoid dead ends.
+- **Best-prefix selection.** Every prefix of a legal pull sequence is a legal
+  reverse play, so agents keep the prefix whose boxes are hardest to return
+  (cheapest box-to-goal assignment by pull distance, a lower bound on pushes).
+- Budget raised from 8 to 16 pulls per box.
+The first version stays available as `SokobanPARLEY.FIRST_VERSION`.
+
+Never offered, in both versions: the pull that would undo the previous one,
+and any pull that would put every box back on a goal.
 
 ### Results (`run_sokoban.py`, 30 seeds per cell, 1,440 levels)
 
 **Validity: 100% in every cell** (m = 1, 2, 3; WFC and 50% noise drafts; 10²
 and 14²; tau 0 and 2; Stage D on and off). The exact solver checked every
 Stage-D level (720) and confirmed **all solvable and none already solved**.
-The guard was never needed.
 
-| Drafts | Size | m | Optimal pushes τ=0 / τ=2 | Trivial (≤ 2 pushes) τ=0 / τ=2 | Fidelity without → with Stage D | Diversity | Time (ms) |
+| Drafts | Size | m | Optimal pushes τ=0 / τ=2 | Trivial (≤ 2 pushes) τ=0 / τ=2 | Fidelity without → with Stage D (τ=0) | Diversity | Time (ms) |
 |---|---|---|---|---|---|---|---|
-| WFC | 10² | 1 | 3.8 / 4.1 | 37% / 33% | 0.903 → 0.930 | 0.524 | 4 |
-| WFC | 10² | 2 | 6.3 / 5.3 | 23% / 33% | 0.884 → 0.919 | 0.539 | 5 |
-| WFC | 10² | 3 | 8.9 / 6.7 | 17% / 23% | 0.853 → 0.893 | 0.551 | 9 |
-| WFC | 14² | 1 | 3.6 / 3.9 | 47% / 30% | 0.953 → 0.968 | 0.513 | 8 |
-| WFC | 14² | 2 | 6.2 / 5.1 | 30% / 23% | 0.941 → 0.962 | 0.522 | 11 |
-| WFC | 14² | 3 | 7.4 / 6.4 | 20% / 17% | 0.929 → 0.955 | 0.527 | 14 |
-| Noise | 10² | 1 | 3.0 / 2.6 | 53% / 63% | 0.899 → 0.925 | 0.521 | 4 |
-| Noise | 10² | 2 | 3.9 / 3.8 | 43% / 40% | 0.880 → 0.920 | 0.537 | 6 |
-| Noise | 10² | 3 | 5.3 / 3.8 | 37% / 40% | 0.852 → 0.900 | 0.550 | 7 |
-| Noise | 14² | 1 | 2.7 / 3.2 | 63% / 43% | 0.946 → 0.964 | 0.514 | 6 |
-| Noise | 14² | 2 | 3.7 / 4.4 | 50% / 30% | 0.938 → 0.960 | 0.519 | 8 |
-| Noise | 14² | 3 | 4.2 / 4.0 | 47% / 23% | 0.926 → 0.953 | 0.525 | 8 |
+| WFC | 10² | 1 | 8.8 / 4.9 | 3% / 23% | 0.930 → 0.946 | 0.524 | 16 |
+| WFC | 10² | 2 | 14.4 / 7.5 | 3% / 17% | 0.891 → 0.919 | 0.539 | 31 |
+| WFC | 10² | 3 | 16.2 / 8.6 | 7% / 23% | 0.865 → 0.903 | 0.553 | 29 |
+| WFC | 14² | 1 | 8.4 / 6.8 | 10% / 13% | 0.965 → 0.974 | 0.516 | 33 |
+| WFC | 14² | 2 | 16.5 / 11.1 | 7% / 10% | 0.945 → 0.961 | 0.524 | 51 |
+| WFC | 14² | 3 | 19.6 / 12.9 | 13% / 7% | 0.928 → 0.950 | 0.532 | 59 |
+| Noise | 10² | 1 | 5.9 / 4.4 | 17% / 27% | 0.915 → 0.939 | 0.521 | 9 |
+| Noise | 10² | 2 | 9.0 / 5.4 | 10% / 23% | 0.867 → 0.917 | 0.538 | 10 |
+| Noise | 10² | 3 | 9.2 / 4.9 | 17% / 23% | 0.834 → 0.895 | 0.552 | 12 |
+| Noise | 14² | 1 | 8.3 / 4.1 | 13% / 23% | 0.957 → 0.971 | 0.512 | 20 |
+| Noise | 14² | 2 | 11.5 / 6.3 | 17% / 23% | 0.936 → 0.962 | 0.520 | 26 |
+| Noise | 14² | 3 | 13.0 / 6.9 | 20% / 23% | 0.914 → 0.951 | 0.528 | 34 |
 
-Times exclude the exact solver. At tau = 0 the certificate is usually
-optimal (certificate pushes equal solver pushes in most WFC cells).
+Times exclude the exact solver.
 
-### Known weakness: the puzzles are easy
+### First vs final negotiation (`compare_sokoban.py`)
 
-Solvability is guaranteed, but difficulty is not: optimal solutions average
-2.6 to 8.9 pushes, and 17-63% of puzzles need 2 pushes or fewer (worst for
-one box on open noisy drafts). The bid only moves boxes away from their
-goals by path distance. To address in WP3/WP4, with the same validity
-guarantee:
-- bids that reward pulls creating box-box interaction or using corridors;
-- a longer pull budget with a lookahead of one or two pulls;
-- measuring difficulty with the solver's push count and search effort.
-Prior Sokoban generators (e.g. Taylor & Parberry 2011) also target
-difficulty explicitly, so reviewers will look for it.
+Paired on the same drafts and seeds, Stage D on. "Solver states" is the
+median number of states the exact solver reached, a measure of how much
+search the puzzle demands. One-sided Wilcoxon test (final > first),
+Holm-corrected over the 24 cells.
+
+| Drafts | Size | m | τ | Optimal pushes first → final | Trivial first → final | Solver states (median) first → final | p (Holm) |
+|---|---|---|---|---|---|---|---|
+| Noise | 10² | 1 | 0 | 3.0 → **5.9** | 53% → 17% | 5 → 14 | 1.9e-03 |
+| Noise | 10² | 1 | 2 | 2.6 → **4.4** | 63% → 27% | 4 → 8 | 2.0e-02 |
+| Noise | 10² | 2 | 0 | 3.9 → **9.0** | 43% → 10% | 10 → 208 | 6.3e-04 |
+| Noise | 10² | 2 | 2 | 3.8 → **5.4** | 40% → 23% | 8 → 30 | 1.3e-01 |
+| Noise | 10² | 3 | 0 | 5.3 → **9.2** | 37% → 17% | 44 → 626 | 2.0e-02 |
+| Noise | 10² | 3 | 2 | 3.8 → **4.9** | 40% → 23% | 8 → 40 | 1.8e-01 |
+| Noise | 14² | 1 | 0 | 2.7 → **8.3** | 63% → 13% | 4 → 26 | 4.3e-04 |
+| Noise | 14² | 1 | 2 | 3.2 → **4.1** | 43% → 23% | 4 → 14 | 1.3e-01 |
+| Noise | 14² | 2 | 0 | 3.7 → **11.5** | 50% → 17% | 8 → 348 | 4.3e-04 |
+| Noise | 14² | 2 | 2 | 4.4 → **6.3** | 30% → 23% | 14 → 84 | 1.1e-01 |
+| Noise | 14² | 3 | 0 | 4.2 → **13.0** | 47% → 20% | 8 → 3549 | 4.3e-04 |
+| Noise | 14² | 3 | 2 | 4.0 → **6.9** | 23% → 23% | 27 → 223 | 4.9e-02 |
+| WFC | 10² | 1 | 0 | 3.8 → **8.8** | 37% → 3% | 6 → 23 | 9.2e-05 |
+| WFC | 10² | 1 | 2 | 4.1 → **4.9** | 33% → 23% | 10 → 12 | 1.8e-01 |
+| WFC | 10² | 2 | 0 | 6.3 → **14.4** | 23% → 3% | 34 → 517 | 4.3e-04 |
+| WFC | 10² | 2 | 2 | 5.3 → **7.5** | 33% → 17% | 44 → 139 | 1.1e-01 |
+| WFC | 10² | 3 | 0 | 8.9 → **16.2** | 17% → 7% | 108 → 4367 | 1.1e-02 |
+| WFC | 10² | 3 | 2 | 6.7 → **8.6** | 23% → 23% | 246 → 654 | 1.5e-01 |
+| WFC | 14² | 1 | 0 | 3.6 → **8.4** | 47% → 10% | 6 → 22 | 6.3e-04 |
+| WFC | 14² | 1 | 2 | 3.9 → **6.8** | 30% → 13% | 8 → 19 | 1.4e-02 |
+| WFC | 14² | 2 | 0 | 6.2 → **16.5** | 30% → 7% | 48 → 852 | 8.1e-05 |
+| WFC | 14² | 2 | 2 | 5.1 → **11.1** | 23% → 10% | 16 → 518 | 4.3e-04 |
+| WFC | 14² | 3 | 0 | 7.4 → **19.6** | 20% → 13% | 138 → 11002 | 4.3e-04 |
+| WFC | 14² | 3 | 2 | 6.4 → **12.9** | 17% → 7% | 136 → 2186 | 1.1e-03 |
+
+mean ratio final/first optimal pushes: 2.00 (range 1.19-3.13); cells significant at Holm 0.05: 17/24
+mean trivial share: 36% -> 16%
+
+- **Optimal pushes double on average** (×1.19 to ×3.13), and trivial
+  puzzles fall from 36% to 16% of all levels.
+- **Solver effort rises far more**, e.g. 138 → 11,002 median states for
+  three boxes on 14² WFC drafts.
+- All 7 non-significant cells are at tau = 2: **temperature again acts as
+  an easier/harder knob.** At tau = 0 the auctions take the hardest option
+  each time; at tau = 2 they also explore easier ones. This matches the
+  lock-and-key finding (tau shortens routes there).
+- Cost: 9-71 ms per level, against 4-14 ms before.
+
+### Remaining limitation
+
+Trivial puzzles are rarer but not gone: 3-27% per cell, highest for one box
+at tau = 2, and on noisy drafts, whose maze-like passages leave little room to
+pull. Difficulty is a soft objective (only validity is guaranteed), so the
+paper should report the distribution, not just the mean.
 
 ## Stage D on the dungeon domain
 
@@ -138,7 +191,9 @@ The full dungeon re-run with Stage D on is in `journal/wp2/zelda/`.
 ```bash
 python journal/wp2/run_lockkey.py --seeds 30          # ~80 s; expect 100% valid in every row
 python journal/wp2/make_gallery.py
-python journal/wp2/run_sokoban.py --seeds 30 --workers 2   # ~4 min; expect 100% valid and solvable
+python journal/wp2/run_sokoban.py --seeds 30 --workers 2   # ~12 min; expect 100% valid and solvable
+python journal/wp2/run_sokoban.py --seeds 30 --workers 2 --variant first --no-ablation   # ~3 min
+python journal/wp2/compare_sokoban.py
 python journal/wp2/make_sokoban_gallery.py
 python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 17/17, exit=0 (~20 min)
 ```

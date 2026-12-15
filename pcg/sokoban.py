@@ -14,11 +14,20 @@ Stage B has made the support one region,
   3. box agents negotiate a sequence of *pulls* (reverse pushes). A pull of a
      box at b in direction d needs the player able to walk to b+d and the cell
      b+2d free; afterwards the box is at b+d and the player at b+2d. The bid is
-     how far the pull moves the box away from goals, plus a bonus for boxes
-     still on a goal; the pull that would undo the previous one is not
+     the pull distance gained (pulls a lone box needs from its goal), a bonus
+     for boxes still on a goal, and a one-step lookahead on how many pulls
+     remain afterwards; the pull that would undo the previous one is not
      offered, and neither is any pull that would put every box back on a
      goal. The first pull is fixed by step 1, so at least one box always
-     leaves its goal and the puzzle never starts solved.
+     leaves its goal and the puzzle never starts solved;
+  4. the prefix of the pull sequence whose boxes are hardest to return
+     (cheapest box-to-goal assignment by pull distance, a lower bound on
+     pushes) is kept. Every prefix is itself a valid reverse play.
+
+Goals are auctioned by pull reach (how far a lone box can be pulled from
+them), among cells with reach >= 4 when any exist, so goals avoid cramped
+pockets. The first version (walking-distance bids, free-neighbour goal bids,
+no prefix selection) remains available as FIRST_VERSION.
 
 Reversing the pull sequence gives a sequence of legal pushes that solves the
 level: a pull and the push that undoes it need the same free cells, and
@@ -132,9 +141,11 @@ def is_valid(grid, certificate=None):
 
 
 # ---- exact solver (verification only) ----------------------------------------
-def solve(grid, max_states=300_000):
+def solve(grid, max_states=300_000, stats=None):
     """Breadth-first search over push states. Returns the minimum number of
-    pushes, -1 if unsolvable, or None if the state cap is hit."""
+    pushes, -1 if unsolvable, or None if the state cap is hit. If `stats` is a
+    dict, the number of states reached is stored in stats["states"] (a
+    measure of search effort)."""
     mask, boxes, goals, player = decode(grid)
     if player is None:
         return -1
@@ -149,6 +160,8 @@ def solve(grid, max_states=300_000):
     while dq:
         bx, pl, d = dq.popleft()
         if bx == goals:
+            if stats is not None:
+                stats["states"] = len(seen)
             return d
         reach = reachable(mask, bx, pl)
         for x in bx:
@@ -159,6 +172,8 @@ def solve(grid, max_states=300_000):
                     k = key(nb, x)
                     if k not in seen:
                         if len(seen) >= max_states:
+                            if stats is not None:
+                                stats["states"] = len(seen)
                             return None
                         seen.add(k)
                         dq.append((nb, x, d + 1))
@@ -195,10 +210,32 @@ def certificate_moves(grid, certificate):
 class SokobanPARLEY(PARLEY):
     """Stages A, B and D inherited; Stage C is negotiated reverse play."""
 
-    def __init__(self, example=SOKOBAN_EXAMPLE, m=2, pulls_per_box=8, **kw):
+    # first version (WP2 part 2), kept for comparison: SokobanPARLEY(m, **FIRST_VERSION)
+    FIRST_VERSION = dict(pulls_per_box=8, bid="walk", best_prefix=False, goal_bid="open",
+                         min_reach=1, lookahead=0.0)
+
+    def __init__(self, example=SOKOBAN_EXAMPLE, m=2, pulls_per_box=16, bid="pull",
+                 best_prefix=True, goal_bid="reach", min_reach=4, lookahead=1.0, **kw):
+        """bid: "walk" rewards walking distance gained from the goal (first
+        version); "pull" rewards pull distance, the number of pulls a lone box
+        needs from its goal. best_prefix: keep the prefix of the pull sequence
+        whose boxes are hardest to return (every prefix is a valid reverse play).
+        goal_bid: "open" (first version: free neighbours, then spread) or
+        "reach": every goal must admit a pull, and goals bid by pull reach, the
+        farthest a lone box can be pulled from them. min_reach: with "reach",
+        goals are drawn only from cells whose pull reach is at least this,
+        falling back to any pullable cell when no such cell exists.
+        lookahead: weight of a one-step mobility term in each pull's bid, the
+        number of legal pulls left after it (capped at 3, scaled to 0..1), so
+        agents avoid pulling boxes into dead ends."""
         super().__init__(example, **kw)
         self.m = m
         self.pulls_per_box = pulls_per_box
+        self.bid = bid
+        self.best_prefix = best_prefix
+        self.goal_bid = goal_bid
+        self.min_reach = min_reach
+        self.lookahead = lookahead
         self.alias = ALIAS
         self.certificate = []
         self.last = {}
@@ -218,6 +255,80 @@ class SokobanPARLEY(PARLEY):
                     d[n] = d[r, c] + 1
                     dq.append(n)
         return d
+
+    def _pull_dist(self, mask, goal, side_lab=None):
+        """Pulls a lone box needs to get from `goal` to each cell (-1: never),
+        walls only. States are (box cell, side the player stands on); the
+        player can switch sides when both lie in one region of the free cells
+        once the box's cell is removed."""
+        H, W = mask.shape
+        side_lab = {} if side_lab is None else side_lab
+
+        def labels(b):
+            if b not in side_lab:
+                m2 = mask.copy()
+                m2[b] = False
+                side_lab[b] = ndimage.label(m2)[0]
+            return side_lab[b]
+
+        def free(c):
+            return 0 <= c[0] < H and 0 <= c[1] < W and mask[c]
+
+        dist = np.full((H, W), -1, dtype=np.int64)
+        seen = set()
+        dq = deque()
+        for d in DIRS:
+            p = (goal[0] + d[0], goal[1] + d[1])
+            if free(p):
+                seen.add((goal, d))
+                dq.append((goal, d, 0))
+        dist[goal] = 0
+        while dq:
+            b, d, k = dq.popleft()
+            lab = labels(b)
+            here = lab[b[0] + d[0], b[1] + d[1]]
+            for d2 in DIRS:                              # sides reachable without pulling
+                p2 = (b[0] + d2[0], b[1] + d2[1])
+                if free(p2) and lab[p2] == here and (b, d2) not in seen:
+                    seen.add((b, d2))
+                    dq.appendleft((b, d2, k))
+            c2 = (b[0] + 2 * d[0], b[1] + 2 * d[1])
+            if free(c2):                                 # pull: box to b+d, player to b+2d
+                nb = (b[0] + d[0], b[1] + d[1])
+                if (nb, d) not in seen:
+                    seen.add((nb, d))
+                    if dist[nb] < 0:
+                        dist[nb] = k + 1
+                    dq.append((nb, d, k + 1))
+        return dist
+
+    def _n_pulls_after(self, mask, boxes, b, d):
+        """Legal pulls available after pulling the box at b in direction d."""
+        nb = (b[0] + d[0], b[1] + d[1])
+        bx = (set(boxes) - {b}) | {nb}
+        pl = (b[0] + 2 * d[0], b[1] + 2 * d[1])
+        reach = reachable(mask, bx, pl)
+        n = 0
+        for x in bx:
+            for e in DIRS:
+                if ((x[0] + e[0], x[1] + e[1]) in reach
+                        and _free(mask, bx, (x[0] + 2 * e[0], x[1] + 2 * e[1]))):
+                    n += 1
+        return n
+
+    def _difficulty_bound(self, boxes, goals, pdist):
+        """Lower bound on pushes: cheapest assignment of boxes to goals by
+        lone-box pull distance (m <= 3, so all assignments are tried)."""
+        from itertools import permutations
+        bl = list(boxes)
+        best = None
+        for perm in permutations(goals):
+            tot = 0
+            for b, g in zip(bl, perm):
+                v = pdist[g][b]
+                tot += v if v >= 0 else 10 ** 6
+            best = tot if best is None else min(best, tot)
+        return best
 
     def _phase_resources(self, grid, rng, n_enemies=None, mode="bid", temp=0.0):
         m = self.m
@@ -239,26 +350,58 @@ class SokobanPARLEY(PARLEY):
             cells = [tuple(c) for c in np.argwhere(mask)]
             guard = True
 
-        # 1. first goal + its pull direction; bid = number of free neighbours
-        #    (open spots make better puzzles)
-        opts = [(c, d) for c in cells for d in pull_dirs(c)]
-        bids = np.array([sum(_free(mask, (), (c[0] + a, c[1] + b)) for a, b in DIRS)
-                         for c, _ in opts], float)
-        g0, d0 = opts[_softmax_choice(bids, rng, temp)]
-        goals = [g0]
-        reserved = {(g0[0] + d0[0], g0[1] + d0[1]), (g0[0] + 2 * d0[0], g0[1] + 2 * d0[1])}
-        #    other goals: free cells away from the first pull's cells; bid =
-        #    distance to the nearest goal so far (spread the goals out)
-        for _ in range(m - 1):
-            cand = [c for c in cells if c not in goals and c not in reserved]
-            bids = np.array([min(abs(c[0] - g[0]) + abs(c[1] - g[1]) for g in goals)
-                             for c in cand], float)
-            goals.append(cand[_softmax_choice(bids, rng, temp)])
+        side_lab = {}                                  # shared by every pull-distance field
+        if self.goal_bid == "reach":
+            # pull reach of every cell (farthest pull distance); goals need reach >= 1
+            reach_of = {}
+            for c in cells:
+                if pull_dirs(c):
+                    reach_of[c] = int(self._pull_dist(mask, c, side_lab).max())
+            # cells far enough from cramped pockets (fallback: every pullable cell)
+            roomy = {c for c, r in reach_of.items() if r >= self.min_reach} or set(reach_of)
+            # 1. first goal + a legal first pull, bid = pull reach
+            opts = [(c, d) for c in cells if c in roomy for d in pull_dirs(c)]
+            bids = np.array([reach_of[c] for c, _ in opts], float)
+            g0, d0 = opts[_softmax_choice(bids, rng, temp)]
+            goals = [g0]
+            reserved = {(g0[0] + d0[0], g0[1] + d0[1]),
+                        (g0[0] + 2 * d0[0], g0[1] + 2 * d0[1])}
+            #    other goals: pullable free cells if any (else any free cell);
+            #    bid = pull reach + spread from the goals so far
+            for _ in range(m - 1):
+                cand = [c for c in cells if c not in goals and c not in reserved]
+                spread = [0.5 * min(abs(c[0] - g[0]) + abs(c[1] - g[1]) for g in goals)
+                          for c in cand]
+                bids = np.array([reach_of[c] + sp if c in roomy else -1e9
+                                 for c, sp in zip(cand, spread)], float)
+                if bids.max() <= -1e8:                 # fall back to any pullable cell
+                    bids = np.array([reach_of[c] + sp if c in reach_of else -1e9
+                                     for c, sp in zip(cand, spread)], float)
+                if bids.max() <= -1e8:                 # none left: any free cell
+                    bids = np.zeros(len(cand))
+                goals.append(cand[_softmax_choice(bids, rng, temp)])
+        else:
+            # 1. first goal + its pull direction; bid = number of free neighbours
+            opts = [(c, d) for c in cells for d in pull_dirs(c)]
+            bids = np.array([sum(_free(mask, (), (c[0] + a, c[1] + b)) for a, b in DIRS)
+                             for c, _ in opts], float)
+            g0, d0 = opts[_softmax_choice(bids, rng, temp)]
+            goals = [g0]
+            reserved = {(g0[0] + d0[0], g0[1] + d0[1]),
+                        (g0[0] + 2 * d0[0], g0[1] + 2 * d0[1])}
+            #    other goals: free cells away from the first pull's cells; bid =
+            #    distance to the nearest goal so far (spread the goals out)
+            for _ in range(m - 1):
+                cand = [c for c in cells if c not in goals and c not in reserved]
+                bids = np.array([min(abs(c[0] - g[0]) + abs(c[1] - g[1]) for g in goals)
+                                 for c in cand], float)
+                goals.append(cand[_softmax_choice(bids, rng, temp)])
 
         # 2-3. reverse play
         boxes = set(goals)
         goal_set = set(goals)
-        dist_to = {g: self._box_dist(mask, g) for g in goals}
+        dist_to = ({g: self._pull_dist(mask, g, side_lab) for g in goals} if self.bid == "pull"
+                   else {g: self._box_dist(mask, g) for g in goals})
         owner = {g: g for g in goals}                  # box position -> its goal
         player = (g0[0] + d0[0], g0[1] + d0[1])
         pulls = []
@@ -273,6 +416,7 @@ class SokobanPARLEY(PARLEY):
             pulls.append((b, d))
 
         do_pull(g0, d0)                                 # the fixed first pull
+        history = [(frozenset(boxes), player, 1)]       # state after each prefix
         for _ in range(self.pulls_per_box * m - 1):
             reach = reachable(mask, boxes, player)
             # the pull that would undo the previous one is not offered (it would
@@ -296,16 +440,31 @@ class SokobanPARLEY(PARLEY):
             for b, d in opts:
                 dg = dist_to[owner[b]]
                 c1 = (b[0] + d[0], b[1] + d[1])
-                bids.append(float(dg[c1] - dg[b]) + (2.0 if b in goals else 0.0))
+                bid = float(dg[c1] - dg[b]) + (2.0 if b in goals else 0.0)
+                if self.lookahead > 0:
+                    bid += self.lookahead * min(3, self._n_pulls_after(mask, boxes, b, d)) / 3
+                bids.append(bid)
             bids = np.array(bids)
-            if bids.max() <= 0 and all(b not in goals for b in boxes) and temp <= 1e-9:
+            if (not self.best_prefix and bids.max() <= 0
+                    and all(b not in goals for b in boxes) and temp <= 1e-9):
                 break                                   # nothing left to gain
             b, d = opts[_softmax_choice(bids, rng, temp)]
             do_pull(b, d)
+            history.append((frozenset(boxes), player, len(pulls)))
+
+        if self.best_prefix:
+            # keep the prefix whose boxes are hardest to return (earliest if tied)
+            pd = (dist_to if self.bid == "pull"
+                  else {g: self._pull_dist(mask, g, side_lab) for g in goals})
+            scores = [self._difficulty_bound(bx, goals, pd) for bx, _, _ in history]
+            k = int(np.argmax(scores))
+            bx, player, n = history[k]
+            boxes = set(bx)
+            pulls = pulls[:n]
 
         # certificate: the pulls reversed, as forward pushes (box cell, direction)
         self.certificate = [((b[0] + d[0], b[1] + d[1]), (-d[0], -d[1]))
                             for b, d in reversed(pulls)]
         grid[:] = encode(mask, boxes, set(goals), player)
-        self.last = {"guard": guard, "pulls": len(pulls),
+        self.last = {"guard": guard, "pulls": len(pulls), "pulls_made": len(history),
                      "boxes_off_goal": sum(b not in goals for b in boxes)}
