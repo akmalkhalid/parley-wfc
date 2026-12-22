@@ -48,7 +48,10 @@ def _softmax_choice(scores, rng, temp):
 
 
 class PARLEY:
-    def __init__(self, example):
+    def __init__(self, example, periodic=True):
+        """`periodic`: learn 2x2 patterns as if the example wraps around (as the
+        WFC model used for the dungeon and Sokoban domains); False for examples
+        with a fixed up and down, such as a side-view platformer."""
         example = np.asarray(example)
         self.example = example
         self.num_tiles = int(example.max()) + 1
@@ -73,8 +76,8 @@ class PARLEY:
         K = self.num_tiles
         self._win_w = np.array([K ** 3, K ** 2, K, 1], dtype=np.int64)   # TL, TR, BL, BR
         self.valid_win = np.zeros(K ** 4, dtype=bool)
-        for r in range(H):
-            for c in range(W):
+        for r in range(H if periodic else H - 1):
+            for c in range(W if periodic else W - 1):
                 code = (example[r, c] * K ** 3 + example[r, (c + 1) % W] * K ** 2
                         + example[(r + 1) % H, c] * K + example[(r + 1) % H, (c + 1) % W])
                 self.valid_win[code] = True

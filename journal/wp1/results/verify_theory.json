@@ -101,13 +101,25 @@
       "check": "the exact solver never finds a level unsolvable or already solved",
       "pass": true,
       "detail": "480 confirmed solvable, 24 beyond the 20k-state cap"
+    },
+    {
+      "result": "Prop 8",
+      "check": "every adversarial input becomes a platformer level whose certificate holds (sizes 6x6 to 32x32, tau 0-10, Stage D on and off)",
+      "pass": true,
+      "detail": "168/168; first failure: None"
+    },
+    {
+      "result": "Prop 8",
+      "check": "an independent reachability search confirms every one is valid",
+      "pass": true,
+      "detail": "168/168"
     }
   ],
   "data": {
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 88.39058804512024
+      "seconds": 78.41449737548828
     },
     "merges_on_wfc_drafts": {
       "8": {
@@ -148,6 +160,11 @@
       "solver_confirmed": 480,
       "solver_unchecked": 24,
       "guard_used": 0
+    },
+    "platformer_adversarial": {
+      "runs": 168,
+      "certificate": 168,
+      "full": 168
     }
   },
   "quick": false

@@ -1,4 +1,4 @@
-# WP2: Stage D and new domains (lock-and-key, Sokoban)
+# WP2: Stage D and new domains (lock-and-key, Sokoban, platformer)
 
 ## What was added
 
@@ -13,8 +13,11 @@
 | `journal/wp2/make_gallery.py` | `figures/lockkey_gallery.png`. |
 | `pcg/sokoban.py` | **Domain 2: Sokoban.** `SokobanPARLEY(m)` with m = 1..3 boxes; `SOKOBAN_EXAMPLE` (original 10x10 input); `is_valid(grid, certificate)`; `replay()`; exact push-optimal `solve()` (verification only). |
 | `journal/wp2/run_sokoban.py`, `compare_sokoban.py`, `make_sokoban_gallery.py` | Sokoban experiment (final or first version), first-vs-final comparison, and `figures/sokoban_gallery.png` (median-difficulty levels). |
-| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban); 9 pages. |
-| `journal/wp1/verify_theory.py` | 17 checks (adds Stage D, lock-and-key and Sokoban). |
+| `pcg/platformer.py` | **Domain 3: side-view platformer.** `PlatformerPARLEY()`; `PLATFORMER_EXAMPLE` (original 10x28, non-periodic); movement model (`standing`, `jump_ok`, `reachable`); `is_valid(grid)` (full reachability search); `replay()` (certificate). |
+| `pcg/parley.py` | `PARLEY(example, periodic=True)`: `periodic=False` learns 2x2 patterns without wrap-around (side views). Default unchanged. |
+| `journal/wp2/run_platformer.py`, `make_platformer_gallery.py` | Platformer experiment and `figures/platformer_gallery.png`. |
+| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer); 10 pages. |
+| `journal/wp1/verify_theory.py` | 19 checks (adds Stage D, lock-and-key, Sokoban and platformer). |
 
 ## The lock-and-key domain
 
@@ -176,6 +179,64 @@ at tau = 2, and on noisy drafts, whose maze-like passages leave little room to
 pull. Difficulty is a soft objective (only validity is guaranteed), so the
 paper should report the distribution, not just the mean.
 
+## Domain 3: side-view platformer (`pcg/platformer.py`)
+
+Gravity points down, so connected air says nothing about whether the goal
+can be reached. Movement model (stated in the paper): a *standing cell* is a
+non-solid cell above a solid one; from it the player can **walk** to an
+adjacent standing cell, **fall** off a ledge to the first standing cell
+below, or **jump** to a standing cell up to 4 columns away and at most 2
+rows higher, if the jump's arc (up, across at the apex, down) is clear.
+
+Validity (Definition 5): one start and one goal on standing cells; the goal
+reachable from the start; every coin reachable from the start and with the
+goal reachable from it.
+
+Construction (Proposition 8): Stage B is skipped, since air connectivity is
+the wrong notion under gravity. Column agents negotiate a **golden path**
+from a start in the first two columns to a goal in the last. Each step is
+auctioned among every move the model allows, with a bid that prefers moves
+needing the fewest tile changes (ties broken by progress), and the chosen
+move is carved: arc cleared, headroom above the landing, solid below it. A
+move only changes columns to its right (cells in its own column are already
+clear headroom), so it never breaks an earlier move. Coins are auctioned
+among path cells. The move list is the certificate for Stage D; validity is
+checked independently by a full reachability search.
+
+### Results (`run_platformer.py`, 30 seeds per cell, 480 levels)
+
+**Validity: 100% in every cell** under the independent reachability search
+(12x32 and 16x48; WFC and 50% noise drafts; tau 0 and 2; Stage D on and
+off), and every certificate holds.
+
+| Drafts | Size | τ | Moves | Jumps | Tiles carved | Standing cells reachable | Fidelity without → with Stage D | Diversity | Time (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| WFC | 12x32 | 0 | 9.9 | 9.1 | 0.9% | 85.5% | 0.977 → 0.992 | 0.386 | 3 |
+| WFC | 12x32 | 2 | 12.7 | 10.5 | 5.5% | 77.2% | 0.955 → 0.986 | 0.350 | 4 |
+| WFC | 16x48 | 0 | 15.5 | 14.0 | 0.9% | 75.0% | 0.983 → 0.995 | 0.361 | 4 |
+| WFC | 16x48 | 2 | 18.5 | 15.8 | 4.2% | 66.0% | 0.972 → 0.991 | 0.338 | 6 |
+| Noise | 12x32 | 0 | 12.0 | 10.0 | 2.1% | 56.5% | 0.952 → 0.984 | 0.465 | 3 |
+| Noise | 12x32 | 2 | 13.3 | 10.8 | 7.2% | 56.2% | 0.944 → 0.983 | 0.438 | 4 |
+| Noise | 16x48 | 0 | 18.7 | 15.6 | 1.5% | 52.5% | 0.968 → 0.989 | 0.457 | 5 |
+| Noise | 16x48 | 2 | 19.6 | 16.3 | 5.1% | 45.8% | 0.962 → 0.989 | 0.438 | 6 |
+
+- **The agents reuse the draft.** At tau = 0 they carve under 1% of the cells
+  on WFC drafts (2% on noise), and most standing cells stay reachable, so
+  the level keeps room to explore off the golden path.
+- **Temperature again trades economy for exploration:** at tau = 2 the path
+  takes more, shorter moves and carves 4-7 times as many tiles.
+- **Stage D** adds +0.01-0.04 fidelity; levels take 2-6 ms.
+
+### Known limitations
+
+- Jumps always span the maximum 4 columns (the progress tie-break favours
+  them), so the longest jump is 4 in every cell. A bid term for jump variety
+  would fix this.
+- At tau > 0 some landings rest on a single carved block, which is valid but
+  looks less natural than reusing a ledge.
+- Coins sit on the golden path only; off-path coins would need the full
+  reachability check as Stage D's predicate.
+
 ## Stage D on the dungeon domain
 
 | Size | Fidelity without → with | Fitness without → with | Extra time |
@@ -195,5 +256,7 @@ python journal/wp2/run_sokoban.py --seeds 30 --workers 2   # ~12 min; expect 100
 python journal/wp2/run_sokoban.py --seeds 30 --workers 2 --variant first --no-ablation   # ~3 min
 python journal/wp2/compare_sokoban.py
 python journal/wp2/make_sokoban_gallery.py
-python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 17/17, exit=0 (~20 min)
+python journal/wp2/run_platformer.py --seeds 30 --workers 2   # ~1 min; expect 100% valid
+python journal/wp2/make_platformer_gallery.py
+python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 19/19, exit=0 (~25 min)
 ```

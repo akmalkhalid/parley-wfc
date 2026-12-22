@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from pcg import lockkey as LK, parley, repair, sokoban as SK, tiles as T, wfc, zelda  # noqa: E402
+from pcg import lockkey as LK, parley, platformer as PL, repair, sokoban as SK, tiles as T, wfc, zelda  # noqa: E402
 
 OUT = os.path.join(ROOT, "journal", "wp1", "results")
 TEMPS = (0.0, 0.5, 1.0, 2.0, 4.0, 10.0)
@@ -362,6 +362,31 @@ def main():
     check("Prop 7", "the exact solver never finds a level unsolvable or already solved",
           sk_conf + sk_unchecked == sk_runs,
           f"{sk_conf} confirmed solvable, {sk_unchecked} beyond the 20k-state cap")
+
+    # ---- Proposition 8 (traversable platformer for every tau and input) ---------
+    pl_runs = pl_cert = pl_full = 0
+    pl_fail = None
+    ag = PL.PlatformerPARLEY()
+    for S in ((6, 8, 16) if args.quick else (6, 8, 16, 32)):
+        rng0 = np.random.default_rng(S + 77)
+        for name, g in adversarial_inputs(S, rng0).items():
+            g = np.where(g == 1, PL.P_AIR, PL.P_SOLID)      # wall/floor -> solid/air
+            for tau in (0.0, 2.0, 10.0):
+                for pol in (True, False):
+                    out, _ = ag.generate(S, S, np.random.default_rng(S + 5), init_grid=g,
+                                         temp=tau, polish=pol)
+                    ok_c, ok_f = ag.is_valid(out), PL.is_valid(out)
+                    pl_runs += 1
+                    pl_cert += ok_c
+                    pl_full += ok_f
+                    if not (ok_c and ok_f) and pl_fail is None:
+                        pl_fail = (S, name, tau, pol, ok_c, ok_f)
+    data["platformer_adversarial"] = {"runs": pl_runs, "certificate": pl_cert, "full": pl_full}
+    check("Prop 8", "every adversarial input becomes a platformer level whose certificate "
+          "holds (sizes 6x6 to 32x32, tau 0-10, Stage D on and off)", pl_cert == pl_runs,
+          f"{pl_cert}/{pl_runs}; first failure: {pl_fail}")
+    check("Prop 8", "an independent reachability search confirms every one is valid",
+          pl_full == pl_runs, f"{pl_full}/{pl_runs}")
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:

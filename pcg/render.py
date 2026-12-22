@@ -29,6 +29,14 @@ _SOKOBAN_COLORS = {
     5: (45, 106, 79),      # box on goal
     6: (0, 180, 216),      # player on goal
 }
+# platformer (pcg/platformer.py), side view
+_PLATFORMER_COLORS = {
+    0: (94, 60, 42),       # solid
+    1: (202, 233, 255),    # air
+    2: (58, 134, 255),     # start
+    3: (45, 106, 79),      # goal
+    4: (255, 190, 11),     # coin
+}
 _MAZE_COLORS = {
     T.M_WALL:  (20, 33, 61),
     T.M_FLOOR: (232, 224, 207),
@@ -38,7 +46,8 @@ _MAZE_COLORS = {
 def to_rgb(grid, domain="zelda"):
     """Return an (H, W, 3) uint8 image for a tile grid."""
     palette = {"zelda": _ZELDA_COLORS, "lockkey": _LOCKKEY_COLORS,
-               "sokoban": _SOKOBAN_COLORS}.get(domain, _MAZE_COLORS)
+               "sokoban": _SOKOBAN_COLORS,
+               "platformer": _PLATFORMER_COLORS}.get(domain, _MAZE_COLORS)
     H, W = grid.shape
     img = np.zeros((H, W, 3), dtype=np.uint8)
     for tid, col in palette.items():
