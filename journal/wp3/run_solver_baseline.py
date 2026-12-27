@@ -100,7 +100,7 @@ def main():
                         ("ASP-fidelity", asp.solve_dungeon, {"mode": "fidelity", "hint": False}),
                         ("CPSAT-repair", cpsat.solve_dungeon, {"mode": "repair"}),
                         ("CPSAT-fidelity", cpsat.solve_dungeon, {"mode": "fidelity"})]
-            if S == 16:
+            if S == 16 or (args.methods and "ASP-wfc-pf" in args.methods):
                 variants += [("ASP-wfc", asp.solve_dungeon, {"mode": "wfc", "hint": False}),
                              ("ASP-wfc-pf", asp.solve_dungeon,
                               {"mode": "wfc", "hint": False, "strategy": "bb-model"}),

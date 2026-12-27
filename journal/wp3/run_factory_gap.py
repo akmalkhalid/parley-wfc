@@ -1,7 +1,7 @@
 """WP3a: optimality gap of PARLEY's factory layouts on handling cost.
 
 Same grid as WP2 (journal/wp2/run_factory.py): WFC and 30%-noise drafts, floors
-of 20x36 and 28x48, k = 4, 6, 8 machines, 30 seeds. For every PARLEY plan the
+of 20x36 and 28x48, k = 4, 6, 8 machines, the first 15 of its 30 seeds. For every PARLEY plan the
 floor (walls and docks) is kept, the machines are lifted off, and
 pcg/factory_cpsat.py places them again at proven minimum cost. Two plans per
 draft and seed:
@@ -50,7 +50,7 @@ def run_one(job, workers, limit, target_limit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seeds", type=int, default=30)
+    ap.add_argument("--seeds", type=int, default=15)
     ap.add_argument("--procs", type=int, default=2)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=float, default=45.0)

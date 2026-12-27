@@ -9,6 +9,8 @@ given the **same constraints**, do what PARLEY does?
 |---|---|
 | `pcg/cpsat.py` | Dungeon level as one CP-SAT model (OR-Tools 9.15): one-hot tiles; exactly one player, key and door; a fixed enemy count; single passable region by single-commodity flow from the player; 2x2 pattern windows by table constraints. Objectives `repair`, `fidelity`, `wfc` (below). Optional warm start from a complete level, with a feasible flow derived from it (`hint_grid`). |
 | `pcg/asp.py` | The same problem in clingo 5.8 ASP, the classic complete-solver approach to PCG (Smith & Mateas 2011). Reachability is a recursive rule. Same three objectives. |
+| `pcg/factory_cpsat.py` | Exact machine placement on the factory floor (proven minimum handling cost), for the optimality gap. |
+| `journal/wp3/run_factory_gap.py`, `analyze_factory_gap.py`, `check_factory_exact.py` | The gap experiment, its tables and `figures/factory_gap.png`, and an exhaustive-search check of the solver. |
 | `journal/wp3/run_solver_baseline.py` | The experiment (resumable, one JSON line per run). |
 | `journal/wp3/analyze_solver_baseline.py` | Tables, paired tests and `figures/solver_anytime.png`. |
 
@@ -20,65 +22,111 @@ the share of 2x2 windows that are learned patterns, the metric Stages A and D cl
 |---|---|
 | `repair` | fewest cells whose passability differs from the draft, then most valid windows |
 | `fidelity` | most valid windows, then fewest changes |
-| `wfc` | every window a learned pattern (hard, as in WFC), then fewest changes; 16x16 only |
+| `budget` (ASP) | most valid windows with **at most as many changes as PARLEY made** on that draft (hard limit) |
+| `wfc` | every window a learned pattern (hard, as in WFC), then fewest changes |
+
+ASP search settings (`STRATEGIES` in `pcg/asp.py`) matter more than the time limit:
+`ASP-repair`, `ASP-fidelity` and `ASP-wfc` are the first WP3a runs (branch and bound; plain
+core-guided search for `wfc`). **`ASP-repair-cg`** is the repair objective under core-guided search with
+disjoint cores and stratification; **`ASP-wfc-pf`** and `ASP-budget` use clingo's `many` portfolio
+with model-guided restarts. The strongest setting per objective is the fair baseline.
 
 Each solver run: 60 s wall clock on the 2-core workspace (CP-SAT 8 portfolio workers,
 clingo 2 threads), every improving solution logged so 1/10/30 s values come from the
 same run. Seeds: 10 at 16² and 32², 5 at 64² (WFC drafts take 13 s each at 64²).
 
+## Results at 60 s (`logs/solver_summary.log`)
+
+**This replaces the first WP3a conclusion** that "both solvers fall apart from 32x32 up" and that
+strict WFC with connectivity finds nothing at 16x16. Both came from the clingo search
+setting, not from the problem.
+
+Strongest variant per objective, next to PARLEY (means over 10 / 10 / 5 drafts; the full table,
+including the weaker settings and CP-SAT, is in the log):
+
+| Size | Method | Solution | Fidelity | Changes | Floor share | Diversity | Time |
+|---|---|---|---|---|---|---|---|
+| 16² | **PARLEY τ=0** | 100% | 0.863 | 39.9 | 0.39 | 0.505 | 8 ms |
+| 16² | ASP-repair-cg | 100% | 0.777 | **30.3** | 0.44 | 0.530 | first plan 0.1 s |
+| 16² | ASP-budget | 90% | 0.859 | 40.8 | 0.39 | 0.501 | up to 60 s |
+| 16² | ASP-wfc-pf | 100% | **1.000** | 98.5 | 0.42 | 0.532 | first plan 0.1–1.1 s |
+| 32² | **PARLEY τ=0** | 100% | **0.916** | 135.4 | 0.37 | 0.478 | 37 ms |
+| 32² | ASP-repair-cg | 100% | 0.860 | **115.2** | 0.43 | 0.480 | all within 1 s |
+| 32² | ASP-budget | 30% | 0.841 | 134.3 | 0.40 | 0.493 | 30–60 s |
+| 32² | ASP-wfc-pf | 0% | – | – | – | – | – |
+| 64² | **PARLEY τ=0** | 100% | **0.958** | **491.8** | 0.35 | 0.457 | 0.5 s |
+| 64² | ASP-repair-cg | 100% | 0.900 | 566.2 | 0.40 | 0.493 | all within 10 s |
+| 64² | ASP-budget, ASP-wfc-pf | 0% | – | – | – | – | – |
+
+(The draft's floor share is about 0.37 at every size. CP-SAT stays far behind ASP at every size.)
+
+### What it says
+
+1. **Validity is not the difference.** Every level any solver returned was valid.
+2. **A well-configured ASP solver is a real competitor for minimal repair, at every size.** It
+   needs somewhat fewer changes than PARLEY at 16² and 32² (lower on 8 and 7 of 10 drafts) and more on
+   3 of 5 at 64², within 1–10 s, and its levels are not degenerate.
+3. **PARLEY keeps the local style better.** Its fidelity is higher than ASP-repair-cg's on every draft
+   (25 of 25). Asked for the best fidelity at PARLEY's own change budget, ASP ties at 16²
+   (0.859 vs 0.865 on the 9 drafts it solved), solves 3 of 10 drafts at 32² and none at 64².
+4. **Exact strict WFC with connectivity works at 16² and stops there.** ASP-wfc-pf reaches perfect
+   fidelity on all ten 16² drafts by changing ~2.5x as many cells as PARLEY; nothing at 32² or 64² in 60 s.
+5. **What PARLEY can claim** is the combination: validity by proof, a balance of few changes and
+   high fidelity that no solver variant matched above 16², in 8 ms to 0.5 s. It cannot claim that
+   solvers fail, nor the fewest changes, nor the highest fidelity.
+6. Fidelity alone misleads: the branch-and-bound ASP runs score 0.94–0.98 at 32²+ by filling the
+   level with wall (floor share 0.02–0.15). Keep the floor-share and diversity columns.
+
+Paired tests (Wilcoxon, Holm): with the added variants there are 30 tests, so 10 pairs can
+reach at best p = 0.059 and 5 pairs p = 0.81. **No comparison is significant at 0.05 now**; WP4 needs
+at least 12 solver seeds per size, or a smaller pre-registered set of tests.
+
+@@LONG@@
+## Factory floor: optimality gap on handling cost (`logs/factory_gap_summary.log`)
+
+`pcg/factory_cpsat.py` keeps a PARLEY plan's walls and docks, lifts the machines off and places them
+again at **proven minimum** handling cost under the same validity rules (method in the module
+docstring). Floors: WP2's grid (WFC and noise drafts, 20×36 and 28×48, k = 4, 6, 8, first 15 seeds),
+τ = 0, 360 plans. `check_factory_exact.py`: 64/64 small floors match exhaustive search.
+Limit 45 s per floor, 2 workers.
+
+| Stage D | Drafts | k | PARLEY | Optimum | Mean gap | Optimum proven |
+|---|---|---|---|---|---|---|
+| on | wfc | 4 | 62.8 | 55.0 | 15% | 100% |
+| on | wfc | 6 | 69.2 | 55.1 | 27% | 100% |
+| on | wfc | 8 | 74.6 | 54.9–57.9 | ≤ 38% | 83% |
+| on | noise | 4 | 59.8 | 49.7 | 21% | 100% |
+| on | noise | 6 | 66.7 | 49.3 | 36% | 100% |
+| on | noise | 8 | 75.8 | 49.5–57.1 | ≤ 54% | 60% |
+| off | wfc | 4 | 65.5 | 55.5 | 19% | 100% |
+| off | wfc | 6 | 72.0 | 55.6 | 31% | 100% |
+| off | wfc | 8 | 79.3 | 55.6–66.9 | ≤ 44% | 57% |
+| off | noise | 4 | 66.2 | 51.7–52.5 | ≤ 28% | 90% |
+| off | noise | 6 | 82.5 | 52.7–63.1 | ≤ 58% | 57% |
+| off | noise | 8 | 99.7 | 52.9–89.7 | ≤ 90% | 10% |
+
+Gaps with "≤" use the proven lower bound where the solver ran out of time, so they are upper limits.
+
+- **PARLEY is a fast heuristic, not a near-optimal one**: with the full pipeline its route is 28%–32% longer than the optimum on average (median at most 28%), within 10% on 12% of floors and optimal on 3%.
+- The gap grows with k and is larger on noisy drafts. Stage D narrows it.
+- The optimum is almost always the plain dock-to-dock distance (97% of proven floors with Stage D on):
+  all machines fit along the shortest route. PARLEY's excess is detours around
+  machines placed earlier, which its one-leg-ahead bid does not see.
+- The exact solver is not slow here: a median of 2.9 s per floor against 0.1 s for PARLEY. The paper should not
+  argue that exact placement is out of reach at this size; it does fail to finish
+  on some k = 8 floors.
+- Pilot, not kept: adding the distance to the shipping dock to every machine's bid did not
+  help (39 floors, Stage D off; lower cost on 19, higher on 18). The natural next step is a re-auction round
+  in which each machine may move if the whole route gets shorter, which keeps validity.
+- Not comparable with the WP2 "55% shorter than random" figure: there the random layouts
+  also draw their docks at random.
+
 ## Pilot decisions (not in the final run, kept in code comments)
 
 - CP-SAT with the draft as a hint and `repair_hint` crashed (OR-Tools 9.15 check failure) at 32²; dropped.
 - A tighter "pattern-assignment" encoding for CP-SAT was worse than table constraints at 16² and 32²: its LP relaxation still lets every window be valid fractionally and the model is ~8x larger. Table encoding is the default.
-- clingo with the draft as a domain heuristic found **no** solution in 20 s; without it, first models came in <0.1 s at 16². The final runs use no heuristic.
+- clingo (branch and bound) with the draft as a domain heuristic found **no** solution in 20 s; without it, first models came in <0.1 s at 16². The final runs use no heuristic.
 - CP-SAT warm-started from PARLEY's own level (16², 10 s) raised fidelity 0.849 → 0.929 at the same changes: a complete solver can polish PARLEY's output (hybrid, for WP3b).
-
-## Results (`logs/solver_summary.log`)
-
-| Size | Method | Solution in 60 s | Valid | Fidelity | Changes to draft | Floor share | Diversity | Time |
-|---|---|---|---|---|---|---|---|---|
-| 16² | **PARLEY τ=0** | 100% | 100% | 0.863 | 39.9 | 0.39 | 0.505 | **8 ms** |
-| 16² | ASP-repair | 100% | 100% | 0.845 | 36.3 | 0.39 | 0.508 | 60 s |
-| 16² | ASP-fidelity | 100% | 100% | **1.000** | 104.7 | 0.38 | 0.508 | 60 s |
-| 16² | CPSAT-repair | 100% | 100% | 0.617 | 83.7 | 0.64 | 0.528 | 60 s |
-| 16² | CPSAT-fidelity | 100% | 100% | 0.513 | 135.8 | 0.69 | 0.512 | 60 s |
-| 16² | ASP-wfc / CPSAT-wfc | **0%** | – | – | – | – | – | 60 s |
-| 32² | **PARLEY τ=0** | 100% | 100% | 0.916 | **135.4** | 0.37 | **0.478** | 37 ms |
-| 32² | ASP-repair | 100% | 100% | 0.937 | 328.6 | **0.07** | 0.133 | 60 s |
-| 32² | ASP-fidelity | 100% | 100% | 0.961 | 405.6 | 0.15 | 0.263 | 60 s |
-| 32² | CPSAT-repair | 100% | 100% | 0.039 | 679.7 | 1.00 | 0.062 | 60 s |
-| 32² | CPSAT-fidelity | 100% | 100% | 0.052 | 679.9 | 0.99 | 0.070 | 60 s |
-| 64² | **PARLEY τ=0** | 100% | 100% | 0.958 | **491.8** | 0.35 | **0.457** | 0.5 s |
-| 64² | ASP-repair | 100% | 100% | 0.982 | 1329.4 | **0.02** | 0.047 | 61 s |
-| 64² | ASP-fidelity | 100% | 100% | 0.984 | 1383.0 | 0.04 | 0.073 | 60 s |
-| 64² | CPSAT-repair / fidelity | **0%** | – | – | – | – | – | 62 s |
-
-(The draft's floor share is about 0.37 at every size.)
-
-### What it says
-
-1. **Validity is not the difference.** Every solution any solver returned was valid,
-   as PARLEY's always are. The difference is cost and what the solution looks like.
-2. **At 16² a complete solver is competitive, at ~7,500x the time.** ASP-repair matches
-   PARLEY on changes (36 vs 40) and fidelity (0.85 vs 0.86); no significant difference.
-   ASP-fidelity reaches perfect fidelity by rewriting ~105 cells.
-3. **From 32² up the solvers degenerate.** Within 60 s neither solver gets near the
-   minimal repair: ASP's incumbents keep fidelity high by **turning almost the whole
-   level into wall** (floor share 0.07 at 32², 0.02 at 64²; all-wall windows are learned
-   patterns), and CP-SAT's by turning it into open floor (0.99–1.00) with fidelity ~0.04;
-   CP-SAT finds nothing at 64². Changes are 2.4–5x PARLEY's; diversity collapses from
-   ~0.47 to 0.05–0.26. PARLEY keeps the draft's character (floor share 0.35–0.39) in
-   under a second.
-4. **Hard patterns plus connectivity (constrained WFC solved exactly) found no solution in
-   60 s at 16² with either solver** (we cannot tell infeasible from too hard; neither
-   solver proved infeasibility). This is the case for a soft, negotiated local objective.
-5. The fidelity numbers alone would mislead: the floor-share and diversity columns are
-   needed in the paper to show that the solvers' higher fidelity at 32²+ is degenerate.
-
-Paired tests (PARLEY τ=0 vs each solver, Wilcoxon, Holm over 20 tests): PARLEY needs
-fewer changes than every solver on **every** draft at 32² and 64². With 10 (5) pairs
-the smallest attainable Holm-adjusted p is 0.039 (0.44), so the 64² tests cannot
-reach significance; WP4 should raise the solver seeds.
 
 ## Limitations / next
 

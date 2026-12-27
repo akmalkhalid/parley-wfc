@@ -28,6 +28,20 @@
         "done": 10
       }
     },
+    "16/ASP-repair-cg": {
+      "n": 10,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.776888888888889,
+      "changes": 30.3,
+      "floor": 0.44296875,
+      "fitness": 0.8799580620728864,
+      "diversity": 0.5303819444444444,
+      "time": 60.03526644600015,
+      "status": {
+        "feasible": 10
+      }
+    },
     "16/ASP-repair": {
       "n": 10,
       "solved": 1.0,
@@ -40,6 +54,21 @@
       "time": 60.01510649650015,
       "status": {
         "feasible": 10
+      }
+    },
+    "16/ASP-budget": {
+      "n": 10,
+      "solved": 0.9,
+      "valid": 1.0,
+      "fidelity": 0.8592592592592593,
+      "changes": 40.77777777777778,
+      "floor": 0.3901909722222222,
+      "fitness": 0.8939422824609711,
+      "diversity": 0.5010850694444444,
+      "time": 60.0133615000002,
+      "status": {
+        "feasible": 9,
+        "unknown": 1
       }
     },
     "16/ASP-fidelity": {
@@ -98,6 +127,20 @@
         "unknown": 10
       }
     },
+    "16/ASP-wfc-pf": {
+      "n": 10,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 1.0,
+      "changes": 98.5,
+      "floor": 0.41640625,
+      "fitness": 0.8944394377142844,
+      "diversity": 0.5315972222222223,
+      "time": 60.01415526000005,
+      "status": {
+        "feasible": 10
+      }
+    },
     "16/CPSAT-wfc": {
       "n": 10,
       "solved": 0.0,
@@ -140,6 +183,20 @@
         "done": 10
       }
     },
+    "32/ASP-repair-cg": {
+      "n": 10,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.8596253902185225,
+      "changes": 115.2,
+      "floor": 0.42744140625,
+      "fitness": 0.8655731615782429,
+      "diversity": 0.48038194444444443,
+      "time": 60.08522824549982,
+      "status": {
+        "feasible": 10
+      }
+    },
     "32/ASP-repair": {
       "n": 10,
       "solved": 1.0,
@@ -152,6 +209,21 @@
       "time": 60.09211380350007,
       "status": {
         "feasible": 10
+      }
+    },
+    "32/ASP-budget": {
+      "n": 10,
+      "solved": 0.3,
+      "valid": 1.0,
+      "fidelity": 0.8407908428720082,
+      "changes": 134.33333333333334,
+      "floor": 0.3990885416666667,
+      "fitness": 0.8611874264878852,
+      "diversity": 0.4925130208333333,
+      "time": 60.05902870650016,
+      "status": {
+        "feasible": 3,
+        "unknown": 7
       }
     },
     "32/ASP-fidelity": {
@@ -196,6 +268,20 @@
         "feasible": 10
       }
     },
+    "32/ASP-wfc-pf": {
+      "n": 10,
+      "solved": 0.0,
+      "valid": null,
+      "fidelity": null,
+      "changes": null,
+      "floor": null,
+      "fitness": null,
+      "diversity": null,
+      "time": 60.05842727050049,
+      "status": {
+        "unknown": 10
+      }
+    },
     "64/PARLEY tau=0": {
       "n": 5,
       "solved": 1.0,
@@ -224,6 +310,20 @@
         "done": 5
       }
     },
+    "64/ASP-repair-cg": {
+      "n": 5,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.8999244142101285,
+      "changes": 566.2,
+      "floor": 0.404833984375,
+      "fitness": 0.8596718280464636,
+      "diversity": 0.493115234375,
+      "time": 60.35163125600047,
+      "status": {
+        "feasible": 5
+      }
+    },
     "64/ASP-repair": {
       "n": 5,
       "solved": 1.0,
@@ -236,6 +336,20 @@
       "time": 60.56673202699949,
       "status": {
         "feasible": 5
+      }
+    },
+    "64/ASP-budget": {
+      "n": 5,
+      "solved": 0.0,
+      "valid": null,
+      "fidelity": null,
+      "changes": null,
+      "floor": null,
+      "fitness": null,
+      "diversity": null,
+      "time": 60.35471412300012,
+      "status": {
+        "unknown": 5
       }
     },
     "64/ASP-fidelity": {
@@ -279,9 +393,43 @@
       "status": {
         "unknown": 5
       }
+    },
+    "64/ASP-wfc-pf": {
+      "n": 5,
+      "solved": 0.0,
+      "valid": null,
+      "fidelity": null,
+      "changes": null,
+      "floor": null,
+      "fitness": null,
+      "diversity": null,
+      "time": 60.3399866460004,
+      "status": {
+        "unknown": 5
+      }
     }
   },
   "anytime": {
+    "16/ASP-repair-cg/1": {
+      "solved": 1.0,
+      "fidelity": 0.7555555555555555,
+      "changes": 34.5
+    },
+    "16/ASP-repair-cg/10": {
+      "solved": 1.0,
+      "fidelity": 0.7555555555555555,
+      "changes": 32.0
+    },
+    "16/ASP-repair-cg/30": {
+      "solved": 1.0,
+      "fidelity": 0.7555555555555555,
+      "changes": 31.0
+    },
+    "16/ASP-repair-cg/60": {
+      "solved": 1.0,
+      "fidelity": 0.7555555555555555,
+      "changes": 31.0
+    },
     "16/ASP-repair/1": {
       "solved": 1.0,
       "fidelity": 0.8777777777777778,
@@ -301,6 +449,26 @@
       "solved": 1.0,
       "fidelity": 0.8511111111111112,
       "changes": 40.5
+    },
+    "16/ASP-budget/1": {
+      "solved": 0.3,
+      "fidelity": 0.7111111111111111,
+      "changes": 46.0
+    },
+    "16/ASP-budget/10": {
+      "solved": 0.6,
+      "fidelity": 0.7955555555555556,
+      "changes": 43.5
+    },
+    "16/ASP-budget/30": {
+      "solved": 0.7,
+      "fidelity": 0.8355555555555556,
+      "changes": 43.0
+    },
+    "16/ASP-budget/60": {
+      "solved": 0.9,
+      "fidelity": 0.8666666666666667,
+      "changes": 41.0
     },
     "16/ASP-fidelity/1": {
       "solved": 1.0,
@@ -382,6 +550,26 @@
       "fidelity": null,
       "changes": null
     },
+    "16/ASP-wfc-pf/1": {
+      "solved": 0.9,
+      "fidelity": null,
+      "changes": 111.0
+    },
+    "16/ASP-wfc-pf/10": {
+      "solved": 1.0,
+      "fidelity": null,
+      "changes": 109.5
+    },
+    "16/ASP-wfc-pf/30": {
+      "solved": 1.0,
+      "fidelity": null,
+      "changes": 105.0
+    },
+    "16/ASP-wfc-pf/60": {
+      "solved": 1.0,
+      "fidelity": null,
+      "changes": 100.5
+    },
     "16/CPSAT-wfc/1": {
       "solved": 0.0,
       "fidelity": null,
@@ -402,6 +590,26 @@
       "fidelity": null,
       "changes": null
     },
+    "32/ASP-repair-cg/1": {
+      "solved": 1.0,
+      "fidelity": 0.8491155046826222,
+      "changes": 119.5
+    },
+    "32/ASP-repair-cg/10": {
+      "solved": 1.0,
+      "fidelity": 0.8590010405827263,
+      "changes": 114.5
+    },
+    "32/ASP-repair-cg/30": {
+      "solved": 1.0,
+      "fidelity": 0.8590010405827263,
+      "changes": 114.5
+    },
+    "32/ASP-repair-cg/60": {
+      "solved": 1.0,
+      "fidelity": 0.8590010405827263,
+      "changes": 114.5
+    },
     "32/ASP-repair/1": {
       "solved": 1.0,
       "fidelity": 0.7882414151925078,
@@ -421,6 +629,26 @@
       "solved": 1.0,
       "fidelity": 0.9443288241415193,
       "changes": 335.5
+    },
+    "32/ASP-budget/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-budget/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-budget/30": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-budget/60": {
+      "solved": 0.3,
+      "fidelity": 0.841831425598335,
+      "changes": 138.0
     },
     "32/ASP-fidelity/1": {
       "solved": 1.0,
@@ -482,6 +710,46 @@
       "fidelity": 0.04630593132154007,
       "changes": 673.0
     },
+    "32/ASP-wfc-pf/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/30": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/60": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-repair-cg/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-repair-cg/10": {
+      "solved": 1.0,
+      "fidelity": 0.9045099521289998,
+      "changes": 522.0
+    },
+    "64/ASP-repair-cg/30": {
+      "solved": 1.0,
+      "fidelity": 0.9045099521289998,
+      "changes": 522.0
+    },
+    "64/ASP-repair-cg/60": {
+      "solved": 1.0,
+      "fidelity": 0.9045099521289998,
+      "changes": 522.0
+    },
     "64/ASP-repair/1": {
       "solved": 0.0,
       "fidelity": null,
@@ -501,6 +769,26 @@
       "solved": 1.0,
       "fidelity": 0.9861426051902242,
       "changes": 1319.0
+    },
+    "64/ASP-budget/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-budget/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-budget/30": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-budget/60": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
     },
     "64/ASP-fidelity/1": {
       "solved": 0.0,
@@ -561,9 +849,51 @@
       "solved": 0.0,
       "fidelity": null,
       "changes": null
+    },
+    "64/ASP-wfc-pf/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/30": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/60": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
     }
   },
   "tests": [
+    {
+      "size": 16,
+      "method": "ASP-repair-cg",
+      "metric": "changes",
+      "n": 10,
+      "parley": 39.9,
+      "solver": 30.3,
+      "parley_better": 0.2,
+      "p": 0.123046875,
+      "p_holm": 0.8125
+    },
+    {
+      "size": 16,
+      "method": "ASP-repair-cg",
+      "metric": "fidelity",
+      "n": 10,
+      "parley": 0.863111111111111,
+      "solver": 0.776888888888889,
+      "parley_better": 1.0,
+      "p": 0.001953125,
+      "p_holm": 0.05859375
+    },
     {
       "size": 16,
       "method": "ASP-repair",
@@ -573,7 +903,7 @@
       "solver": 36.3,
       "parley_better": 0.4,
       "p": 0.23828125,
-      "p_holm": 0.46484375
+      "p_holm": 1.0
     },
     {
       "size": 16,
@@ -584,7 +914,29 @@
       "solver": 0.844888888888889,
       "parley_better": 0.7,
       "p": 0.232421875,
-      "p_holm": 0.46484375
+      "p_holm": 1.0
+    },
+    {
+      "size": 16,
+      "method": "ASP-budget",
+      "metric": "changes",
+      "n": 9,
+      "parley": 40.888888888888886,
+      "solver": 40.77777777777778,
+      "parley_better": 0.0,
+      "p": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "size": 16,
+      "method": "ASP-budget",
+      "metric": "fidelity",
+      "n": 9,
+      "parley": 0.8646913580246914,
+      "solver": 0.8592592592592593,
+      "parley_better": 0.3333333333333333,
+      "p": 0.734375,
+      "p_holm": 1.0
     },
     {
       "size": 16,
@@ -595,7 +947,7 @@
       "solver": 104.7,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 16,
@@ -606,7 +958,7 @@
       "solver": 1.0,
       "parley_better": 0.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 16,
@@ -617,7 +969,7 @@
       "solver": 83.7,
       "parley_better": 0.7,
       "p": 0.037109375,
-      "p_holm": 0.296875
+      "p_holm": 0.51953125
     },
     {
       "size": 16,
@@ -628,7 +980,7 @@
       "solver": 0.6173333333333333,
       "parley_better": 0.8,
       "p": 0.013671875,
-      "p_holm": 0.13671875
+      "p_holm": 0.21875
     },
     {
       "size": 16,
@@ -639,7 +991,7 @@
       "solver": 135.8,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 16,
@@ -650,7 +1002,51 @@
       "solver": 0.5133333333333334,
       "parley_better": 0.7,
       "p": 0.025390625,
-      "p_holm": 0.228515625
+      "p_holm": 0.380859375
+    },
+    {
+      "size": 16,
+      "method": "ASP-wfc-pf",
+      "metric": "changes",
+      "n": 10,
+      "parley": 39.9,
+      "solver": 98.5,
+      "parley_better": 1.0,
+      "p": 0.001953125,
+      "p_holm": 0.05859375
+    },
+    {
+      "size": 16,
+      "method": "ASP-wfc-pf",
+      "metric": "fidelity",
+      "n": 10,
+      "parley": 0.863111111111111,
+      "solver": 1.0,
+      "parley_better": 0.0,
+      "p": 0.001953125,
+      "p_holm": 0.05859375
+    },
+    {
+      "size": 32,
+      "method": "ASP-repair-cg",
+      "metric": "changes",
+      "n": 10,
+      "parley": 135.4,
+      "solver": 115.2,
+      "parley_better": 0.2,
+      "p": 0.09765625,
+      "p_holm": 0.8125
+    },
+    {
+      "size": 32,
+      "method": "ASP-repair-cg",
+      "metric": "fidelity",
+      "n": 10,
+      "parley": 0.9158168574401664,
+      "solver": 0.8596253902185225,
+      "parley_better": 1.0,
+      "p": 0.001953125,
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -661,7 +1057,7 @@
       "solver": 328.6,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -672,7 +1068,7 @@
       "solver": 0.9368366285119668,
       "parley_better": 0.1,
       "p": 0.083984375,
-      "p_holm": 0.4375
+      "p_holm": 0.8125
     },
     {
       "size": 32,
@@ -683,7 +1079,7 @@
       "solver": 405.6,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -694,7 +1090,7 @@
       "solver": 0.9614984391259105,
       "parley_better": 0.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -705,7 +1101,7 @@
       "solver": 679.7,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -716,7 +1112,7 @@
       "solver": 0.03922996878251821,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -727,7 +1123,7 @@
       "solver": 679.9,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
     },
     {
       "size": 32,
@@ -738,7 +1134,29 @@
       "solver": 0.052133194588969825,
       "parley_better": 1.0,
       "p": 0.001953125,
-      "p_holm": 0.0390625
+      "p_holm": 0.05859375
+    },
+    {
+      "size": 64,
+      "method": "ASP-repair-cg",
+      "metric": "changes",
+      "n": 5,
+      "parley": 491.8,
+      "solver": 566.2,
+      "parley_better": 0.6,
+      "p": 0.4375,
+      "p_holm": 1.0
+    },
+    {
+      "size": 64,
+      "method": "ASP-repair-cg",
+      "metric": "fidelity",
+      "n": 5,
+      "parley": 0.9578231292517007,
+      "solver": 0.8999244142101285,
+      "parley_better": 1.0,
+      "p": 0.0625,
+      "p_holm": 0.8125
     },
     {
       "size": 64,
@@ -749,7 +1167,7 @@
       "solver": 1329.4,
       "parley_better": 1.0,
       "p": 0.0625,
-      "p_holm": 0.4375
+      "p_holm": 0.8125
     },
     {
       "size": 64,
@@ -760,7 +1178,7 @@
       "solver": 0.9819098009574201,
       "parley_better": 0.0,
       "p": 0.0625,
-      "p_holm": 0.4375
+      "p_holm": 0.8125
     },
     {
       "size": 64,
@@ -771,7 +1189,7 @@
       "solver": 1383.0,
       "parley_better": 1.0,
       "p": 0.0625,
-      "p_holm": 0.4375
+      "p_holm": 0.8125
     },
     {
       "size": 64,
@@ -782,7 +1200,7 @@
       "solver": 0.9842277651801462,
       "parley_better": 0.0,
       "p": 0.0625,
-      "p_holm": 0.4375
+      "p_holm": 0.8125
     }
   ]
 }

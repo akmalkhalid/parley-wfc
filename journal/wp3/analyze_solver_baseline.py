@@ -1,17 +1,20 @@
 """WP3a: summarise the solver-baseline runs.
 
-    python journal/wp3/analyze_solver_baseline.py
+    python journal/wp3/analyze_solver_baseline.py          # 60 s, 2 clingo threads
+    python journal/wp3/analyze_solver_baseline.py --long   # 600 s, 4 threads
 
-Reads results/solver_runs.jsonl. Writes results/solver_summary.json,
-figures/solver_anytime.png and prints Markdown tables:
+Reads results/solver_runs.jsonl (or solver_runs_long.jsonl). Writes
+results/solver_summary.json, figures/solver_anytime.png (or the same names
+ending in _long) and prints Markdown tables:
 
 1. final results per size and method (solution found, valid, fidelity,
    changes to the draft, floor share, fitness, diversity, time);
 2. anytime view: share of runs with a solution, and median fidelity and
-   changes of the incumbent, at 1, 10, 30 and 60 s;
+   changes of the incumbent, at 1, 10, 30 and 60 s (long: 1, 10, 60, 300, 600 s);
 3. paired tests PARLEY (tau = 0) versus each solver on changes and on
    fidelity (two-sided Wilcoxon, Holm over all tests).
 """
+import argparse
 import json
 import os
 import sys
@@ -26,9 +29,8 @@ from pcg import diversity  # noqa: E402
 
 RES = os.path.join(ROOT, "journal", "wp3", "results")
 FIG = os.path.join(ROOT, "journal", "wp3", "figures")
-ORDER = ["PARLEY tau=0", "PARLEY tau=2", "ASP-repair", "ASP-fidelity",
-         "CPSAT-repair", "CPSAT-fidelity", "ASP-wfc", "CPSAT-wfc"]
-TIMES = (1, 10, 30, 60)
+ORDER = ["PARLEY tau=0", "PARLEY tau=2", "ASP-repair-cg", "ASP-repair", "ASP-budget", "ASP-fidelity",
+         "CPSAT-repair", "CPSAT-fidelity", "ASP-wfc", "ASP-wfc-pf", "CPSAT-wfc"]
 
 
 def incumbent(row, t):
@@ -39,9 +41,9 @@ def incumbent(row, t):
             break
         if row["method"].startswith("ASP"):
             cost = ent[1]
-            if row["method"] == "ASP-repair":
+            if row["method"].startswith("ASP-repair"):
                 best = (-cost[1], cost[0])
-            elif row["method"] == "ASP-fidelity":
+            elif row["method"] in ("ASP-fidelity", "ASP-budget"):
                 best = (-cost[0], cost[1])
             else:
                 best = (None, cost[0])
@@ -69,7 +71,11 @@ def pct(x):
 
 
 def main():
-    rows = [json.loads(l) for l in open(os.path.join(RES, "solver_runs.jsonl"))]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--long", action="store_true")
+    suffix = "_long" if ap.parse_args().long else ""
+    times = (1, 10, 60, 300, 600) if suffix else (1, 10, 30, 60)
+    rows = [json.loads(l) for l in open(os.path.join(RES, f"solver_runs{suffix}.jsonl"))]
     by = defaultdict(list)
     for r in rows:
         by[(r["size"], r["method"])].append(r)
@@ -102,8 +108,8 @@ def main():
                   f"| {f(d['diversity'])} | {tm} |")
 
     print("\n### Anytime: share of runs with a solution / median fidelity / median changes of the incumbent\n")
-    print("| Size | Method | " + " | ".join(f"{t} s" for t in TIMES) + " |")
-    print("|---|---|" + "---|" * len(TIMES))
+    print("| Size | Method | " + " | ".join(f"{t} s" for t in times) + " |")
+    print("|---|---|" + "---|" * len(times))
     anytime = {}
     for S in sizes:
         nwin = (S - 1) ** 2
@@ -112,7 +118,7 @@ def main():
             if not rs:
                 continue
             cells = []
-            for t in TIMES:
+            for t in times:
                 inc = [incumbent(r, t) for r in rs]
                 got = [x for x in inc if x is not None]
                 fid = [x[0] / nwin for x in got if x[0] is not None]
@@ -151,16 +157,16 @@ def main():
                   f"| {t['solver']:.3f} | {t['parley_better']:.0%} | {t['p_holm']:.3g} |")
 
     json.dump({"final": summary, "anytime": anytime, "tests": tests},
-              open(os.path.join(RES, "solver_summary.json"), "w"), indent=2)
-    plot(by, sizes)
+              open(os.path.join(RES, f"solver_summary{suffix}.json"), "w"), indent=2)
+    plot(by, [S for S in sizes if not suffix or S != 16], suffix, times[-1])
 
 
-def plot(by, sizes):
+def plot(by, sizes, suffix, t_max):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    ts = np.geomspace(0.05, 60, 60)
-    col = {"ASP-repair": "#1f77b4", "ASP-fidelity": "#aec7e8",
+    ts = np.geomspace(0.05, t_max, 80)
+    col = {"ASP-repair-cg": "#009E73", "ASP-budget": "#CC79A7", "ASP-repair": "#1f77b4", "ASP-fidelity": "#aec7e8",
            "CPSAT-repair": "#d62728", "CPSAT-fidelity": "#ff9896"}
     fig, axes = plt.subplots(2, len(sizes), figsize=(4.2 * len(sizes), 6.4), squeeze=False)
     for j, S in enumerate(sizes):
@@ -188,7 +194,7 @@ def plot(by, sizes):
                                    zorder=5, label=m)
         for i in range(2):
             axes[i, j].set_xscale("log")
-            axes[i, j].set_xlim(0.005, 70)
+            axes[i, j].set_xlim(0.005, 1.2 * t_max)
             axes[i, j].grid(alpha=0.3)
         axes[0, j].set_title(f"{S}×{S} dungeon")
         axes[1, j].set_xlabel("wall-clock time (s, log)")
@@ -196,8 +202,8 @@ def plot(by, sizes):
     axes[1, 0].set_ylabel("cells changed from draft (median)")
     axes[0, 0].legend(fontsize=7, loc="lower right")
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "solver_anytime.png"), dpi=150)
-    print("\nsaved journal/wp3/figures/solver_anytime.png")
+    fig.savefig(os.path.join(FIG, f"solver_anytime{suffix}.png"), dpi=150)
+    print(f"\nsaved journal/wp3/figures/solver_anytime{suffix}.png")
 
 
 if __name__ == "__main__":
