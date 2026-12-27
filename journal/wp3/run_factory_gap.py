@@ -30,9 +30,9 @@ RES = os.path.join(ROOT, "journal", "wp3", "results")
 KEY = ("source", "H", "W", "k", "tau", "polish", "seed")
 
 
-def run_one(job, workers, limit, target_limit):
+def run_one(job, workers, limit, target_limit, reauction=False):
     source, H, W, k, tau, pol, s = job
-    agent = FA.FactoryPARLEY(k=k)
+    agent = FA.FactoryPARLEY(k=k, reauction=reauction)
     d = draft(source, H, W, s)
     t0 = time.perf_counter()
     g, _ = agent.generate(H, W, np.random.default_rng(1000 + s), init_grid=d, temp=tau, polish=pol)
@@ -40,7 +40,7 @@ def run_one(job, workers, limit, target_limit):
     best, st = FC.solve_placement(g, k, time_limit=limit, target_limit=target_limit, workers=workers)
     dock_in, dock_out = FA._cells(g, FA.F_IN)[0], FA._cells(g, FA.F_OUT)[0]
     return {**dict(zip(KEY, job)), "parley_cost": FA.handling_cost(g, k), "parley_ms": ms,
-            "fallback": agent.last["fallback"],
+            "fallback": agent.last["fallback"], "moves": agent.last.get("moves", 0),
             "dock_distance": int(FA.bfs_dist(g != FA.F_WALL, dock_in)[dock_out]),
             "exact_valid": bool(FA.is_valid(best, k)), "exact_cost": st["cost"],
             "lower": st["lower"], "relaxed": st["relaxed"], "status": st["status"],
@@ -55,6 +55,8 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=float, default=45.0)
     ap.add_argument("--target-limit", type=float, default=15.0)
+    ap.add_argument("--reauction", action="store_true",
+                    help="re-auction round on; Stage D on only (the Stage D off floors and optima are unchanged)")
     ap.add_argument("--out", default="factory_gap_runs.jsonl")
     args = ap.parse_args()
     os.makedirs(RES, exist_ok=True)
@@ -65,9 +67,12 @@ def main():
     jobs = [(src, H, W, k, tau, pol, s) for s in range(args.seeds) for src in ("wfc", "noise")
             for H, W in ((20, 36), (28, 48)) for k in (4, 6, 8)
             for tau, pol in ((0.0, True), (0.0, False))]
+    if args.reauction:
+        jobs = [j for j in jobs if j[5]]
     jobs = [j for j in jobs if j not in done]
     with ProcessPoolExecutor(max_workers=args.procs) as ex, open(out, "a") as fh:
-        futs = [ex.submit(run_one, j, args.workers, args.limit, args.target_limit) for j in jobs]
+        futs = [ex.submit(run_one, j, args.workers, args.limit, args.target_limit,
+                          args.reauction) for j in jobs]
         for i, f in enumerate(as_completed(futs), 1):
             r = f.result()
             fh.write(json.dumps(r) + "\n")

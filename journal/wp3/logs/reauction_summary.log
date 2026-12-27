@@ -1,0 +1,40 @@
+plans identical with the round off: 360/360; round on: valid 180/180, same floor and docks 180/180, moves per plan 3.1, median time 109 -> 420 ms
+
+### Stage D off, same floor and optimum
+
+| Drafts | k | n | Route, off | Route, on | Mean gap, off | Mean gap, on | Median gap, on | Optimal, on | Within 10%, on |
+|---|---|---|---|---|---|---|---|---|---|
+| wfc | 4 | 30 | 65.5 | 57.3 | 19% | 4% | 0% | 53% | 90% |
+| wfc | 6 | 30 | 72.0 | 63.3 | 31% | 15% | 10% | 20% | 53% |
+| wfc | 8 | 30 | 79.3 | 66.7 | 32%–44% | 12%–21% | 20% | 3% | 30% |
+| wfc | all | 90 | 72.3 | 62.4 | 28%–32% | 10%–13% | 9% | 26% | 58% |
+| noise | 4 | 30 | 66.2 | 54.5 | 28% | 5%–6% | 4% | 37% | 80% |
+| noise | 6 | 30 | 82.5 | 62.1 | 48%–58% | 11%–18% | 16% | 0% | 30% |
+| noise | 8 | 30 | 99.7 | 72.0 | 44%–90% | 4%–37% | 33% | 0% | 7% |
+| noise | all | 90 | 82.8 | 62.9 | 40%–59% | 7%–20% | 14% | 12% | 39% |
+| all | 4 | 60 | 65.9 | 55.9 | 24% | 4%–5% | 3% | 45% | 85% |
+| all | 6 | 60 | 77.3 | 62.7 | 40%–45% | 13%–16% | 13% | 10% | 42% |
+| all | 8 | 60 | 89.5 | 69.4 | 38%–67% | 8%–29% | 25% | 2% | 18% |
+| all | all | 180 | 77.6 | 62.7 | 34%–45% | 8%–17% | 10% | 19% | 48% |
+
+Route shorter / equal / longer with the round: 160 / 20 / 0; paired two-sided Wilcoxon p = 5e-28
+
+### Stage D on (full pipeline), each on its own floor
+
+| Drafts | k | n | Route, off | Route, on | Mean gap, off | Mean gap, on | Median gap, on | Optimal, on | Within 10%, on |
+|---|---|---|---|---|---|---|---|---|---|
+| wfc | 4 | 30 | 62.8 | 57.1 | 15% | 4% | 1% | 50% | 83% |
+| wfc | 6 | 30 | 69.2 | 64.2 | 27% | 18% | 13% | 20% | 47% |
+| wfc | 8 | 30 | 74.6 | 66.4 | 33%–38% | 18%–23% | 22% | 7% | 20% |
+| wfc | all | 90 | 68.9 | 62.6 | 25%–27% | 13%–15% | 10% | 26% | 50% |
+| noise | 4 | 30 | 59.8 | 53.7 | 21% | 9% | 7% | 27% | 63% |
+| noise | 6 | 30 | 66.7 | 61.1 | 36% | 25%–26% | 25% | 0% | 7% |
+| noise | 8 | 30 | 75.8 | 69.2 | 37%–54% | 25%–40% | 36% | 0% | 0% |
+| noise | all | 90 | 67.4 | 61.3 | 31%–37% | 19%–25% | 20% | 9% | 23% |
+| all | 4 | 60 | 61.3 | 55.4 | 18% | 7% | 4% | 38% | 73% |
+| all | 6 | 60 | 68.0 | 62.7 | 32% | 21%–22% | 19% | 10% | 27% |
+| all | 8 | 60 | 75.2 | 67.8 | 35%–46% | 21%–31% | 28% | 3% | 10% |
+| all | all | 180 | 68.2 | 61.9 | 28%–32% | 16%–20% | 15% | 17% | 37% |
+
+Route shorter / equal / longer with the round: 137 / 34 / 9; paired two-sided Wilcoxon p = 7e-22
+valid True; optimum proven 92%; fallback 0; median PARLEY time 328 ms (4 cores busy)

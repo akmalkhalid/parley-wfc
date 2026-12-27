@@ -141,8 +141,7 @@ Gaps with "≤" use the proven lower bound where the solver ran out of time, so 
   argue that exact placement is out of reach at this size; it does fail to finish
   on some k = 8 floors.
 - Pilot, not kept: adding the distance to the shipping dock to every machine's bid did not
-  help (39 floors, Stage D off; lower cost on 19, higher on 18). The natural next step is a re-auction round
-  in which each machine may move if the whole route gets shorter, which keeps validity.
+  help (39 floors, Stage D off; lower cost on 19, higher on 18). A re-auction round does; see below.
 - Not comparable with the WP2 "55% shorter than random" figure: there the random layouts
   also draw their docks at random.
 
@@ -153,12 +152,40 @@ Gaps with "≤" use the proven lower bound where the solver ran out of time, so 
 - clingo (branch and bound) with the draft as a domain heuristic found **no** solution in 20 s; without it, first models came in <0.1 s at 16². The final runs use no heuristic.
 - CP-SAT warm-started from PARLEY's own level (16², 10 s) raised fidelity 0.849 → 0.929 at the same changes: a complete solver can polish PARLEY's output (hybrid, for WP3b).
 
+## Optional: factory re-auction round (branch `journal/wp2-factory-reauction`; `logs/reauction_summary.log`)
+
+`FactoryPARLEY(reauction=True)`, **off by default**; nothing above uses it. After Stage C the machines take
+turns: a machine lifts itself off and re-bids for every feasible site, bidding minus the length of the
+**whole route**. It moves only if the route gets strictly shorter. So every intermediate plan is
+valid, the integer cost falls with each move and the round ends. τ does not act in it (tested at
+τ = 0 only). With it off, all 360 earlier plans are reproduced exactly.
+
+| | n | Mean gap, off | Mean gap, on | Within 10% of optimum, off → on |
+|---|---|---|---|---|
+| Machine auctions alone (Stage D off, same floor) | 180 | 34–45% | **8–17%** | 11% → 48% |
+| Full pipeline (each on its own final floor) | 180 | 28–32% | **16–20%** | 12% → 37% |
+
+- Full pipeline by k = 4 / 6 / 8: 18% → 7%, 32% → 21–22%, 35–46% → 21–31%. All plans valid, no fallback.
+- The route is shorter on 137 floors, equal on 34 and longer on 9: Stage D then repairs a different
+  floor, so the full pipeline has no "never longer" guarantee. Before Stage D it is never longer (160 / 20 / 0).
+- The gap shrinks less after Stage D because Stage D also opens shorter aisles that lower the optimum.
+  Running the round after Stage D instead is untested.
+- Cost: median 0.10 → 0.43 s per plan (36 plans, idle machine; at most 2.5 s). The exact solver's median is about 3 s.
+- What is left are local optima that need two machines to move together.
+- Before it goes in the paper: a short proposition (validity, termination) in `theory.tex`, a check in
+  `verify_theory.py`, τ > 0, and a re-run of the WP2 factory tables.
+
+```bash
+python journal/wp3/run_factory_gap.py --reauction --out factory_gap_reauction_runs.jsonl   # ~15 min
+python journal/wp3/compare_reauction.py    # ~2 min; expect 360/360 identical when off, 180/180 valid
+```
+
 ## Limitations / next
 
 - The long run used 4 cores, not 16+, and 3 and 2 drafts.
 - WP4: at least 12 solver seeds per size for ASP-repair-cg, ASP-wfc-pf and ASP-budget; CP-SAT and the
   branch-and-bound ASP rows can move to the supplement.
-- Factory: a re-auction stage to close the gap; optimum unproven on 17 of 180 full-pipeline floors.
+- Factory: decide on the re-auction round above; optimum unproven on 17 of 180 full-pipeline floors.
 - Lock-and-key has no solver baseline yet.
 - Hybrid (PARLEY warm start + CP-SAT polish) as a WP3b variant.
 

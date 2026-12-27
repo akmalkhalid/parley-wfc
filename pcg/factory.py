@@ -25,6 +25,13 @@ the aisle distance from the previous station (and, for the last machine, also
 to the shipping dock). If some machine finds no feasible site, the floor falls
 back to a canonical row layout on an open floor, which is valid by
 construction; how often that happens is reported.
+
+Optional re-auction (``reauction=True``, off by default): after the last
+machine is placed, machines take turns in process order. A machine lifts itself
+off and re-bids for every feasible site; the bid is minus the length of the
+whole route with the machine there. It moves only if the route gets strictly
+shorter, so every intermediate plan is valid, the integer cost falls with each
+move and the stage ends.
 """
 from collections import deque
 
@@ -129,11 +136,12 @@ def handling_cost(grid, k):
 class FactoryPARLEY(PARLEY):
     """Stages A, B and D inherited; Stage C is the machine-placement negotiation."""
 
-    def __init__(self, example=FACTORY_EXAMPLE, k=6, **kw):
+    def __init__(self, example=FACTORY_EXAMPLE, k=6, reauction=False, **kw):
         if not 1 <= k <= MAX_MACHINES:
             raise ValueError(f"k must be in 1..{MAX_MACHINES}")
         super().__init__(example, **kw)
         self.k = k
+        self.reauction = reauction
         self.alias = ALIAS
         self.last = {}
 
@@ -163,6 +171,62 @@ class FactoryPARLEY(PARLEY):
             left += w + 1
         grid[H - 1, 0] = F_IN
         grid[H - 1, W - 1] = F_OUT
+
+    # ---- optional re-auction ---------------------------------------------------
+    def _sites(self, grid, j):
+        """Free footprints for machine j with their free ring cells."""
+        H, W = grid.shape
+        free = grid == F_AISLE
+        cum = np.pad(free.astype(np.int64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+        for h, w in sorted({machine_size(j), machine_size(j)[::-1]}):
+            for r in range(H - h + 1):
+                for c in range(W - w + 1):
+                    if cum[r + h, c + w] - cum[r, c + w] - cum[r + h, c] + cum[r, c] != h * w:
+                        continue
+                    ring = [(r - 1, x) for x in range(c, c + w)] + [(r + h, x) for x in range(c, c + w)] \
+                        + [(x, c - 1) for x in range(r, r + h)] + [(x, c + w) for x in range(r, r + h)]
+                    for a in ring:
+                        if 0 <= a[0] < H and 0 <= a[1] < W and free[a]:
+                            yield r, c, h, w, a
+
+    def _reauction(self, grid):
+        """Machines re-bid in turn until none can shorten the route. Returns (moves, rounds)."""
+        k = self.k
+        cost = handling_cost(grid, k)
+        moves = rounds = idle = j = 0
+        while idle < k:
+            rounds += j == 0
+            lifted = grid.copy()
+            lifted[(grid == BODY0 + j) | (grid == ACCESS0 + j)] = F_AISLE
+            stops = _cells(grid, F_IN) + [_cells(grid, ACCESS0 + i)[0] for i in range(k)] \
+                + _cells(grid, F_OUT)
+            mask = passable(lifted)
+            d_prev, d_next = bfs_dist(mask, stops[j]), bfs_dist(mask, stops[j + 2])
+            rest = sum(int(bfs_dist(mask, stops[i])[stops[i + 1]])
+                       for i in range(k + 1) if i not in (j, j + 1))
+            # Without machine j's own footprint no leg can be longer than with it, so
+            # this is a lower bound on the route: sites are priced exactly in this
+            # order until the bound reaches the best route found.
+            bids = sorted((rest + int(d_prev[s[4]] + d_next[s[4]]), s) for s in self._sites(lifted, j))
+            best = None
+            for low, (r, c, h, w, a) in bids:
+                if low >= cost:
+                    break
+                trial = lifted.copy()
+                trial[r:r + h, c:c + w] = BODY0 + j
+                trial[a] = ACCESS0 + j
+                if ndimage.label(passable(trial))[1] != 1:
+                    continue
+                new = handling_cost(trial, k)
+                if new < cost:
+                    best, cost = trial, new
+            if best is None:
+                idle += 1
+            else:
+                grid[:] = best
+                moves, idle = moves + 1, 1       # the mover itself has nothing better now
+            j = (j + 1) % k
+        return moves, rounds
 
     def _phase_resources(self, grid, rng, n_enemies=None, mode="bid", temp=0.0):
         H, W = grid.shape
@@ -219,3 +283,5 @@ class FactoryPARLEY(PARLEY):
         if fallback:
             self._canonical(grid)
         self.last = {"fallback": fallback}
+        if self.reauction:
+            self.last["moves"], self.last["reauction_rounds"] = self._reauction(grid)
