@@ -54,7 +54,7 @@ def main():
         for s in range(seeds):
             rng = np.random.default_rng(s)
             draft = (rng.random((H, W)) >= wall).astype(np.int64)
-            agent = FA.FactoryPARLEY(k=k)
+            agent = FA.FactoryPARLEY(k=k, reauction=False)
             # a random valid plan (tau = 1000) is the starting point, so the solver has work to do
             try:
                 g, _ = agent.generate(H, W, rng, init_grid=draft, temp=1000.0, polish=False)

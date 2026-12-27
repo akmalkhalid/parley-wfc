@@ -1,0 +1,10 @@
+costs reproduced: 1080/1080
+| tau | n | cost | dock distance | detour |
+|---|---|---|---|---|
+| 0 | 360 | 63.0 | 53.5 | 9.5 |
+| 2 | 360 | 50.3 | 29.4 | 20.9 |
+| 1000 | 360 | 161.4 | 27.2 | 134.2 |
+k=4: tau 0: dock 53.7, detour 3.2; tau 2: dock 29.6, detour 11.4; tau 1000: dock 27.3, detour 88.1
+k=6: tau 0: dock 53.4, detour 10.0; tau 2: dock 29.3, detour 21.1; tau 1000: dock 27.2, detour 133.4
+k=8: tau 0: dock 53.3, detour 15.3; tau 2: dock 29.4, detour 30.3; tau 1000: dock 27.2, detour 181.0
+detour, tau 2 minus tau 0: {'mean': 11.444444444444445, 'lower': 82, 'equal': 30, 'higher': 248, 'p': 1.3641701606253716e-27}

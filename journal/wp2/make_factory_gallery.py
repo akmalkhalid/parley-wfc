@@ -54,7 +54,7 @@ def main():
     fig, axes = plt.subplots(2, 3, figsize=(15, 6.4))
     for i, src in enumerate(("wfc", "noise")):
         for j, tau in enumerate((0.0, 2.0, 1000.0)):
-            agent = FA.FactoryPARLEY(k=K)
+            agent = FA.FactoryPARLEY(k=K, reauction=tau <= 100)
             g, _ = agent.generate(H, W, np.random.default_rng(1000 + SEED),
                                   init_grid=draft(src, H, W, SEED), temp=tau)
             assert FA.is_valid(g, K)

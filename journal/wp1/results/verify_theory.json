@@ -116,7 +116,7 @@
     },
     {
       "result": "Prop 9",
-      "check": "every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes 16x16 to 32x32, tau 0/2/1000, Stage D on and off)",
+      "check": "every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes 16x16 to 32x32, tau 0/2/1000, re-auction on, Stage D on and off)",
       "pass": true,
       "detail": "336/336; canonical fallback used 136 times; first failure: None"
     },
@@ -125,13 +125,25 @@
       "check": "the canonical fallback layout is valid at the minimum grid size for k = 1..10",
       "pass": true,
       "detail": ""
+    },
+    {
+      "result": "Prop 10",
+      "check": "re-auction: every intermediate plan valid, walls and docks fixed, each move saves at least 2 steps, moves within the bound",
+      "pass": true,
+      "detail": "70 runs, 114 moves"
+    },
+    {
+      "result": "Prop 10",
+      "check": "re-auction stops only when no single machine has a shorter valid site (exhaustive pricing, 16x16, k = 2, 4)",
+      "pass": true,
+      "detail": ""
     }
   ],
   "data": {
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 82.647878408432
+      "seconds": 107.38887357711792
     },
     "merges_on_wfc_drafts": {
       "8": {
@@ -182,6 +194,10 @@
       "runs": 336,
       "valid": 336,
       "fallback": 136
+    },
+    "factory_reauction": {
+      "runs": 70,
+      "moves": 114
     }
   },
   "quick": false

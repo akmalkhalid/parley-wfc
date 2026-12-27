@@ -35,7 +35,7 @@ def generate(r, reauction, polish):
 
 
 def check(r):
-    """One Stage D off floor: old plan reproduced, new plan valid and never longer."""
+    """One Stage D off floor: old plan reproduced; new plan valid and never longer."""
     old, _, _ = generate(r, False, r["polish"])
     out = {"same_when_off": bool(np.array_equal(old, np.array(r["parley_grid"])))}
     if not r["polish"]:

@@ -687,6 +687,53 @@ canonical layout is valid. Stage~D keeps a change only if the plan stays
 valid (Proposition~\ref{prop:polish}).
 \end{proof}
 
+Because each machine sees only the leg from the previous station, later
+machines can force detours. A \emph{re-auction round} reduces them. After the
+last placement the machines take turns in process order. On its turn, machine
+$j$ lifts itself off the floor and re-bids for every feasible site, with bid
+minus the length of the whole route when $j$ stands there. It takes the best
+site if that makes the route strictly shorter, and otherwise returns to its
+place. The round ends once no machine has moved since the last mover's turn. Neither
+$\tau$ nor chance acts in it.
+
+\begin{proposition}[Re-auction]\label{prop:reauction}
+Start from a valid floor plan with route length $L_0$, and let $\delta$ be the
+distance between the docks on the floor without machines. Then every plan in
+the re-auction round is valid, every move shortens the route by at least two
+steps, and the round ends after at most $\lfloor(L_0-\delta)/2\rfloor$ moves.
+In the final plan no single machine has a valid site that gives a shorter
+route.
+\end{proposition}
+
+\begin{proof}
+\emph{Validity.} Lifting machine $j$ frees a connected rectangle of aisle and
+its access point, which touches the rectangle and lies in the passable region;
+walls, docks and the other machines are unchanged. The machine lands only on a
+site that keeps the passable cells one region with an adjacent access point,
+so the new plan satisfies Definition~\ref{def:factory}; otherwise the old
+plan stays. \emph{Decrease.} The grid is bipartite, so all walks between the two
+docks have lengths of the same parity. A strictly shorter route is therefore
+shorter by at least two. The route is a walk between the docks on the floor
+without machines, so its length is never below $\delta$, which bounds the
+number of moves; between two moves at most $k$ turns pass. \emph{Stopping.} When
+the round ends, the last mover holds its best valid site given the others, and
+each other machine has since found no shorter valid site on the same plan.
+\end{proof}
+
+The implementation prices sites in increasing order of the route length
+without $j$'s own footprint. Removing a footprint cannot lengthen a shortest
+path, so this is a lower bound, and pricing can stop once it reaches the best
+route found. The round runs before Stage~D, and
+Proposition~\ref{prop:factory} still holds. Stage~D may later change walls,
+so the ``never longer'' property holds for the machine placement, not for
+the final plan compared with a run without the round.
+
+Temperature still acts on the docks. Their distance $\delta$ bounds every
+route from below, and a higher $\tau$ lets them leave the edges and move
+closer together. Plans at different temperatures should therefore be compared
+by their detour, the route length minus $\delta$, and not by route length
+alone.
+
 %=====================================================================
 \section{Verification}\label{sec:verification}
 
@@ -698,6 +745,7 @@ valid (Proposition~\ref{prop:polish}).
 \centering\small
 \caption{Where each result lives in the reference implementation
 (\texttt{pcg/parley.py}).}\label{tab:code}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Result & Mechanism & Code \\
@@ -714,6 +762,7 @@ Prop.~\ref{prop:lockkey} & distance-band gates & \texttt{pcg/lockkey.py}\\
 Prop.~\ref{prop:sokoban} & negotiated reverse play, certificate & \texttt{pcg/sokoban.py}\\
 Prop.~\ref{prop:platformer} & negotiated golden path, certificate & \texttt{pcg/platformer.py}\\
 Prop.~\ref{prop:factory} & machine-site auctions, canonical fallback & \texttt{pcg/factory.py}\\
+Prop.~\ref{prop:reauction} & re-auction round & \texttt{pcg/factory.py}, \texttt{\_reauction}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -721,7 +770,7 @@ Prop.~\ref{prop:factory} & machine-site auctions, canonical fallback & \texttt{p
 \begin{table}[h]
 \centering\small
 \caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
-mode; 21 checks).}\label{tab:checks}
+mode; 23 checks).}\label{tab:checks}
 \begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
 \toprule
 Result & Check & Outcome\\
@@ -755,6 +804,10 @@ independent reachability search confirms validity & pass\\
 Prop.~\ref{prop:factory} & 7 adversarial inputs, $k\in\{2,4,6\}$, sizes $16^2$ to
 $32^2$ where the size assumption holds, $\tau\in\{0,2,1000\}$, Stage~D on and
 off: valid floor plan; canonical fallback valid when forced & pass\\
+Prop.~\ref{prop:reauction} & 7 adversarial inputs, $k\in\{2,4,6\}$, sizes $16^2$ and
+$24^2$, $\tau\in\{0,1000\}$: every intermediate plan valid, every move saves
+at least two steps, move bound holds; exhaustive pricing at $16^2$ confirms the
+stopping condition & pass\\
 \bottomrule
 \end{tabular}
 \end{table}

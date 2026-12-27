@@ -26,12 +26,13 @@ to the shipping dock). If some machine finds no feasible site, the floor falls
 back to a canonical row layout on an open floor, which is valid by
 construction; how often that happens is reported.
 
-Optional re-auction (``reauction=True``, off by default): after the last
+Re-auction (theory Proposition 10; ``reauction=False`` gives the plans of the
+first WP2 runs and the random-but-valid reference): after the last
 machine is placed, machines take turns in process order. A machine lifts itself
 off and re-bids for every feasible site; the bid is minus the length of the
 whole route with the machine there. It moves only if the route gets strictly
 shorter, so every intermediate plan is valid, the integer cost falls with each
-move and the stage ends.
+move and the stage ends. tau does not act here.
 """
 from collections import deque
 
@@ -136,7 +137,7 @@ def handling_cost(grid, k):
 class FactoryPARLEY(PARLEY):
     """Stages A, B and D inherited; Stage C is the machine-placement negotiation."""
 
-    def __init__(self, example=FACTORY_EXAMPLE, k=6, reauction=False, **kw):
+    def __init__(self, example=FACTORY_EXAMPLE, k=6, reauction=True, **kw):
         if not 1 <= k <= MAX_MACHINES:
             raise ValueError(f"k must be in 1..{MAX_MACHINES}")
         super().__init__(example, **kw)
@@ -172,7 +173,7 @@ class FactoryPARLEY(PARLEY):
         grid[H - 1, 0] = F_IN
         grid[H - 1, W - 1] = F_OUT
 
-    # ---- optional re-auction ---------------------------------------------------
+    # ---- re-auction ------------------------------------------------------------
     def _sites(self, grid, j):
         """Free footprints for machine j with their free ring cells."""
         H, W = grid.shape
@@ -189,8 +190,9 @@ class FactoryPARLEY(PARLEY):
                         if 0 <= a[0] < H and 0 <= a[1] < W and free[a]:
                             yield r, c, h, w, a
 
-    def _reauction(self, grid):
-        """Machines re-bid in turn until none can shorten the route. Returns (moves, rounds)."""
+    def _reauction(self, grid, trace=None):
+        """Machines re-bid in turn until none can shorten the route. Returns
+        (moves, rounds); `trace`, if a list, receives a copy of the plan after every move."""
         k = self.k
         cost = handling_cost(grid, k)
         moves = rounds = idle = j = 0
@@ -224,6 +226,8 @@ class FactoryPARLEY(PARLEY):
                 idle += 1
             else:
                 grid[:] = best
+                if trace is not None:
+                    trace.append(best)
                 moves, idle = moves + 1, 1       # the mover itself has nothing better now
             j = (j + 1) % k
         return moves, rounds

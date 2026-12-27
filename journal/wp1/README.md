@@ -2,9 +2,9 @@
 
 | File | What it is |
 |---|---|
-| `theory.tex` / `theory.pdf` | Draft theory section (7 pages): formal model, the contest rule, monotone merging, sound auctions, the validity theorem, necessity of Stage B, monotone local repair, complexity, the enforceable constraint class, and gated placement for lock-and-key |
-| `verify_theory.py` | 19 empirical checks, one or more per result; exits non-zero on failure |
-| `verify_theory.log`, `results/verify_theory.json` | Output of the full run (19/19 pass, ~25 min) |
+| `theory.tex` / `theory.pdf` | Draft theory section (11 pages): formal model, the contest rule, monotone merging, sound auctions, the validity theorem, necessity of Stage B, monotone local repair, complexity, the enforceable constraint class, and gated placement for lock-and-key |
+| `verify_theory.py` | 23 empirical checks, one or more per result; exits non-zero on failure |
+| `verify_theory.log`, `results/verify_theory.json` | Output of the full run (23/23 pass, ~30 min) |
 
 ## Results in one line each
 
@@ -39,7 +39,7 @@ scalability is unaffected).
 ## Validate
 
 ```bash
-python journal/wp1/verify_theory.py; echo "exit=$?"           # expect 19/19 checks passed, exit=0
+python journal/wp1/verify_theory.py; echo "exit=$?"           # expect 23/23 checks passed, exit=0
 python journal/wp1/verify_theory.py --quick                    # ~1 min version
 cd journal/wp1 && latexmk -pdf theory.tex                      # builds theory.pdf, 0 overfull boxes
 python journal/wp0/build_baseline_record.py                    # WP0 still 13/13 after the cap fix

@@ -5,10 +5,12 @@ signed-rank tests (PARLEY < random), Holm-corrected over all 24 comparisons.
 
     python journal/wp2/compare_factory.py
 Reads results/factory_runs.jsonl; writes results/factory_comparison.json and
-prints a Markdown table.
+prints a Markdown table. ``--first`` does the same for the runs without the
+re-auction round (factory_first*).
 """
 import json
 import os
+import sys
 
 import numpy as np
 from scipy.stats import wilcoxon
@@ -28,8 +30,9 @@ def holm(p):
 
 
 def main():
+    name = "factory_first" if "--first" in sys.argv[1:] else "factory"
     rows = {}
-    with open(os.path.join(RES, "factory_runs.jsonl")) as fh:
+    with open(os.path.join(RES, name + "_runs.jsonl")) as fh:
         for line in fh:
             r = json.loads(line)
             if r["polish"]:
@@ -49,7 +52,7 @@ def main():
                         "wins": float((x < rnd).mean()), "p": p})
     for o, ph in zip(out, holm(pv)):
         o["p_holm"] = float(ph)
-    with open(os.path.join(RES, "factory_comparison.json"), "w") as fh:
+    with open(os.path.join(RES, name + "_comparison.json"), "w") as fh:
         json.dump(out, fh, indent=2)
     print("| Drafts | Size | k | τ | Handling cost (PARLEY) | Random valid (τ=1000) | Saving | "
           "PARLEY lower in | p (Holm) |")

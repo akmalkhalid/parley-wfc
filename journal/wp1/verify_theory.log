@@ -17,8 +17,9 @@ PASS [Prop 7] an independent push simulator confirms every certificate  (504/504
 PASS [Prop 7] the exact solver never finds a level unsolvable or already solved  (480 confirmed solvable, 24 beyond the 20k-state cap)
 PASS [Prop 8] every adversarial input becomes a platformer level whose certificate holds (sizes 6x6 to 32x32, tau 0-10, Stage D on and off)  (168/168; first failure: None)
 PASS [Prop 8] an independent reachability search confirms every one is valid  (168/168)
-PASS [Prop 9] every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes 16x16 to 32x32, tau 0/2/1000, Stage D on and off)  (336/336; canonical fallback used 136 times; first failure: None)
+PASS [Prop 9] every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes 16x16 to 32x32, tau 0/2/1000, re-auction on, Stage D on and off)  (336/336; canonical fallback used 136 times; first failure: None)
 PASS [Prop 9] the canonical fallback layout is valid at the minimum grid size for k = 1..10
+PASS [Prop 10] re-auction: every intermediate plan valid, walls and docks fixed, each move saves at least 2 steps, moves within the bound  (70 runs, 114 moves)
+PASS [Prop 10] re-auction stops only when no single machine has a shorter valid site (exhaustive pricing, 16x16, k = 2, 4)
 
-21/21 checks passed
-exit 0
+23/23 checks passed

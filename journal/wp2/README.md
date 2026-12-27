@@ -16,10 +16,10 @@
 | `pcg/platformer.py` | **Domain 3: side-view platformer.** `PlatformerPARLEY()`; `PLATFORMER_EXAMPLE` (original 10x28, non-periodic); movement model (`standing`, `jump_ok`, `reachable`); `is_valid(grid)` (full reachability search); `replay()` (certificate). |
 | `pcg/parley.py` | `PARLEY(example, periodic=True)`: `periodic=False` learns 2x2 patterns without wrap-around (side views). Default unchanged. |
 | `journal/wp2/run_platformer.py`, `make_platformer_gallery.py` | Platformer experiment and `figures/platformer_gallery.png`. |
-| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer), Definition 6 and Prop. 9 (valid factory layout). |
-| `pcg/factory.py` | **Domain 4: production-floor layout.** `FactoryPARLEY(k)` with k machines; `FACTORY_EXAMPLE` (original 12x16 floor); `is_valid(grid, k)`; `handling_cost(grid, k)`; `min_size(k)`; canonical row-layout fallback. |
-| `journal/wp2/run_factory.py`, `compare_factory.py`, `make_factory_gallery.py` | Factory experiment, paired comparison with random-valid layouts, and `figures/factory_gallery.png`. |
-| `journal/wp1/verify_theory.py` | 21 checks (adds Stage D, lock-and-key, Sokoban, platformer and factory). |
+| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer), Definition 6 and Prop. 9 (valid factory layout), Prop. 10 (re-auction round). |
+| `pcg/factory.py` | **Domain 4: production-floor layout.** `FactoryPARLEY(k)` with k machines (`reauction=True` by default); `FACTORY_EXAMPLE` (original 12x16 floor); `is_valid(grid, k)`; `handling_cost(grid, k)`; `min_size(k)`; canonical row-layout fallback. |
+| `journal/wp2/run_factory.py`, `compare_factory.py`, `dock_effect.py`, `make_factory_gallery.py` | Factory experiment, paired comparison with random-valid layouts, split of the cost into dock distance and detour, and `figures/factory_gallery.png`. |
+| `journal/wp1/verify_theory.py` | 23 checks (adds Stage D, lock-and-key, Sokoban, platformer, factory and the re-auction round). |
 
 ## The lock-and-key domain
 
@@ -261,7 +261,7 @@ path between access points.
 |---|---|
 | A | pattern repair of the building draft (unchanged) |
 | B | aisle connectivity by region merging (unchanged) |
-| C | dock auction, then one machine-site auction per machine in process order. A site is feasible only if placing it keeps every dock and earlier access point connected. Bid = −(aisle distance from the previous station); the last machine also pays its distance to the shipping dock. τ acts only through the contest rule. |
+| C | dock auction, then one machine-site auction per machine in process order. A site is feasible only if placing it keeps every dock and earlier access point connected. Bid = −(aisle distance from the previous station); the last machine also pays its distance to the shipping dock. τ acts only through the contest rule. Then the **re-auction round** (Proposition 10): machines take turns to lift off and re-bid by the length of the whole route, and move only if it gets strictly shorter. No τ and no randomness in it. |
 | D | pattern polish under the factory validity predicate (machines and docks frozen) |
 
 If no feasible site exists, a canonical row layout is laid on a cleared floor;
@@ -273,10 +273,12 @@ was **never used**.
 
 Grid: WFC drafts and 30%-obstacle noise drafts × 20×36 and 28×48 × k ∈ {4, 6, 8}
 × τ ∈ {0, 2, 1000} × Stage D on/off. τ = 1000 makes the contest rule uniform
-over feasible sites, so it is the **random-but-valid** reference.
+over feasible sites, so it is the **random-but-valid** reference; it runs
+without the re-auction round, which would undo the randomness.
 
 - **Validity 100% in all 72 cells; fallback 0%.**
-- Planning time: 28–235 ms per plan (grows with floor area and k).
+- Mean planning time per cell, Stage D on: 0.14–1.0 s at τ = 0, 0.19–1.5 s at τ = 2
+  (3 runs at a time; slowest single plan 5.4 s).
 - Machines cover 2.2–9.9% of the floor.
 
 Handling cost, Stage D on, paired against the random-valid plan on the same
@@ -284,39 +286,51 @@ draft and seed (`compare_factory.py`, one-sided Wilcoxon, Holm over 24 tests):
 
 | Drafts | Size | k | τ = 0 | τ = 2 | random valid | saving τ=0 | saving τ=2 |
 |---|---|---|---|---|---|---|---|
-| WFC | 20×36 | 4 | 55.0 | 86.9 | 99.0 | 44% | 12% (n.s.) |
-| WFC | 20×36 | 8 | 66.0 | 159.1 | 183.3 | 64% | 13% |
-| WFC | 28×48 | 4 | 72.4 | 126.0 | 146.0 | 50% | 14% |
-| WFC | 28×48 | 8 | 84.1 | 214.8 | 259.6 | 68% | 17% |
-| Noise | 20×36 | 4 | 51.9 | 78.6 | 91.6 | 43% | 14% (n.s.) |
-| Noise | 28×48 | 8 | 85.5 | 179.9 | 225.6 | 62% | 20% |
+| WFC | 20×36 | 4 | 51.2 | 38.4 | 99.0 | 48% | 61% |
+| WFC | 20×36 | 8 | 58.6 | 51.8 | 183.3 | 68% | 72% |
+| WFC | 28×48 | 4 | 68.1 | 51.0 | 146.0 | 53% | 65% |
+| WFC | 28×48 | 8 | 77.4 | 67.5 | 259.6 | 70% | 74% |
+| Noise | 20×36 | 4 | 47.8 | 33.7 | 91.6 | 48% | 63% |
+| Noise | 28×48 | 8 | 77.0 | 63.2 | 225.6 | 66% | 72% |
 
-(Full 24-row table in `logs/factory_comparison.log`.)
+(Full 24-row table in `logs/factory_reauction_comparison.log`.)
 
-- At τ = 0 PARLEY's route is **43–68% shorter** (mean 55%) than a random
-  valid layout, lower in 97–100% of seeds; the gap widens with k and floor size.
-- At τ = 2 the saving is 12–20% (mean 16%); **22/24 comparisons are
-  significant** after Holm, the two exceptions being k = 4 on the small floor.
-- τ is therefore the same knob as in the game domains: it trades the objective
-  (here cost; there, difficulty or route length) for variety, without touching
-  validity.
-- Stage D lowers cost in every cell (by 3–24%) and raises pattern fidelity,
-  most on noisy drafts (0.94–0.98 → 0.99–1.00; WFC drafts 0.97–0.99 → 0.99–1.00),
-  because the repaired building opens shorter aisles between frozen stations.
+- At τ = 0 the route is **48–70% shorter** (mean 59%) than a random valid
+  layout; at τ = 2, 61–74% (mean 68%). **24/24 comparisons are significant** after Holm.
+- **τ = 2 does not place machines better than τ = 0.** Its docks are closer
+  together, and no route can be shorter than the dock distance
+  (`dock_effect.py`, 360 plans per τ, Stage D on):
+
+  | τ | Route | Dock distance | Detour (route − dock distance) |
+  |---|---|---|---|
+  | 0 | 63.0 | 53.5 | **9.5** |
+  | 2 | 50.3 | 29.4 | 20.9 |
+  | 1000 (random valid) | 161.4 | 27.2 | 134.2 |
+
+  The detour is longer at τ = 2 on 248 drafts, equal on 30 and shorter on 82
+  (Wilcoxon p = 1e-27). Compare temperatures by detour, not by route length.
+- So τ does not trade route length for variety here, as the first runs
+  suggested. It trades detour and dock position, and pairwise diversity barely moves
+  (0.454 at τ = 0, 0.455 at τ = 2).
+- Stage D raises pattern fidelity (τ = 0: 0.93–0.99 → 0.99–1.00) and changes the
+  mean cost by −3.9% to +1.2% at τ = 0 and −2.1% to +1.6% at τ = 2.
+- Optimality gap at τ = 0: 16–20% on average (`journal/wp3/README.md`). Not measured at τ = 2.
+
+**First runs, without the round** (`results/factory_first*`, `logs/factory_first*`):
+savings of 43–68% (mean 55%) at τ = 0 and 12–20% (mean 16%) at τ = 2, 22/24 significant.
 
 Figure: `figures/factory_gallery.png` (one WFC and one noise draft at
 τ = 0, 2 and 1000, k = 6, with the material route drawn).
 
 ### Known limitations
 
-- Greedy, myopic site auctions: each machine bids only on the leg from the
-  previous station (plus the exit leg for the last one). A two-step lookahead,
-  as used for Sokoban, or a final swap-improvement stage would tighten cost.
+- The re-auction round moves one machine at a time, so plans that need two
+  machines to move together stay above the optimum.
 - Single-access, fixed-orientation machines and a pure route-length cost; no
   flow volumes, clearance zones or safety aisles. These are the obvious
   extensions toward a facility-layout benchmark (e.g. QAP-style flow matrices).
-- WP3 should compare the τ = 0 cost against an exact or MIP placement on the
-  same floor to report an optimality gap, not only the gap to random.
+- The random-valid reference also has random docks, about half as far apart as
+  at τ = 0, so the savings at τ = 0 are conservative.
 
 ## Stage D on the dungeon domain
 
@@ -339,8 +353,10 @@ python journal/wp2/compare_sokoban.py
 python journal/wp2/make_sokoban_gallery.py
 python journal/wp2/run_platformer.py --seeds 30 --workers 2   # ~1 min; expect 100% valid
 python journal/wp2/make_platformer_gallery.py
-python journal/wp2/run_factory.py --seeds 30 --workers 2   # ~10 min; expect 100% valid, 0% fallback
-python journal/wp2/compare_factory.py
+python journal/wp2/run_factory.py --seeds 30 --workers 3   # ~16 min; expect 100% valid, 0% fallback
+python journal/wp2/compare_factory.py                      # expect 24/24 significant
+python journal/wp2/dock_effect.py --workers 3              # ~7 min; expect 1080/1080 costs reproduced
+python journal/wp2/run_factory.py --no-reauction           # optional: the first runs, factory_first*
 python journal/wp2/make_factory_gallery.py
-python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 21/21, exit=0 (~30 min)
+python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 23/23, exit=0 (~30 min)
 ```

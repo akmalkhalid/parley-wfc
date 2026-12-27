@@ -419,10 +419,57 @@ def main():
         canon_ok &= FA.is_valid(g, k)
     data["factory_adversarial"] = {"runs": fa_runs, "valid": fa_valid, "fallback": fa_fallback}
     check("Prop 9", "every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes "
-          "16x16 to 32x32, tau 0/2/1000, Stage D on and off)", fa_valid == fa_runs,
+          "16x16 to 32x32, tau 0/2/1000, re-auction on, Stage D on and off)", fa_valid == fa_runs,
           f"{fa_valid}/{fa_runs}; canonical fallback used {fa_fallback} times; first failure: {fa_fail}")
     check("Prop 9", "the canonical fallback layout is valid at the minimum grid size for "
           "k = 1..10", canon_ok)
+
+    # ---- Proposition 10: factory re-auction round --------------------------------
+    ra_runs = ra_moves = 0
+    ra_ok = ra_stop = True
+    for k in (2, 4, 6):
+        ag = FA.FactoryPARLEY(k=k, reauction=False)
+        hmin, wmin = ag.min_size()
+        for S in ((16,) if args.quick else (16, 24)):
+            if S < hmin or S < wmin:
+                continue
+            rng0 = np.random.default_rng(S + 3 * k)
+            for name, g in adversarial_inputs(S, rng0).items():
+                for tau in (0.0, 1000.0):
+                    plan, _ = ag.generate(S, S, np.random.default_rng(S + k), init_grid=g,
+                                          temp=tau, polish=False)
+                    fixed = [plan == t for t in (FA.F_WALL, FA.F_IN, FA.F_OUT)]
+                    dock_in, dock_out = FA._cells(plan, FA.F_IN)[0], FA._cells(plan, FA.F_OUT)[0]
+                    delta = int(FA.bfs_dist(plan != FA.F_WALL, dock_in)[dock_out])
+                    trace = [plan.copy()]
+                    moves, _ = ag._reauction(plan, trace)
+                    costs = [FA.handling_cost(p, k) for p in trace]
+                    ra_runs += 1
+                    ra_moves += moves
+                    ra_ok &= (len(trace) == moves + 1 and np.array_equal(trace[-1], plan)
+                              and all(FA.is_valid(p, k) for p in trace)
+                              and all(a - b >= 2 for a, b in zip(costs, costs[1:]))
+                              and moves <= (costs[0] - delta) // 2
+                              and all(np.array_equal(p == t, f) for p in trace
+                                      for t, f in zip((FA.F_WALL, FA.F_IN, FA.F_OUT), fixed)))
+                    if S > 16 or k > 4:
+                        continue
+                    # stopping condition, by pricing every site of every machine
+                    for j in range(k):
+                        lifted = plan.copy()
+                        lifted[(plan == FA.BODY0 + j) | (plan == FA.ACCESS0 + j)] = FA.F_AISLE
+                        for r, c, h, w, a in ag._sites(lifted, j):
+                            t = lifted.copy()
+                            t[r:r + h, c:c + w] = FA.BODY0 + j
+                            t[a] = FA.ACCESS0 + j
+                            new = FA.handling_cost(t, k)
+                            if new is not None and new < costs[-1] and FA.is_valid(t, k):
+                                ra_stop = False
+    data["factory_reauction"] = {"runs": ra_runs, "moves": ra_moves}
+    check("Prop 10", "re-auction: every intermediate plan valid, walls and docks fixed, each move "
+          "saves at least 2 steps, moves within the bound", ra_ok, f"{ra_runs} runs, {ra_moves} moves")
+    check("Prop 10", "re-auction stops only when no single machine has a shorter valid site "
+          "(exhaustive pricing, 16x16, k = 2, 4)", ra_stop)
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:
