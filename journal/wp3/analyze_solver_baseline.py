@@ -200,8 +200,8 @@ def plot(by, sizes, suffix, t_max):
         axes[1, j].set_xlabel("wall-clock time (s, log)")
     axes[0, 0].set_ylabel("pattern fidelity (median incumbent)")
     axes[1, 0].set_ylabel("cells changed from draft (median)")
-    axes[0, 0].legend(fontsize=7, loc="lower right")
-    fig.tight_layout()
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), fontsize=8, loc="lower center", ncol=4, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(os.path.join(FIG, f"solver_anytime{suffix}.png"), dpi=150)
     print(f"\nsaved journal/wp3/figures/solver_anytime{suffix}.png")
 

@@ -1,0 +1,21 @@
+ 32 seed  0 ASP-repair      feasible   600.1s fid 0.947 changes  227 valid True
+ 32 seed  0 CPSAT-repair    feasible   600.4s fid 0.318 changes  576 valid True
+ 32 seed  0 ASP-wfc-pf      feasible   600.1s fid 1.000 changes  346 valid True
+ 32 seed  0 ASP-repair-cg   feasible   600.2s fid 0.848 changes  151 valid True
+ 32 seed  0 ASP-budget      unknown    600.1s 
+ 32 seed  1 ASP-repair      feasible   600.1s fid 0.836 changes  195 valid True
+ 32 seed  1 CPSAT-repair    feasible   600.3s fid 0.257 changes  554 valid True
+ 32 seed  1 ASP-wfc-pf      feasible   600.1s fid 1.000 changes  410 valid True
+ 32 seed  1 ASP-repair-cg   feasible   600.2s fid 0.871 changes  105 valid True
+ 32 seed  1 ASP-budget      feasible   600.1s fid 0.846 changes  138 valid True
+ 32 seed  2 ASP-repair      feasible   600.1s fid 0.841 changes  192 valid True
+ 32 seed  2 CPSAT-repair    feasible   600.3s fid 0.306 changes  522 valid True
+ 32 seed  2 ASP-wfc-pf      feasible   600.1s fid 1.000 changes  418 valid True
+ 32 seed  2 ASP-repair-cg   feasible   600.2s fid 0.845 changes  118 valid True
+ 32 seed  2 ASP-budget      unknown    600.1s 
+ 64 seed  0 CPSAT-repair    feasible   601.1s fid 0.049 changes 2700 valid True
+ 64 seed  0 ASP-wfc-pf      unknown    600.4s 
+ 64 seed  0 ASP-repair-cg   feasible   600.4s fid 0.894 changes  563 valid True
+ 64 seed  1 CPSAT-repair    unknown    601.4s 
+ 64 seed  1 ASP-wfc-pf      unknown    600.6s 
+ 64 seed  1 ASP-repair-cg   feasible   600.4s fid 0.896 changes  553 valid True

@@ -81,7 +81,32 @@ Paired tests (Wilcoxon, Holm): with the added variants there are 30 tests, so 10
 reach at best p = 0.059 and 5 pairs p = 0.81. **No comparison is significant at 0.05 now**; WP4 needs
 at least 12 solver seeds per size, or a smaller pre-registered set of tests.
 
-@@LONG@@
+## Longer budget: 10 minutes on 4 cores (`logs/solver_summary_long.log`)
+
+The "starved solver" check: 10x the time and twice the threads (20x the core time) on the
+first 3 drafts at 32² and 2 at 64². Same drafts in both columns; "–" = no level found.
+
+| Size | Method | 60 s: solved, fidelity, changes | 10 min: solved, fidelity, changes |
+|---|---|---|---|
+| 32² | **PARLEY τ=0 (46 ms)** | 3/3, 0.917, 143 | same |
+| 32² | ASP-repair-cg | 3/3, 0.862, 125 | 3/3, 0.855, 125 |
+| 32² | ASP-budget | 1/3, 0.842, 138 | 1/3, 0.846, 138 |
+| 32² | ASP-wfc-pf | 0/3 | **3/3, 1.000, 391** (first level after 161–206 s; floor share 0.15–0.28) |
+| 32² | ASP-repair (default search) | 3/3, 0.947, 302 | 3/3, 0.874, 205 |
+| 32² | CPSAT-repair | 3/3, 0.031, 702 | 3/3, 0.294, 551 |
+| 64² | **PARLEY τ=0 (0.4 s)** | 2/2, 0.958, 526 | same |
+| 64² | ASP-repair-cg | 2/2, 0.896, 549 | 2/2, 0.895, 558 |
+| 64² | ASP-wfc-pf | 0/2 | 0/2 |
+| 64² | CPSAT-repair | 0/2 | 1/2, 0.049, 2700 |
+
+- **More time does not change the comparison with the best repair setting.** ASP-repair-cg finds its
+  last improvement within 4 s and is then stuck; single drafts move both ways between the two
+  budgets (e.g. 110 → 151 and 148 → 118 changes) because threads and search order differ.
+- **More time does matter for strict WFC at 32²**: exact, fully pattern-consistent, connected levels
+  appear after about 3 minutes, at 2.7x PARLEY's changes and with less floor. Still nothing at 64².
+- The default-search and CP-SAT runs keep improving but stay behind PARLEY on changes.
+- Only 3 and 2 drafts, one solver seed each: descriptive, no test is meaningful here.
+
 ## Factory floor: optimality gap on handling cost (`logs/factory_gap_summary.log`)
 
 `pcg/factory_cpsat.py` keeps a PARLEY plan's walls and docks, lifts the machines off and places them
@@ -130,11 +155,11 @@ Gaps with "≤" use the proven lower bound where the solver ran out of time, so 
 
 ## Limitations / next
 
-- 60 s on 2 cores. A longer budget (e.g. 10 min, 16+ cores) is worth one supplementary
-  run so a reviewer cannot say the solvers were starved; the anytime curves already show
-  ASP's changes have flattened by 30 s at 32² and 64².
-- Only the dungeon domain. Next: the same treatment for the factory floor, where a MIP/
-  CP-SAT placement gives an optimality gap on handling cost, and lock-and-key.
+- The long run used 4 cores, not 16+, and 3 and 2 drafts.
+- WP4: at least 12 solver seeds per size for ASP-repair-cg, ASP-wfc-pf and ASP-budget; CP-SAT and the
+  branch-and-bound ASP rows can move to the supplement.
+- Factory: a re-auction stage to close the gap; optimum unproven on 17 of 180 full-pipeline floors.
+- Lock-and-key has no solver baseline yet.
 - Hybrid (PARLEY warm start + CP-SAT polish) as a WP3b variant.
 
 ## Reproduce and validate
@@ -142,7 +167,15 @@ Gaps with "≤" use the proven lower bound where the solver ran out of time, so 
 ```bash
 pip install ortools==9.15.6755 clingo==5.8.3
 python journal/wp3/run_solver_baseline.py --sizes 16 --seeds 2 --limit 5 --out smoke.jsonl   # 1 min smoke test
-python journal/wp3/run_solver_baseline.py          # ~2.2 h; resumable; expect PARLEY 100% valid, every solver solution valid
+python journal/wp3/run_solver_baseline.py          # ~3.3 h; resumable; expect PARLEY 100% valid, every solver solution valid
+python journal/wp3/run_solver_baseline.py --limit 600 --threads 4 --out solver_runs_long.jsonl \
+    --sizes 32 --seeds 3 --methods ASP-repair-cg ASP-wfc-pf ASP-repair ASP-budget CPSAT-repair   # 2.5 h
+python journal/wp3/run_solver_baseline.py --limit 600 --threads 4 --out solver_runs_long.jsonl \
+    --sizes 64 --seeds64 2 --methods ASP-repair-cg ASP-wfc-pf CPSAT-repair                       # 1 h
+python journal/wp3/check_factory_exact.py; echo "exit=$?"   # 20 s; expect 64/64, exit=0
+python journal/wp3/run_factory_gap.py              # ~45 min on 4 cores; resumable; expect every exact plan valid
+python journal/wp3/analyze_factory_gap.py          # tables + figures/factory_gap.png
+python journal/wp3/analyze_solver_baseline.py --long
 python journal/wp3/analyze_solver_baseline.py      # tables + figures/solver_anytime.png
 ```
 Solver timings depend on hardware, so the solver rows will differ in detail on another machine.

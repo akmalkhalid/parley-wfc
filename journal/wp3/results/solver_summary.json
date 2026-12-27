@@ -67,8 +67,8 @@
       "diversity": 0.5010850694444444,
       "time": 60.0133615000002,
       "status": {
-        "feasible": 9,
-        "unknown": 1
+        "unknown": 1,
+        "feasible": 9
       }
     },
     "16/ASP-fidelity": {
@@ -222,8 +222,8 @@
       "diversity": 0.4925130208333333,
       "time": 60.05902870650016,
       "status": {
-        "feasible": 3,
-        "unknown": 7
+        "unknown": 7,
+        "feasible": 3
       }
     },
     "32/ASP-fidelity": {

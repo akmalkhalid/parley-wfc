@@ -1,0 +1,377 @@
+{
+  "final": {
+    "32/PARLEY tau=0": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.9171002428026362,
+      "changes": 143.0,
+      "floor": 0.3557942708333333,
+      "fitness": 0.8888028659659929,
+      "diversity": 0.4645182291666667,
+      "time": 0.04556646200035175,
+      "status": {
+        "done": 3
+      }
+    },
+    "32/PARLEY tau=2": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.9188345473465139,
+      "changes": 150.0,
+      "floor": 0.3587239583333333,
+      "fitness": 0.8925577111202111,
+      "diversity": 0.4641927083333333,
+      "time": 0.0497379299995373,
+      "status": {
+        "done": 3
+      }
+    },
+    "32/ASP-repair-cg": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.8546652792230315,
+      "changes": 124.66666666666667,
+      "floor": 0.4270833333333333,
+      "fitness": 0.8656697674418604,
+      "diversity": 0.4866536458333333,
+      "time": 600.1912232240011,
+      "status": {
+        "feasible": 3
+      }
+    },
+    "32/ASP-repair": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.8744363510232397,
+      "changes": 204.66666666666666,
+      "floor": 0.30078125,
+      "fitness": 0.880343107693854,
+      "diversity": 0.4573567708333333,
+      "time": 600.0943999009996,
+      "status": {
+        "feasible": 3
+      }
+    },
+    "32/ASP-budget": {
+      "n": 3,
+      "solved": 0.3333333333333333,
+      "valid": 1.0,
+      "fidelity": 0.8459937565036421,
+      "changes": 138.0,
+      "floor": 0.4140625,
+      "fitness": 0.8676886792452829,
+      "diversity": null,
+      "time": 600.071590358999,
+      "status": {
+        "unknown": 2,
+        "feasible": 1
+      }
+    },
+    "32/CPSAT-repair": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.2937911897329171,
+      "changes": 550.6666666666666,
+      "floor": 0.849609375,
+      "fitness": 0.8470165577696399,
+      "diversity": 0.2705078125,
+      "time": 600.2670983330008,
+      "status": {
+        "feasible": 3
+      }
+    },
+    "32/ASP-wfc-pf": {
+      "n": 3,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 1.0,
+      "changes": 391.3333333333333,
+      "floor": 0.21614583333333334,
+      "fitness": 0.9222602230179362,
+      "diversity": 0.3098958333333333,
+      "time": 600.0630312249996,
+      "status": {
+        "feasible": 3
+      }
+    },
+    "64/PARLEY tau=0": {
+      "n": 2,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.9581758629377677,
+      "changes": 525.5,
+      "floor": 0.3514404296875,
+      "fitness": 0.8621595982142857,
+      "diversity": 0.467529296875,
+      "time": 0.4389764039988222,
+      "status": {
+        "done": 2
+      }
+    },
+    "64/PARLEY tau=2": {
+      "n": 2,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.9570420760896952,
+      "changes": 565.0,
+      "floor": 0.356201171875,
+      "fitness": 0.849431483381496,
+      "diversity": 0.460693359375,
+      "time": 0.45901242550007737,
+      "status": {
+        "done": 2
+      }
+    },
+    "64/ASP-repair-cg": {
+      "n": 2,
+      "solved": 1.0,
+      "valid": 1.0,
+      "fidelity": 0.8950617283950617,
+      "changes": 558.0,
+      "floor": 0.43798828125,
+      "fitness": 0.8566495148421712,
+      "diversity": 0.48974609375,
+      "time": 600.3898893520009,
+      "status": {
+        "feasible": 2
+      }
+    },
+    "64/CPSAT-repair": {
+      "n": 2,
+      "solved": 0.5,
+      "valid": 1.0,
+      "fidelity": 0.048626858150667675,
+      "changes": 2700.0,
+      "floor": 0.98046875,
+      "fitness": 0.8439940239043824,
+      "diversity": null,
+      "time": 601.2547970295,
+      "status": {
+        "unknown": 1,
+        "feasible": 1
+      }
+    },
+    "64/ASP-wfc-pf": {
+      "n": 2,
+      "solved": 0.0,
+      "valid": null,
+      "fidelity": null,
+      "changes": null,
+      "floor": null,
+      "fitness": null,
+      "diversity": null,
+      "time": 600.4901242550004,
+      "status": {
+        "unknown": 2
+      }
+    }
+  },
+  "anytime": {
+    "32/ASP-repair-cg/1": {
+      "solved": 1.0,
+      "fidelity": 0.8480749219562955,
+      "changes": 118.0
+    },
+    "32/ASP-repair-cg/10": {
+      "solved": 1.0,
+      "fidelity": 0.8480749219562955,
+      "changes": 118.0
+    },
+    "32/ASP-repair-cg/60": {
+      "solved": 1.0,
+      "fidelity": 0.8480749219562955,
+      "changes": 118.0
+    },
+    "32/ASP-repair-cg/300": {
+      "solved": 1.0,
+      "fidelity": 0.8480749219562955,
+      "changes": 118.0
+    },
+    "32/ASP-repair-cg/600": {
+      "solved": 1.0,
+      "fidelity": 0.8480749219562955,
+      "changes": 118.0
+    },
+    "32/ASP-repair/1": {
+      "solved": 1.0,
+      "fidelity": 0.9209157127991675,
+      "changes": 348.0
+    },
+    "32/ASP-repair/10": {
+      "solved": 1.0,
+      "fidelity": 0.8002081165452654,
+      "changes": 274.0
+    },
+    "32/ASP-repair/60": {
+      "solved": 1.0,
+      "fidelity": 0.8553590010405827,
+      "changes": 246.0
+    },
+    "32/ASP-repair/300": {
+      "solved": 1.0,
+      "fidelity": 0.8397502601456815,
+      "changes": 216.0
+    },
+    "32/ASP-repair/600": {
+      "solved": 1.0,
+      "fidelity": 0.8407908428720083,
+      "changes": 195.0
+    },
+    "32/ASP-budget/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-budget/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-budget/60": {
+      "solved": 0.3333333333333333,
+      "fidelity": 0.8459937565036421,
+      "changes": 138.0
+    },
+    "32/ASP-budget/300": {
+      "solved": 0.3333333333333333,
+      "fidelity": 0.8459937565036421,
+      "changes": 138.0
+    },
+    "32/ASP-budget/600": {
+      "solved": 0.3333333333333333,
+      "fidelity": 0.8459937565036421,
+      "changes": 138.0
+    },
+    "32/CPSAT-repair/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/CPSAT-repair/10": {
+      "solved": 0.6666666666666666,
+      "fidelity": 0.02809573361082206,
+      "changes": 689.0
+    },
+    "32/CPSAT-repair/60": {
+      "solved": 1.0,
+      "fidelity": 0.046826222684703434,
+      "changes": 684.0
+    },
+    "32/CPSAT-repair/300": {
+      "solved": 1.0,
+      "fidelity": 0.17065556711758584,
+      "changes": 617.0
+    },
+    "32/CPSAT-repair/600": {
+      "solved": 1.0,
+      "fidelity": 0.3059313215400624,
+      "changes": 554.0
+    },
+    "32/ASP-wfc-pf/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/60": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "32/ASP-wfc-pf/300": {
+      "solved": 1.0,
+      "fidelity": null,
+      "changes": 410.0
+    },
+    "32/ASP-wfc-pf/600": {
+      "solved": 1.0,
+      "fidelity": null,
+      "changes": 410.0
+    },
+    "64/ASP-repair-cg/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-repair-cg/10": {
+      "solved": 1.0,
+      "fidelity": 0.8950617283950617,
+      "changes": 558.0
+    },
+    "64/ASP-repair-cg/60": {
+      "solved": 1.0,
+      "fidelity": 0.8950617283950617,
+      "changes": 558.0
+    },
+    "64/ASP-repair-cg/300": {
+      "solved": 1.0,
+      "fidelity": 0.8950617283950617,
+      "changes": 558.0
+    },
+    "64/ASP-repair-cg/600": {
+      "solved": 1.0,
+      "fidelity": 0.8950617283950617,
+      "changes": 558.0
+    },
+    "64/CPSAT-repair/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/CPSAT-repair/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/CPSAT-repair/60": {
+      "solved": 0.5,
+      "fidelity": 0.008314436885865457,
+      "changes": 2776.0
+    },
+    "64/CPSAT-repair/300": {
+      "solved": 0.5,
+      "fidelity": 0.030990173847316706,
+      "changes": 2731.0
+    },
+    "64/CPSAT-repair/600": {
+      "solved": 0.5,
+      "fidelity": 0.047619047619047616,
+      "changes": 2700.0
+    },
+    "64/ASP-wfc-pf/1": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/10": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/60": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/300": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    },
+    "64/ASP-wfc-pf/600": {
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
+    }
+  },
+  "tests": []
+}
