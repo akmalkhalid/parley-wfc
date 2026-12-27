@@ -37,6 +37,17 @@ _PLATFORMER_COLORS = {
     3: (45, 106, 79),      # goal
     4: (255, 190, 11),     # coin
 }
+# factory floor (pcg/factory.py): machines 10+j coloured by index, their
+# access points 30+j in a darker shade
+_FACTORY_COLORS = {0: (52, 58, 64), 1: (233, 236, 239), 2: (45, 160, 90), 3: (214, 40, 57),
+                   4: (120, 120, 120)}
+_MACHINE_HUES = [(31, 119, 180), (255, 127, 14), (148, 103, 189), (23, 190, 207),
+                 (188, 189, 34), (227, 119, 194), (140, 86, 75), (127, 127, 127),
+                 (44, 160, 44), (255, 187, 120)]
+for _j in range(20):
+    _c = _MACHINE_HUES[_j % len(_MACHINE_HUES)]
+    _FACTORY_COLORS[10 + _j] = _c
+    _FACTORY_COLORS[30 + _j] = tuple(int(v * 0.55) for v in _c)
 _MAZE_COLORS = {
     T.M_WALL:  (20, 33, 61),
     T.M_FLOOR: (232, 224, 207),
@@ -47,7 +58,8 @@ def to_rgb(grid, domain="zelda"):
     """Return an (H, W, 3) uint8 image for a tile grid."""
     palette = {"zelda": _ZELDA_COLORS, "lockkey": _LOCKKEY_COLORS,
                "sokoban": _SOKOBAN_COLORS,
-               "platformer": _PLATFORMER_COLORS}.get(domain, _MAZE_COLORS)
+               "platformer": _PLATFORMER_COLORS,
+               "factory": _FACTORY_COLORS}.get(domain, _MAZE_COLORS)
     H, W = grid.shape
     img = np.zeros((H, W, 3), dtype=np.uint8)
     for tid, col in palette.items():

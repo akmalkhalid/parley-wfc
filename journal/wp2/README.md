@@ -1,4 +1,4 @@
-# WP2: Stage D and new domains (lock-and-key, Sokoban, platformer)
+# WP2: Stage D and new domains (lock-and-key, Sokoban, platformer, factory floor)
 
 ## What was added
 
@@ -16,8 +16,10 @@
 | `pcg/platformer.py` | **Domain 3: side-view platformer.** `PlatformerPARLEY()`; `PLATFORMER_EXAMPLE` (original 10x28, non-periodic); movement model (`standing`, `jump_ok`, `reachable`); `is_valid(grid)` (full reachability search); `replay()` (certificate). |
 | `pcg/parley.py` | `PARLEY(example, periodic=True)`: `periodic=False` learns 2x2 patterns without wrap-around (side views). Default unchanged. |
 | `journal/wp2/run_platformer.py`, `make_platformer_gallery.py` | Platformer experiment and `figures/platformer_gallery.png`. |
-| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer); 10 pages. |
-| `journal/wp1/verify_theory.py` | 19 checks (adds Stage D, lock-and-key, Sokoban and platformer). |
+| `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer), Definition 6 and Prop. 9 (valid factory layout). |
+| `pcg/factory.py` | **Domain 4: production-floor layout.** `FactoryPARLEY(k)` with k machines; `FACTORY_EXAMPLE` (original 12x16 floor); `is_valid(grid, k)`; `handling_cost(grid, k)`; `min_size(k)`; canonical row-layout fallback. |
+| `journal/wp2/run_factory.py`, `compare_factory.py`, `make_factory_gallery.py` | Factory experiment, paired comparison with random-valid layouts, and `figures/factory_gallery.png`. |
+| `journal/wp1/verify_theory.py` | 21 checks (adds Stage D, lock-and-key, Sokoban, platformer and factory). |
 
 ## The lock-and-key domain
 
@@ -237,6 +239,85 @@ off), and every certificate holds.
 - Coins sit on the golden path only; off-path coins would need the full
   reachability check as Stage D's predicate.
 
+## Domain 4: industrial production-floor layout (`pcg/factory.py`)
+
+A floor plan for a production line with k machines processed in a fixed order.
+The WFC draft supplies the building: walls, pillars and aisles learned from a
+12×16 example floor (34 patterns, periodic). PARLEY then has to place a
+receiving dock, a shipping dock and k machines (sizes cycle through 2×2, 2×3,
+3×3), each with one access point, so that the plan is usable and material
+travels a short way.
+
+**Validity (Definition 6, Proposition 9).** A plan is valid when every machine
+body sits on former aisle cells without overlap, each machine has its access
+point on an adjacent aisle cell, and both docks and all k access points lie in
+one connected aisle region. **Handling cost** is the length of the material
+route: receiving dock → M0 → … → M(k-1) → shipping dock, by shortest aisle
+path between access points.
+
+**How the stages map.**
+
+| Stage | Factory role |
+|---|---|
+| A | pattern repair of the building draft (unchanged) |
+| B | aisle connectivity by region merging (unchanged) |
+| C | dock auction, then one machine-site auction per machine in process order. A site is feasible only if placing it keeps every dock and earlier access point connected. Bid = −(aisle distance from the previous station); the last machine also pays its distance to the shipping dock. τ acts only through the contest rule. |
+| D | pattern polish under the factory validity predicate (machines and docks frozen) |
+
+If no feasible site exists, a canonical row layout is laid on a cleared floor;
+`min_size(k)` gives the smallest floor for which that layout is always valid,
+which is what makes Proposition 9 unconditional. In the runs below the fallback
+was **never used**.
+
+### Results (`run_factory.py`, 30 seeds per cell, 2,160 plans)
+
+Grid: WFC drafts and 30%-obstacle noise drafts × 20×36 and 28×48 × k ∈ {4, 6, 8}
+× τ ∈ {0, 2, 1000} × Stage D on/off. τ = 1000 makes the contest rule uniform
+over feasible sites, so it is the **random-but-valid** reference.
+
+- **Validity 100% in all 72 cells; fallback 0%.**
+- Planning time: 28–235 ms per plan (grows with floor area and k).
+- Machines cover 2.2–9.9% of the floor.
+
+Handling cost, Stage D on, paired against the random-valid plan on the same
+draft and seed (`compare_factory.py`, one-sided Wilcoxon, Holm over 24 tests):
+
+| Drafts | Size | k | τ = 0 | τ = 2 | random valid | saving τ=0 | saving τ=2 |
+|---|---|---|---|---|---|---|---|
+| WFC | 20×36 | 4 | 55.0 | 86.9 | 99.0 | 44% | 12% (n.s.) |
+| WFC | 20×36 | 8 | 66.0 | 159.1 | 183.3 | 64% | 13% |
+| WFC | 28×48 | 4 | 72.4 | 126.0 | 146.0 | 50% | 14% |
+| WFC | 28×48 | 8 | 84.1 | 214.8 | 259.6 | 68% | 17% |
+| Noise | 20×36 | 4 | 51.9 | 78.6 | 91.6 | 43% | 14% (n.s.) |
+| Noise | 28×48 | 8 | 85.5 | 179.9 | 225.6 | 62% | 20% |
+
+(Full 24-row table in `logs/factory_comparison.log`.)
+
+- At τ = 0 PARLEY's route is **43–68% shorter** (mean 55%) than a random
+  valid layout, lower in 97–100% of seeds; the gap widens with k and floor size.
+- At τ = 2 the saving is 12–20% (mean 16%); **22/24 comparisons are
+  significant** after Holm, the two exceptions being k = 4 on the small floor.
+- τ is therefore the same knob as in the game domains: it trades the objective
+  (here cost; there, difficulty or route length) for variety, without touching
+  validity.
+- Stage D lowers cost in every cell (by 3–24%) and raises pattern fidelity,
+  most on noisy drafts (0.94–0.98 → 0.99–1.00; WFC drafts 0.97–0.99 → 0.99–1.00),
+  because the repaired building opens shorter aisles between frozen stations.
+
+Figure: `figures/factory_gallery.png` (one WFC and one noise draft at
+τ = 0, 2 and 1000, k = 6, with the material route drawn).
+
+### Known limitations
+
+- Greedy, myopic site auctions: each machine bids only on the leg from the
+  previous station (plus the exit leg for the last one). A two-step lookahead,
+  as used for Sokoban, or a final swap-improvement stage would tighten cost.
+- Single-access, fixed-orientation machines and a pure route-length cost; no
+  flow volumes, clearance zones or safety aisles. These are the obvious
+  extensions toward a facility-layout benchmark (e.g. QAP-style flow matrices).
+- WP3 should compare the τ = 0 cost against an exact or MIP placement on the
+  same floor to report an optimality gap, not only the gap to random.
+
 ## Stage D on the dungeon domain
 
 | Size | Fidelity without → with | Fitness without → with | Extra time |
@@ -258,5 +339,8 @@ python journal/wp2/compare_sokoban.py
 python journal/wp2/make_sokoban_gallery.py
 python journal/wp2/run_platformer.py --seeds 30 --workers 2   # ~1 min; expect 100% valid
 python journal/wp2/make_platformer_gallery.py
-python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 19/19, exit=0 (~25 min)
+python journal/wp2/run_factory.py --seeds 30 --workers 2   # ~10 min; expect 100% valid, 0% fallback
+python journal/wp2/compare_factory.py
+python journal/wp2/make_factory_gallery.py
+python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 21/21, exit=0 (~30 min)
 ```

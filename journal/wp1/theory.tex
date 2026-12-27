@@ -428,7 +428,8 @@ Sections below add two properties that need domain-specific resource stages:
 \textbf{ordering} (lock-and-key, Proposition~\ref{prop:lockkey}),
 \textbf{solvability} (Sokoban, Proposition~\ref{prop:sokoban}) and
 \textbf{traversability under gravity} (platformer,
-Proposition~\ref{prop:platformer}).
+Proposition~\ref{prop:platformer}); and the same connectivity-and-cardinality
+class carries over to an industrial floor plan (Proposition~\ref{prop:factory}).
 
 \paragraph{Ordering.} Definition~\ref{def:playable}, like the PCG benchmark it
 follows, counts the door as passable, so a path from the player to the key may
@@ -636,6 +637,56 @@ the certificate still holds and the coins stay on path cells
 (Proposition~\ref{prop:polish}).
 \end{proof}
 
+\paragraph{An industrial layout.} The same machinery applies outside games.
+A production floor is a grid of walls and pillars, aisle, a receiving dock
+and a shipping dock, and $k$ machines visited in a fixed process order. Machine
+$j$ has a rectangular footprint of a given size, in either orientation, and
+one access point, an aisle cell beside it where material is picked up and
+dropped off.
+
+\begin{definition}[Floor-plan validity]\label{def:factory}
+A floor plan is valid if each dock appears once; each machine appears once
+as a full rectangle of its size, with exactly one access point 4-adjacent
+to it; and the passable cells (aisle, docks and access points) form a single
+connected region.
+\end{definition}
+
+Connectivity gives a material route from the receiving dock through every
+machine in process order to the shipping dock, and egress from every aisle
+cell. Its quality is the material-handling cost, the total aisle distance of
+that route, which is the classic facility-layout objective with unit flows.
+After Stage~B, docks are auctioned towards the left and right edges. Machine
+agents then bid in process order. A site is feasible if its footprint lies on
+free aisle, removing it leaves the passable cells connected, and an aisle cell
+beside it, reachable from the previous station, serves as its access point.
+The bid is minus the aisle distance from the previous station, and for the
+last machine also the distance to the shipping dock. As $\tau\to\infty$ the
+contest rule picks a feasible site uniformly at random, so a very high
+temperature gives a random-but-valid placement as a reference.
+
+\begin{proposition}[Valid floor plan]\label{prop:factory}
+Let $w_j$ and $h_j$ be the long and short sides of machine $j$. Under (A1),
+$H\ge\max_j h_j+2$ and $W\ge\sum_j(w_j+1)+1$, PARLEY with this resource stage
+returns a valid floor plan for every $\tau\ge0$, initial level and seed, with
+Stages~A and~D on or off.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+After Stage~B the aisle is one region. Every placement keeps the invariant
+that the passable cells form one region containing both docks and every
+access point placed so far: a site is feasible only if removing its footprint
+leaves the passable cells connected, and its access point is a passable cell
+of that region. By Lemma~\ref{lem:support} each auction with a non-empty
+feasible set returns a feasible site. If some machine has no feasible site,
+the floor is replaced by a canonical layout. All walls are opened; machines
+are laid flat in one row from row~1 and column~1, one free column apart; each
+access point is the cell below its machine's left corner; the docks are the
+bottom corners. This fits under the size assumptions. Rows~0 and $\ge h_j+1$
+and the gap columns are free and connect every other free cell, so the
+canonical layout is valid. Stage~D keeps a change only if the plan stays
+valid (Proposition~\ref{prop:polish}).
+\end{proof}
+
 %=====================================================================
 \section{Verification}\label{sec:verification}
 
@@ -662,6 +713,7 @@ Prop.~\ref{prop:gate} & gated door auction (single pair) & not implemented; subs
 Prop.~\ref{prop:lockkey} & distance-band gates & \texttt{pcg/lockkey.py}\\
 Prop.~\ref{prop:sokoban} & negotiated reverse play, certificate & \texttt{pcg/sokoban.py}\\
 Prop.~\ref{prop:platformer} & negotiated golden path, certificate & \texttt{pcg/platformer.py}\\
+Prop.~\ref{prop:factory} & machine-site auctions, canonical fallback & \texttt{pcg/factory.py}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -669,7 +721,7 @@ Prop.~\ref{prop:platformer} & negotiated golden path, certificate & \texttt{pcg/
 \begin{table}[h]
 \centering\small
 \caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
-mode; 19 checks).}\label{tab:checks}
+mode; 21 checks).}\label{tab:checks}
 \begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
 \toprule
 Result & Check & Outcome\\
@@ -700,6 +752,9 @@ independent push simulator replays every certificate; the exact solver
 Prop.~\ref{prop:platformer} & 7 adversarial inputs, sizes $6^2$ to $32^2$,
 $\tau\in\{0,2,10\}$, Stage~D on and off: certificate holds and an
 independent reachability search confirms validity & pass\\
+Prop.~\ref{prop:factory} & 7 adversarial inputs, $k\in\{2,4,6\}$, sizes $16^2$ to
+$32^2$ where the size assumption holds, $\tau\in\{0,2,1000\}$, Stage~D on and
+off: valid floor plan; canonical fallback valid when forced & pass\\
 \bottomrule
 \end{tabular}
 \end{table}

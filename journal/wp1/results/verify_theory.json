@@ -113,13 +113,25 @@
       "check": "an independent reachability search confirms every one is valid",
       "pass": true,
       "detail": "168/168"
+    },
+    {
+      "result": "Prop 9",
+      "check": "every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes 16x16 to 32x32, tau 0/2/1000, Stage D on and off)",
+      "pass": true,
+      "detail": "336/336; canonical fallback used 136 times; first failure: None"
+    },
+    {
+      "result": "Prop 9",
+      "check": "the canonical fallback layout is valid at the minimum grid size for k = 1..10",
+      "pass": true,
+      "detail": ""
     }
   ],
   "data": {
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 78.41449737548828
+      "seconds": 82.647878408432
     },
     "merges_on_wfc_drafts": {
       "8": {
@@ -165,6 +177,11 @@
       "runs": 168,
       "certificate": 168,
       "full": 168
+    },
+    "factory_adversarial": {
+      "runs": 336,
+      "valid": 336,
+      "fallback": 136
     }
   },
   "quick": false

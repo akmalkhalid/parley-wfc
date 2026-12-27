@@ -18,7 +18,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from pcg import lockkey as LK, parley, platformer as PL, repair, sokoban as SK, tiles as T, wfc, zelda  # noqa: E402
+from pcg import factory as FA, lockkey as LK, parley, platformer as PL, repair, sokoban as SK, tiles as T, wfc, zelda  # noqa: E402
 
 OUT = os.path.join(ROOT, "journal", "wp1", "results")
 TEMPS = (0.0, 0.5, 1.0, 2.0, 4.0, 10.0)
@@ -387,6 +387,42 @@ def main():
           f"{pl_cert}/{pl_runs}; first failure: {pl_fail}")
     check("Prop 8", "an independent reachability search confirms every one is valid",
           pl_full == pl_runs, f"{pl_full}/{pl_runs}")
+
+    # ---- Proposition 9 (valid floor plan for every tau and input) ---------------
+    fa_runs = fa_valid = fa_fallback = 0
+    fa_fail = None
+    for k in (2, 4, 6):
+        ag = FA.FactoryPARLEY(k=k)
+        hmin, wmin = ag.min_size()
+        for S in ((16, 24) if args.quick else (16, 24, 32)):
+            if S < hmin or S < wmin:
+                continue
+            rng0 = np.random.default_rng(S + 3 * k)
+            for name, g in adversarial_inputs(S, rng0).items():
+                for tau in (0.0, 2.0, 1000.0):
+                    for pol in (True, False):
+                        out, _ = ag.generate(S, S, np.random.default_rng(S + k), init_grid=g,
+                                             temp=tau, polish=pol)
+                        ok = FA.is_valid(out, k)
+                        fa_runs += 1
+                        fa_valid += ok
+                        fa_fallback += ag.last["fallback"]
+                        if not ok and fa_fail is None:
+                            fa_fail = (k, S, name, tau, pol)
+    # the canonical layout itself, at the smallest grids the assumption allows
+    canon_ok = True
+    for k in range(1, 11):
+        ag = FA.FactoryPARLEY(k=k)
+        hmin, wmin = ag.min_size()
+        g = np.zeros((hmin, wmin), dtype=np.int64)
+        ag._canonical(g)
+        canon_ok &= FA.is_valid(g, k)
+    data["factory_adversarial"] = {"runs": fa_runs, "valid": fa_valid, "fallback": fa_fallback}
+    check("Prop 9", "every adversarial input becomes a valid floor plan (k = 2, 4, 6, sizes "
+          "16x16 to 32x32, tau 0/2/1000, Stage D on and off)", fa_valid == fa_runs,
+          f"{fa_valid}/{fa_runs}; canonical fallback used {fa_fallback} times; first failure: {fa_fail}")
+    check("Prop 9", "the canonical fallback layout is valid at the minimum grid size for "
+          "k = 1..10", canon_ok)
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "verify_theory.json"), "w") as fh:
