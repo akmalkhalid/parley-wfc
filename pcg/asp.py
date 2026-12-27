@@ -19,6 +19,19 @@ import clingo
 from . import tiles as T
 from .cpsat import _patterns
 
+# "bb"         model-guided branch and bound (clingo's default)
+# "usc"        plain core-guided search
+# "usc-anytime" core-guided with disjoint-core preprocessing and stratification,
+#              which also yields models early
+# "bb-model"   branch and bound that restarts from the last model
+STRATEGIES = {
+    "bb": ["--opt-strategy=bb"],
+    "usc": ["--opt-strategy=usc"],
+    "usc-anytime": ["--opt-strategy=usc,oll,disjoint,stratify,succinct"],
+    "bb-model": ["--opt-strategy=bb", "--configuration=many",
+                 "--opt-heuristic=sign,model", "--restart-on-model"],
+}
+
 PROGRAM = r"""
 cell(R,C) :- R = 0..h-1, C = 0..w-1.
 tile(0..k-1).
@@ -57,7 +70,11 @@ WFC = r"""
 
 
 def solve_dungeon(agent, draft, n_enemies, mode="fidelity", time_limit=10.0,
-                  seed=0, threads=2, trace=None, hint=True):
+                  seed=0, threads=2, trace=None, hint=True, strategy=None,
+                  max_changes=None):
+    """``strategy``: clingo's optimisation options, one of STRATEGIES (default:
+    "bb", or "usc" in mode "wfc", as in the first WP3a runs). ``max_changes``:
+    hard limit on passability changes (to compare at an equal change budget)."""
     t0 = time.perf_counter()
     draft = np.asarray(draft)
     H, W = draft.shape
@@ -68,8 +85,11 @@ def solve_dungeon(agent, draft, n_enemies, mode="fidelity", time_limit=10.0,
     facts += [f"uniq({t})." for t in T.ZELDA_UNIQUE]
     facts += [f"pat({a},{b},{c},{d})." for a, b, c, d in _patterns(agent)]
     facts += [f"dpass({r},{c})." for r, c in np.argwhere(dpass)]
-    ctl = clingo.Control([f"--seed={int(seed)}", f"-t{int(threads)}", "--heuristic=Domain",
-                          "--opt-strategy=usc" if mode == "wfc" else "--opt-strategy=bb"])
+    if max_changes is not None:
+        facts += [f":- #count {{ R,C : changed(R,C) }} > {int(max_changes)}."]
+    ctl = clingo.Control([f"--seed={int(seed)}", f"-t{int(threads)}"]
+                         + (["--heuristic=Domain"] if hint or strategy is None else [])
+                         + STRATEGIES[strategy or ("usc" if mode == "wfc" else "bb")])
     ctl.add("base", [], PROGRAM + (HINT if hint else "") + {"wfc": WFC, "repair": REPAIR, "fidelity": FID}[mode] + "\n".join(facts))
     ctl.ground([("base", [])])
     t_ground = time.perf_counter() - t0
