@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE = {  # method: (label, marker, colour)
     "PARLEY tau=0": ("PARLEY (current)", "o", "#C0392B"),
     "PARLEY-bid tau=0": ("PARLEY, pattern-aware enemies", "D", "#C0392B"),
-    "Hybrid": ("PARLEY + exact solver, 60 s", "*", "#C0392B"),
+    "Hybrid": ("PARLEY + exact solver, 60 s (n = 10, 10, 5)", "*", "#C0392B"),
     "EA-budget": ("Genetic algorithm, capped changes, 60 s", "s", "#1F5A8A"),
     "EA-repair": ("Genetic algorithm, uncapped, 60 s", "^", "#1F5A8A"),
     "DSA": ("DSA (agents, no protocol)", "v", "#555555"),

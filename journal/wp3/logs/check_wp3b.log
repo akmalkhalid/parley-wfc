@@ -1,0 +1,6 @@
+PASS DCOP gains match brute force (729 cells)
+PASS violations match scipy and the validity predicate (300 random levels)
+PASS Keep-largest, Hetero-* and PARLEY-bid valid on adversarial inputs (252 levels)
+PASS PCGRL rewards add up to the utility gained 
+PASS stored metrics reproduced from stored levels (1225 runs)
+all passed

@@ -180,7 +180,126 @@ python journal/wp3/run_factory_gap.py --reauction --out factory_gap_reauction_ru
 python journal/wp3/compare_reauction.py    # ~2 min; expect 360/360 identical when off, 180/180 valid
 ```
 
-## Limitations / next
+## WP3b: the remaining baselines (`logs/wp3b_summary.log`)
+
+Same WFC drafts as WP3a (seeds 0-29 at 16² and 32², 0-9 at 64²). Every repair method is given
+the enemy count PARLEY placed, because enemies break learned windows and a method free to drop
+them would score a higher fidelity for that reason alone.
+
+| Method | What it is | Code |
+|---|---|---|
+| MGM, DSA | Classic DCOP: one agent per cell, one flat negotiation over a shared utility (valid windows, minus 5 per extra region, missing or surplus entity). DSA p = 0.02, tuned on held-out drafts | `pcg/dcop.py` |
+| EA-repair | Genetic algorithm started from the draft, same utility, 60 s | `pcg/strong_baselines.py` |
+| EA-budget | The same with at most as many changes as PARLEY made on that draft | " |
+| Keep-largest | Keep the largest open region, wall off the rest | " |
+| cWFC-retry | Constrained WFC restarted until valid, 60 s (not run at 64²) | " |
+| EWFC, EWFC-best, EWFC+ | Evolutionary WFC as published; keeping its best level; and given PARLEY's example, count repair and a connectivity term (16² only: 1,000 WFC runs per level) | " |
+| PCGRL | Narrow PCGRL started from the draft, PPO, 10M steps, 3 training seeds, trained at 16² only | `pcg/pcgrl.py`, `train_pcgrl.py` |
+| Hybrid | PARLEY's level polished by CP-SAT for 60 s (10, 10 and 5 drafts) | `run_wp3b.py` |
+| Hetero-* | PARLEY with unlike agents: ability, preference or role | `pcg/hetero.py` |
+| PARLEY-bid | PARLEY with `enemy_auction=True` (below), off by default | `pcg/parley.py` |
+
+![Fidelity against cells changed](figures/wp3b_tradeoff.png)
+
+### Results (means; time is the median)
+
+| Size | Method | n | Valid | Fidelity | Changes | Floor | Fitness | Diversity | Time |
+|---|---|---|---|---|---|---|---|---|---|
+| 16² | PARLEY tau=0 | 30 | 100% | 0.863 | 40.7 | 0.38 | 0.922 | 0.504 | 8 ms |
+| 16² | PARLEY tau=2 | 30 | 100% | 0.866 | 42.8 | 0.38 | 0.904 | 0.508 | 8 ms |
+| 16² | PARLEY-bid tau=0 | 30 | 100% | 0.914 | 33.2 | 0.38 | 0.921 | 0.502 | 7 ms |
+| 16² | PARLEY-bid tau=2 | 30 | 100% | 0.877 | 41.2 | 0.38 | 0.906 | 0.505 | 9 ms |
+| 16² | Hybrid | 10 | 100% | 0.976 | 41.4 | 0.39 | 0.912 | 0.508 | 60.1 s |
+| 16² | Keep-largest | 30 | 100% | 0.865 | 57.9 | 0.11 | 0.906 | 0.191 | 0 ms |
+| 16² | MGM | 30 | 17% | 0.937 | 11.7 | 0.35 | 0.820 | 0.487 | 3 ms |
+| 16² | DSA | 30 | 100% | 0.904 | 64.2 | 0.46 | 0.892 | 0.541 | 40 ms |
+| 16² | EA-budget | 30 | 100% | 0.984 | 40.2 | 0.38 | 0.904 | 0.504 | 60.0 s |
+| 16² | EA-repair | 30 | 100% | 0.997 | 85.0 | 0.43 | 0.907 | 0.521 | 60.0 s |
+| 16² | PCGRL | 90 | 19% | 0.914 | 49.0 | 0.44 | 0.602 | 0.518 | 410 ms |
+| 16² | Hetero-ability | 30 | 100% | 0.829 | 30.1 | 0.38 | 0.916 | 0.505 | 6 ms |
+| 16² | Hetero-preference | 30 | 100% | 0.868 | 43.5 | 0.40 | 0.914 | 0.514 | 8 ms |
+| 16² | Hetero-role | 30 | 100% | 0.863 | 40.7 | 0.38 | 0.920 | 0.504 | 7 ms |
+| 16² | cWFC-retry | 30 | 0% | 0.968 | – | 0.34 | 0.738 | 0.470 | 60.1 s |
+| 16² | EWFC | 30 | 0% | 0.225 | – | 0.68 | 0.563 | 0.753 | 40.1 s |
+| 16² | EWFC-best | 30 | 10% | 0.350 | – | 0.64 | 0.682 | 0.691 | 40.1 s |
+| 16² | EWFC+ | 30 | 100% | 0.672 | – | 0.59 | 0.914 | 0.572 | 38.6 s |
+| 32² | PARLEY tau=0 | 30 | 100% | 0.918 | 134.1 | 0.36 | 0.884 | 0.479 | 42 ms |
+| 32² | PARLEY tau=2 | 30 | 100% | 0.917 | 144.2 | 0.37 | 0.881 | 0.484 | 44 ms |
+| 32² | PARLEY-bid tau=0 | 30 | 100% | 0.949 | 116.4 | 0.36 | 0.884 | 0.478 | 42 ms |
+| 32² | PARLEY-bid tau=2 | 30 | 100% | 0.927 | 140.5 | 0.37 | 0.881 | 0.483 | 50 ms |
+| 32² | Hybrid | 10 | 100% | 0.961 | 134.4 | 0.36 | 0.879 | 0.476 | 60.3 s |
+| 32² | Keep-largest | 30 | 100% | 0.935 | 283.2 | 0.05 | 0.906 | 0.095 | 0 ms |
+| 32² | MGM | 30 | 0% | 0.957 | 46.1 | 0.34 | 0.763 | 0.462 | 100 ms |
+| 32² | DSA | 30 | 100% | 0.942 | 271.9 | 0.45 | 0.883 | 0.515 | 580 ms |
+| 32² | EA-budget | 30 | 100% | 0.982 | 133.4 | 0.35 | 0.886 | 0.472 | 60.0 s |
+| 32² | EA-repair | 30 | 100% | 0.996 | 321.5 | 0.41 | 0.878 | 0.501 | 60.0 s |
+| 32² | PCGRL | 90 | 26% | 0.939 | 220.4 | 0.45 | 0.681 | 0.506 | 1.7 s |
+| 32² | Hetero-ability | 30 | 100% | 0.896 | 107.0 | 0.36 | 0.888 | 0.481 | 35 ms |
+| 32² | Hetero-preference | 30 | 100% | 0.921 | 147.5 | 0.38 | 0.888 | 0.487 | 43 ms |
+| 32² | Hetero-role | 30 | 100% | 0.916 | 137.8 | 0.36 | 0.887 | 0.479 | 41 ms |
+| 32² | cWFC-retry | 30 | 0% | 0.962 | – | 0.33 | 0.704 | 0.453 | 60.8 s |
+| 64² | PARLEY tau=0 | 10 | 100% | 0.958 | 478.4 | 0.35 | 0.863 | 0.458 | 424 ms |
+| 64² | PARLEY tau=2 | 10 | 100% | 0.958 | 514.2 | 0.35 | 0.856 | 0.463 | 427 ms |
+| 64² | PARLEY-bid tau=0 | 10 | 100% | 0.965 | 455.5 | 0.35 | 0.863 | 0.457 | 432 ms |
+| 64² | PARLEY-bid tau=2 | 10 | 100% | 0.960 | 507.4 | 0.35 | 0.856 | 0.463 | 450 ms |
+| 64² | Hybrid | 5 | 100% | 0.960 | 492.2 | 0.35 | 0.859 | 0.457 | 61.4 s |
+| 64² | Keep-largest | 10 | 100% | 0.983 | 1262.8 | 0.02 | 0.896 | 0.032 | 0 ms |
+| 64² | MGM | 10 | 0% | 0.967 | 204.9 | 0.33 | 0.816 | 0.445 | 6.7 s |
+| 64² | DSA | 10 | 100% | 0.973 | 1170.0 | 0.44 | 0.859 | 0.501 | 12.2 s |
+| 64² | EA-budget | 10 | 100% | 0.977 | 478.1 | 0.34 | 0.862 | 0.451 | 60.0 s |
+| 64² | EA-repair | 10 | 100% | 0.990 | 1097.2 | 0.39 | 0.864 | 0.480 | 60.0 s |
+| 64² | PCGRL | 30 | 10% | 0.946 | 1130.0 | 0.47 | 0.686 | 0.482 | 8.9 s |
+| 64² | Hetero-ability | 10 | 100% | 0.941 | 385.1 | 0.36 | 0.863 | 0.465 | 351 ms |
+| 64² | Hetero-preference | 10 | 100% | 0.960 | 491.4 | 0.35 | 0.864 | 0.462 | 422 ms |
+| 64² | Hetero-role | 10 | 100% | 0.957 | 484.7 | 0.35 | 0.865 | 0.460 | 434 ms |
+
+### Search over time: share of drafts with a valid level, mean fidelity of those
+
+| Size | Method | 0.1 s | 1 s | 10 s | 60 s | First valid level (median) |
+|---|---|---|---|---|---|---|
+| 16² | EA-budget | 60%, 0.890 | 97%, 0.957 | 100%, 0.977 | 100%, 0.984 | 96 ms |
+| 16² | EA-repair | 77%, 0.898 | 100%, 0.969 | 100%, 0.990 | 100%, 0.997 | 67 ms |
+| 32² | EA-budget | 0% | 90%, 0.946 | 100%, 0.971 | 100%, 0.982 | 740 ms |
+| 32² | EA-repair | 0% | 100%, 0.956 | 100%, 0.986 | 100%, 0.996 | 595 ms |
+| 64² | EA-budget | 0% | 0% | 40%, 0.965 | 100%, 0.977 | 10.6 s |
+| 64² | EA-repair | 0% | 0% | 90%, 0.974 | 100%, 0.990 | 5.3 s |
+
+Paired tests: `logs/wp3b_summary.log`.
+
+### What this shows
+
+1. **PARLEY does not have the best balance of changes and fidelity.** With the same draft, enemy
+   count and number of changes, the genetic algorithm reaches 0.984 / 0.982 / 0.977 against PARLEY's
+   0.863 / 0.918 / 0.958 (16² / 32² / 64²), higher on every draft. The paper must not claim that no
+   method matches PARLEY's balance.
+2. **What PARLEY keeps is the guarantee and the speed.** Its valid level comes in 8 ms / 42 ms / 0.42 s;
+   the genetic algorithm's first valid level in 96 ms / 0.74 s / 10.6 s (medians, change-capped), with no guarantee.
+3. **Why its fidelity is lower:** at 16², 26 of its 30.9 broken windows touch an entity, 21.8 of them an
+   enemy, and Stage C places enemies at random. `enemy_auction=True` lets cells bid for enemies by
+   the windows they would keep: 0.914 / 0.949 / 0.965, with fewer changes and the same time. The default is
+   unchanged (140/140 levels identical). Its use in the paper is Akmal's decision.
+4. **The protocol matters, not just having agents.** MGM is valid on 17% of drafts at 16² and none above:
+   opening a corridor takes several cells moving together. DSA was valid on all 70 drafts, but with 1.6 to 2.4
+   times PARLEY's changes, 5 to 29 times its time and no guarantee; its fidelity is higher than PARLEY's
+   (0.904 / 0.942 / 0.973) and, at 16² and 32², lower than PARLEY-bid's at τ = 0.
+5. **Unlike agents buy nothing here.** Ability-limited agents change less but lose fidelity (0.829 / 0.896 / 0.941);
+   preferences and roles are within 0.005 of the original. Every level stays valid.
+6. **Generators.** Constrained WFC with restarts never gave a valid level in 60 s. Published Evolutionary WFC
+   gives none; the strengthened version is always valid at 16² but at fidelity 0.672 in about 39 s.
+7. **PCGRL** at this budget gives a valid level on 19% / 26% / 10% of runs. Read it as "10M steps on a CPU is not
+   enough", not as a limit of the method.
+8. **Hybrid**: the exact polish lifts 16² to 0.976 and 32² to 0.961 but does almost nothing at 64² in 60 s,
+   and the genetic algorithm does better at every size for the same time.
+9. Keep-largest has similar fidelity to PARLEY but leaves 2 to 11% floor: read fidelity with the floor share.
+
+### Limitations
+
+- No LLM baseline yet: where to run a local model is Akmal's decision.
+- 64² has 10 drafts, so with this many tests nothing there is significant after Holm.
+- Search methods got 60 s on 1 core; the workspace was shared between runs, so timings are approximate.
+- PCGRL was trained at 16² and applied to larger grids; no hyperparameter search was made.
+
+## Limitations / next (WP3a)
 
 - The long run used 4 cores, not 16+, and 3 and 2 drafts.
 - WP4: at least 12 solver seeds per size for ASP-repair-cg, ASP-wfc-pf and ASP-budget; CP-SAT and the
@@ -203,5 +322,14 @@ python journal/wp3/run_factory_gap.py              # ~45 min on 4 cores; resumab
 python journal/wp3/analyze_factory_gap.py          # tables + figures/factory_gap.png
 python journal/wp3/analyze_solver_baseline.py --long
 python journal/wp3/analyze_solver_baseline.py      # tables + figures/solver_anytime.png
+```
+```bash
+pip install ".[solvers,baselines]"
+python journal/wp3/run_wp3b.py --sizes 16 --seeds 2 --limit 5 --out smoke.jsonl   # smoke test
+python journal/wp3/train_pcgrl.py --steps 10000000 --seed 0     # and 1, 2; ~50 min each
+python journal/wp3/run_wp3b.py --workers 3                      # ~3 h; resumable (the paper runs used --seeds 10 --seeds64 5 for Hybrid)
+python journal/wp3/analyze_wp3b.py                              # tables; exit 1 if a guaranteed method is invalid
+python journal/wp3/plot_wp3b.py                                 # figures/wp3b_tradeoff.png
+python journal/wp3/check_wp3b.py; echo "exit=$?"                # about 1 min; expect all passed, exit=0
 ```
 Solver timings depend on hardware, so the solver rows will differ in detail on another machine.

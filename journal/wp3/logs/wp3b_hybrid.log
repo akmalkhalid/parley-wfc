@@ -1,2 +1,26 @@
 25 jobs
  16   0 Hybrid               60.13s valid True fid 0.982 changes 44
+ 16   1 Hybrid               60.09s valid True fid 0.969 changes 37
+ 16   2 Hybrid               60.11s valid True fid 0.996 changes 29
+ 16   3 Hybrid               60.12s valid True fid 0.973 changes 50
+ 16   4 Hybrid               60.11s valid True fid 0.978 changes 42
+ 16   5 Hybrid               60.09s valid True fid 0.978 changes 35
+ 16   6 Hybrid               60.10s valid True fid 0.987 changes 40
+ 16   7 Hybrid               60.08s valid True fid 0.956 changes 49
+ 16   8 Hybrid               60.12s valid True fid 0.973 changes 42
+ 16   9 Hybrid               60.09s valid True fid 0.973 changes 46
+ 32   0 Hybrid               60.33s valid True fid 0.966 changes 147
+ 32   1 Hybrid               60.44s valid True fid 0.955 changes 132
+ 32   2 Hybrid               60.35s valid True fid 0.950 changes 148
+ 32   3 Hybrid               60.35s valid True fid 0.961 changes 150
+ 32   4 Hybrid               60.47s valid True fid 0.953 changes 146
+ 32   5 Hybrid               60.34s valid True fid 0.973 changes 141
+ 32   6 Hybrid               60.36s valid True fid 0.964 changes 117
+ 32   7 Hybrid               60.34s valid True fid 0.953 changes 123
+ 32   8 Hybrid               60.37s valid True fid 0.965 changes 123
+ 32   9 Hybrid               60.34s valid True fid 0.969 changes 117
+ 64   0 Hybrid               61.18s valid True fid 0.967 changes 515
+ 64   1 Hybrid               61.29s valid True fid 0.957 changes 540
+ 64   2 Hybrid               61.51s valid True fid 0.956 changes 442
+ 64   3 Hybrid               61.40s valid True fid 0.955 changes 449
+ 64   4 Hybrid               61.52s valid True fid 0.962 changes 515

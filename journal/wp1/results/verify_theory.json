@@ -143,7 +143,7 @@
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 107.38887357711792
+      "seconds": 88.59899520874023
     },
     "merges_on_wfc_drafts": {
       "8": {
