@@ -37,6 +37,18 @@
       "detail": ""
     },
     {
+      "result": "Prop 1",
+      "check": "every enemy auction ends on a free floor cell and places exactly the asked number, any tau, up to a full floor",
+      "pass": true,
+      "detail": "498 runs"
+    },
+    {
+      "result": "Prop 1",
+      "check": "at tau = 0 each enemy takes a cell that keeps the most learned windows (exhaustive)",
+      "pass": true,
+      "detail": "102 placements"
+    },
+    {
       "result": "Prop 3",
       "check": "Stage A objective strictly increases in every round with a commit",
       "pass": true,
@@ -70,7 +82,7 @@
       "result": "Prop 4",
       "check": "Stage D leaves the level valid after every round (dungeon and lock-and-key, WFC and noisy drafts)",
       "pass": true,
-      "detail": "162 rounds checked"
+      "detail": "154 rounds checked"
     },
     {
       "result": "Prop 4",
@@ -143,7 +155,7 @@
     "adversarial": {
       "runs": 1344,
       "valid": 1344,
-      "seconds": 88.59899520874023
+      "seconds": 89.27296137809753
     },
     "merges_on_wfc_drafts": {
       "8": {

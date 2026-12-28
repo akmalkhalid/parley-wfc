@@ -37,6 +37,10 @@ same run. Seeds: 10 at 16² and 32², 5 at 64² (WFC drafts take 13 s each at 64
 
 ## Results at 60 s (`logs/solver_summary.log`)
 
+PARLEY here places enemies by bids, its method in the paper since 28 Dec; its rows and ASP-budget (which is
+given PARLEY's change count) were re-run for that. The rows with random enemies are in
+`results/solver_first_runs*.jsonl`.
+
 **This replaces the first WP3a conclusion** that "both solvers fall apart from 32x32 up" and that
 strict WFC with connectivity finds nothing at 16x16. Both came from the clingo search
 setting, not from the problem.
@@ -46,15 +50,14 @@ including the weaker settings and CP-SAT, is in the log):
 
 | Size | Method | Solution | Fidelity | Changes | Floor share | Diversity | Time |
 |---|---|---|---|---|---|---|---|
-| 16² | **PARLEY τ=0** | 100% | 0.863 | 39.9 | 0.39 | 0.505 | 8 ms |
+| 16² | **PARLEY τ=0** | 100% | 0.914 | 33.1 | 0.38 | 0.504 | 8 ms |
 | 16² | ASP-repair-cg | 100% | 0.777 | **30.3** | 0.44 | 0.530 | first plan 0.1 s |
-| 16² | ASP-budget | 90% | 0.859 | 40.8 | 0.39 | 0.501 | up to 60 s |
+| 16² | ASP-budget | 80% | 0.871 | 32.9 | 0.38 | 0.510 | up to 60 s |
 | 16² | ASP-wfc-pf | 100% | **1.000** | 98.5 | 0.42 | 0.532 | first plan 0.1–1.1 s |
-| 32² | **PARLEY τ=0** | 100% | **0.916** | 135.4 | 0.37 | 0.478 | 37 ms |
+| 32² | **PARLEY τ=0** | 100% | **0.951** | 119.8 | 0.37 | 0.477 | 42 ms |
 | 32² | ASP-repair-cg | 100% | 0.860 | **115.2** | 0.43 | 0.480 | all within 1 s |
-| 32² | ASP-budget | 30% | 0.841 | 134.3 | 0.40 | 0.493 | 30–60 s |
-| 32² | ASP-wfc-pf | 0% | – | – | – | – | – |
-| 64² | **PARLEY τ=0** | 100% | **0.958** | **491.8** | 0.35 | 0.457 | 0.5 s |
+| 32² | ASP-budget, ASP-wfc-pf | 0% | – | – | – | – | – |
+| 64² | **PARLEY τ=0** | 100% | **0.965** | **471.8** | 0.35 | 0.457 | 0.4 s |
 | 64² | ASP-repair-cg | 100% | 0.900 | 566.2 | 0.40 | 0.493 | all within 10 s |
 | 64² | ASP-budget, ASP-wfc-pf | 0% | – | – | – | – | – |
 
@@ -64,13 +67,13 @@ including the weaker settings and CP-SAT, is in the log):
 
 1. **Validity is not the difference.** Every level any solver returned was valid.
 2. **A well-configured ASP solver is a real competitor for minimal repair, at every size.** It
-   needs somewhat fewer changes than PARLEY at 16² and 32² (lower on 8 and 7 of 10 drafts) and more on
-   3 of 5 at 64², within 1–10 s, and its levels are not degenerate.
-3. **PARLEY keeps the local style better.** Its fidelity is higher than ASP-repair-cg's on every draft
-   (25 of 25). Asked for the best fidelity at PARLEY's own change budget, ASP ties at 16²
-   (0.859 vs 0.865 on the 9 drafts it solved), solves 3 of 10 drafts at 32² and none at 64².
+   changes about as many cells as PARLEY (fewer on 7 of 10 drafts at 16², 5 of 10 at 32², 2 of 5 at 64²),
+   within 1–10 s, and its levels are not degenerate.
+3. **PARLEY keeps the local style better than minimal repair.** Its fidelity is higher than ASP-repair-cg's
+   on every draft (25 of 25). Asked for the best fidelity at PARLEY's own change budget, ASP solves 8 of 10
+   drafts at 16² (0.871 vs 0.912 on those; ASP is higher on 5 of the 8) and none at 32² or 64² in 60 s.
 4. **Exact strict WFC with connectivity works at 16² and stops there.** ASP-wfc-pf reaches perfect
-   fidelity on all ten 16² drafts by changing ~2.5x as many cells as PARLEY; nothing at 32² or 64² in 60 s.
+   fidelity on all ten 16² drafts by changing ~3x as many cells as PARLEY; nothing at 32² or 64² in 60 s.
 5. **What PARLEY can claim** is the combination: validity by proof, few changes and a first valid level
    in 8 ms to 0.5 s. (Corrected in WP3b: "a balance no other method matched" holds only among the
    *solver* variants above 16²; a genetic algorithm on the same drafts beats it, see below.) It cannot claim that
@@ -197,7 +200,7 @@ them would score a higher fidelity for that reason alone.
 | PCGRL | Narrow PCGRL started from the draft, PPO, 10M steps, 3 training seeds, trained at 16² only | `pcg/pcgrl.py`, `train_pcgrl.py` |
 | Hybrid | PARLEY's level polished by CP-SAT for 60 s (10, 10 and 5 drafts) | `run_wp3b.py` |
 | Hetero-* | PARLEY with unlike agents: ability, preference or role | `pcg/hetero.py` |
-| PARLEY-bid | PARLEY with `enemy_auction=True` (below), off by default | `pcg/parley.py` |
+| PARLEY-random | PARLEY with `enemy_auction=False`: enemies on random cells, the rule before 28 Dec | `pcg/parley.py` |
 
 ![Fidelity against cells changed](figures/wp3b_tradeoff.png)
 
@@ -205,63 +208,63 @@ them would score a higher fidelity for that reason alone.
 
 | Size | Method | n | Valid | Fidelity | Changes | Floor | Fitness | Diversity | Time |
 |---|---|---|---|---|---|---|---|---|---|
-| 16² | PARLEY tau=0 | 30 | 100% | 0.863 | 40.7 | 0.38 | 0.922 | 0.504 | 8 ms |
-| 16² | PARLEY tau=2 | 30 | 100% | 0.866 | 42.8 | 0.38 | 0.904 | 0.508 | 8 ms |
-| 16² | PARLEY-bid tau=0 | 30 | 100% | 0.914 | 33.2 | 0.38 | 0.921 | 0.502 | 7 ms |
-| 16² | PARLEY-bid tau=2 | 30 | 100% | 0.877 | 41.2 | 0.38 | 0.906 | 0.505 | 9 ms |
-| 16² | Hybrid | 10 | 100% | 0.976 | 41.4 | 0.39 | 0.912 | 0.508 | 60.1 s |
+| 16² | PARLEY tau=0 | 30 | 100% | 0.914 | 33.2 | 0.38 | 0.921 | 0.502 | 7 ms |
+| 16² | PARLEY tau=2 | 30 | 100% | 0.877 | 41.2 | 0.38 | 0.906 | 0.505 | 9 ms |
+| 16² | PARLEY-random tau=0 | 30 | 100% | 0.863 | 40.7 | 0.38 | 0.922 | 0.504 | 7 ms |
+| 16² | PARLEY-random tau=2 | 30 | 100% | 0.866 | 42.8 | 0.38 | 0.904 | 0.508 | 8 ms |
+| 16² | Hybrid | 10 | 100% | 0.981 | 39.3 | 0.38 | 0.912 | 0.498 | 60.1 s |
 | 16² | Keep-largest | 30 | 100% | 0.865 | 57.9 | 0.11 | 0.906 | 0.191 | 0 ms |
 | 16² | MGM | 30 | 17% | 0.937 | 11.7 | 0.35 | 0.820 | 0.487 | 3 ms |
 | 16² | DSA | 30 | 100% | 0.904 | 64.2 | 0.46 | 0.892 | 0.541 | 40 ms |
-| 16² | EA-budget | 30 | 100% | 0.984 | 40.2 | 0.38 | 0.904 | 0.504 | 60.0 s |
+| 16² | EA-budget | 30 | 97% | 0.978 | 33.0 | 0.38 | 0.906 | 0.505 | 60.0 s |
 | 16² | EA-repair | 30 | 100% | 0.997 | 85.0 | 0.43 | 0.907 | 0.521 | 60.0 s |
 | 16² | PCGRL | 90 | 19% | 0.914 | 49.0 | 0.44 | 0.602 | 0.518 | 410 ms |
-| 16² | Hetero-ability | 30 | 100% | 0.829 | 30.1 | 0.38 | 0.916 | 0.505 | 6 ms |
-| 16² | Hetero-preference | 30 | 100% | 0.868 | 43.5 | 0.40 | 0.914 | 0.514 | 8 ms |
-| 16² | Hetero-role | 30 | 100% | 0.863 | 40.7 | 0.38 | 0.920 | 0.504 | 7 ms |
+| 16² | Hetero-ability | 30 | 100% | 0.897 | 25.9 | 0.38 | 0.916 | 0.503 | 5 ms |
+| 16² | Hetero-preference | 30 | 100% | 0.914 | 34.0 | 0.39 | 0.917 | 0.509 | 7 ms |
+| 16² | Hetero-role | 30 | 100% | 0.912 | 33.5 | 0.38 | 0.918 | 0.501 | 6 ms |
 | 16² | cWFC-retry | 30 | 0% | 0.968 | – | 0.34 | 0.738 | 0.470 | 60.1 s |
 | 16² | EWFC | 30 | 0% | 0.225 | – | 0.68 | 0.563 | 0.753 | 40.1 s |
 | 16² | EWFC-best | 30 | 10% | 0.350 | – | 0.64 | 0.682 | 0.691 | 40.1 s |
 | 16² | EWFC+ | 30 | 100% | 0.672 | – | 0.59 | 0.914 | 0.572 | 38.6 s |
-| 32² | PARLEY tau=0 | 30 | 100% | 0.918 | 134.1 | 0.36 | 0.884 | 0.479 | 42 ms |
-| 32² | PARLEY tau=2 | 30 | 100% | 0.917 | 144.2 | 0.37 | 0.881 | 0.484 | 44 ms |
-| 32² | PARLEY-bid tau=0 | 30 | 100% | 0.949 | 116.4 | 0.36 | 0.884 | 0.478 | 42 ms |
-| 32² | PARLEY-bid tau=2 | 30 | 100% | 0.927 | 140.5 | 0.37 | 0.881 | 0.483 | 50 ms |
-| 32² | Hybrid | 10 | 100% | 0.961 | 134.4 | 0.36 | 0.879 | 0.476 | 60.3 s |
+| 32² | PARLEY tau=0 | 30 | 100% | 0.949 | 116.4 | 0.36 | 0.884 | 0.478 | 40 ms |
+| 32² | PARLEY tau=2 | 30 | 100% | 0.927 | 140.5 | 0.37 | 0.881 | 0.483 | 45 ms |
+| 32² | PARLEY-random tau=0 | 30 | 100% | 0.918 | 134.1 | 0.36 | 0.884 | 0.479 | 39 ms |
+| 32² | PARLEY-random tau=2 | 30 | 100% | 0.917 | 144.2 | 0.37 | 0.881 | 0.484 | 43 ms |
+| 32² | Hybrid | 10 | 100% | 0.964 | 126.7 | 0.37 | 0.871 | 0.476 | 60.3 s |
 | 32² | Keep-largest | 30 | 100% | 0.935 | 283.2 | 0.05 | 0.906 | 0.095 | 0 ms |
 | 32² | MGM | 30 | 0% | 0.957 | 46.1 | 0.34 | 0.763 | 0.462 | 100 ms |
 | 32² | DSA | 30 | 100% | 0.942 | 271.9 | 0.45 | 0.883 | 0.515 | 580 ms |
-| 32² | EA-budget | 30 | 100% | 0.982 | 133.4 | 0.35 | 0.886 | 0.472 | 60.0 s |
+| 32² | EA-budget | 30 | 100% | 0.978 | 116.1 | 0.35 | 0.888 | 0.470 | 60.0 s |
 | 32² | EA-repair | 30 | 100% | 0.996 | 321.5 | 0.41 | 0.878 | 0.501 | 60.0 s |
 | 32² | PCGRL | 90 | 26% | 0.939 | 220.4 | 0.45 | 0.681 | 0.506 | 1.7 s |
-| 32² | Hetero-ability | 30 | 100% | 0.896 | 107.0 | 0.36 | 0.888 | 0.481 | 35 ms |
-| 32² | Hetero-preference | 30 | 100% | 0.921 | 147.5 | 0.38 | 0.888 | 0.487 | 43 ms |
-| 32² | Hetero-role | 30 | 100% | 0.916 | 137.8 | 0.36 | 0.887 | 0.479 | 41 ms |
+| 32² | Hetero-ability | 30 | 100% | 0.937 | 94.5 | 0.37 | 0.887 | 0.482 | 32 ms |
+| 32² | Hetero-preference | 30 | 100% | 0.947 | 116.5 | 0.37 | 0.886 | 0.482 | 39 ms |
+| 32² | Hetero-role | 30 | 100% | 0.948 | 117.3 | 0.36 | 0.887 | 0.478 | 36 ms |
 | 32² | cWFC-retry | 30 | 0% | 0.962 | – | 0.33 | 0.704 | 0.453 | 60.8 s |
-| 64² | PARLEY tau=0 | 10 | 100% | 0.958 | 478.4 | 0.35 | 0.863 | 0.458 | 424 ms |
-| 64² | PARLEY tau=2 | 10 | 100% | 0.958 | 514.2 | 0.35 | 0.856 | 0.463 | 427 ms |
-| 64² | PARLEY-bid tau=0 | 10 | 100% | 0.965 | 455.5 | 0.35 | 0.863 | 0.457 | 432 ms |
-| 64² | PARLEY-bid tau=2 | 10 | 100% | 0.960 | 507.4 | 0.35 | 0.856 | 0.463 | 450 ms |
-| 64² | Hybrid | 5 | 100% | 0.960 | 492.2 | 0.35 | 0.859 | 0.457 | 61.4 s |
+| 64² | PARLEY tau=0 | 10 | 100% | 0.965 | 455.5 | 0.35 | 0.863 | 0.457 | 421 ms |
+| 64² | PARLEY tau=2 | 10 | 100% | 0.960 | 507.4 | 0.35 | 0.856 | 0.463 | 427 ms |
+| 64² | PARLEY-random tau=0 | 10 | 100% | 0.958 | 478.4 | 0.35 | 0.863 | 0.458 | 411 ms |
+| 64² | PARLEY-random tau=2 | 10 | 100% | 0.958 | 514.2 | 0.35 | 0.856 | 0.463 | 413 ms |
+| 64² | Hybrid | 5 | 100% | 0.965 | 476.4 | 0.35 | 0.858 | 0.456 | 61.3 s |
 | 64² | Keep-largest | 10 | 100% | 0.983 | 1262.8 | 0.02 | 0.896 | 0.032 | 0 ms |
 | 64² | MGM | 10 | 0% | 0.967 | 204.9 | 0.33 | 0.816 | 0.445 | 6.7 s |
 | 64² | DSA | 10 | 100% | 0.973 | 1170.0 | 0.44 | 0.859 | 0.501 | 12.2 s |
-| 64² | EA-budget | 10 | 100% | 0.977 | 478.1 | 0.34 | 0.862 | 0.451 | 60.0 s |
+| 64² | EA-budget | 10 | 90% | 0.977 | 454.8 | 0.34 | 0.870 | 0.452 | 60.0 s |
 | 64² | EA-repair | 10 | 100% | 0.990 | 1097.2 | 0.39 | 0.864 | 0.480 | 60.0 s |
 | 64² | PCGRL | 30 | 10% | 0.946 | 1130.0 | 0.47 | 0.686 | 0.482 | 8.9 s |
-| 64² | Hetero-ability | 10 | 100% | 0.941 | 385.1 | 0.36 | 0.863 | 0.465 | 351 ms |
-| 64² | Hetero-preference | 10 | 100% | 0.960 | 491.4 | 0.35 | 0.864 | 0.462 | 422 ms |
-| 64² | Hetero-role | 10 | 100% | 0.957 | 484.7 | 0.35 | 0.865 | 0.460 | 434 ms |
+| 64² | Hetero-ability | 10 | 100% | 0.952 | 370.2 | 0.36 | 0.863 | 0.465 | 330 ms |
+| 64² | Hetero-preference | 10 | 100% | 0.966 | 454.3 | 0.35 | 0.863 | 0.461 | 375 ms |
+| 64² | Hetero-role | 10 | 100% | 0.965 | 459.7 | 0.35 | 0.864 | 0.460 | 413 ms |
 
 ### Search over time: share of drafts with a valid level, mean fidelity of those
 
 | Size | Method | 0.1 s | 1 s | 10 s | 60 s | First valid level (median) |
 |---|---|---|---|---|---|---|
-| 16² | EA-budget | 60%, 0.890 | 97%, 0.957 | 100%, 0.977 | 100%, 0.984 | 96 ms |
+| 16² | EA-budget | 43%, 0.891 | 93%, 0.949 | 97%, 0.969 | 97%, 0.978 | 107 ms |
 | 16² | EA-repair | 77%, 0.898 | 100%, 0.969 | 100%, 0.990 | 100%, 0.997 | 67 ms |
-| 32² | EA-budget | 0% | 90%, 0.946 | 100%, 0.971 | 100%, 0.982 | 740 ms |
+| 32² | EA-budget | 0% | 73%, 0.944 | 97%, 0.967 | 100%, 0.978 | 773 ms |
 | 32² | EA-repair | 0% | 100%, 0.956 | 100%, 0.986 | 100%, 0.996 | 595 ms |
-| 64² | EA-budget | 0% | 0% | 40%, 0.965 | 100%, 0.977 | 10.6 s |
+| 64² | EA-budget | 0% | 0% | 60%, 0.962 | 90%, 0.976 | 7.5 s |
 | 64² | EA-repair | 0% | 0% | 90%, 0.974 | 100%, 0.990 | 5.3 s |
 
 Paired tests: `logs/wp3b_summary.log`.
@@ -269,32 +272,34 @@ Paired tests: `logs/wp3b_summary.log`.
 ### What this shows
 
 1. **PARLEY does not have the best balance of changes and fidelity.** With the same draft, enemy
-   count and number of changes, the genetic algorithm reaches 0.984 / 0.982 / 0.977 against PARLEY's
-   0.863 / 0.918 / 0.958 (16² / 32² / 64²), higher on every draft. The paper must not claim that no
+   count and number of changes, the genetic algorithm reaches 0.978 / 0.978 / 0.977 against PARLEY's
+   0.914 / 0.949 / 0.965 (16² / 32² / 64²), higher on every draft. The paper must not claim that no
    method matches PARLEY's balance.
-2. **What PARLEY keeps is the guarantee and the speed.** Its valid level comes in 8 ms / 42 ms / 0.42 s;
-   the genetic algorithm's first valid level in 96 ms / 0.74 s / 10.6 s (medians, change-capped), with no guarantee.
-3. **Why its fidelity is lower:** at 16², 26 of its 30.9 broken windows touch an entity, 21.8 of them an
-   enemy, and Stage C places enemies at random. `enemy_auction=True` lets cells bid for enemies by
-   the windows they would keep: 0.914 / 0.949 / 0.965, with fewer changes and the same time. The default is
-   unchanged (140/140 levels identical). Its use in the paper is Akmal's decision.
+2. **What PARLEY keeps is the guarantee and the speed.** Its valid level comes in 7 ms / 40 ms / 0.42 s;
+   the genetic algorithm's first valid level in 0.11 s / 0.77 s / 7.5 s (medians), 15 to 19 times later.
+   At PARLEY's change count it also still had no valid level after 60 s on 2 of 70 drafts (one at 16², one at 64²).
+3. **Enemy bids are what brought PARLEY closer.** With enemies on random cells ("PARLEY-random") most
+   broken windows touch an enemy (21.8 of 30.9 at 16²). Letting cells bid for enemies by the windows they
+   keep raises fidelity from 0.863 / 0.918 / 0.958 with fewer changes and the same time. In the first runs,
+   against PARLEY-random's larger change count, the genetic algorithm was valid on all 70 drafts
+   (`results/wp3b_first_runs.jsonl`).
 4. **The protocol matters, not just having agents.** MGM is valid on 17% of drafts at 16² and none above:
-   opening a corridor takes several cells moving together. DSA was valid on all 70 drafts, but with 1.6 to 2.4
-   times PARLEY's changes, 5 to 29 times its time and no guarantee; its fidelity is higher than PARLEY's
-   (0.904 / 0.942 / 0.973) and, at 16² and 32², lower than PARLEY-bid's at τ = 0.
-5. **Unlike agents buy nothing here.** Ability-limited agents change less but lose fidelity (0.829 / 0.896 / 0.941);
-   preferences and roles are within 0.005 of the original. Every level stays valid.
+   opening a corridor takes several cells moving together. DSA was valid on all 70 drafts, but with 1.9 to 2.6
+   times PARLEY's changes, 6 to 29 times its time and no guarantee. Its fidelity is below PARLEY's at
+   16² (0.904, not significant) and 32² (0.942, p = 0.02) and above it at 64² (0.973, 10 drafts).
+5. **Unlike agents buy nothing here.** Ability-limited agents change fewer cells but lose fidelity (0.897 / 0.937 / 0.952);
+   preferences and roles are within 0.003 of PARLEY. Every level stays valid.
 6. **Generators.** Constrained WFC with restarts never gave a valid level in 60 s. Published Evolutionary WFC
    gives none; the strengthened version is always valid at 16² but at fidelity 0.672 in about 39 s.
 7. **PCGRL** at this budget gives a valid level on 19% / 26% / 10% of runs. Read it as "10M steps on a CPU is not
    enough", not as a limit of the method.
-8. **Hybrid**: the exact polish lifts 16² to 0.976 and 32² to 0.961 but does almost nothing at 64² in 60 s,
-   and the genetic algorithm does better at every size for the same time.
-9. Keep-largest has similar fidelity to PARLEY but leaves 2 to 11% floor: read fidelity with the floor share.
+8. **Hybrid**: the exact polish lifts 16² to 0.981 and 32² to 0.964 but does nothing at 64² in 60 s. For the same time the
+   genetic algorithm is about level at 16² with fewer changes, and better at 32² and 64², but without the guarantee.
+9. Keep-largest leaves 2 to 11% floor: read its fidelity with the floor share.
 
 ### Limitations
 
-- No LLM baseline yet: where to run a local model is Akmal's decision.
+- The LLM rows are not in yet: they come from Magnitude on Akmal's PC (`llm/`).
 - 64² has 10 drafts, so with this many tests nothing there is significant after Holm.
 - Search methods got 60 s on 1 core; the workspace was shared between runs, so timings are approximate.
 - PCGRL was trained at 16² and applied to larger grids; no hyperparameter search was made.

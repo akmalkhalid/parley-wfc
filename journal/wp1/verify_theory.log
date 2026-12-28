@@ -4,12 +4,14 @@ PASS [Remark 1] the former fixed cap of 400 merges fails at 64x64 (regression gu
 PASS [Remark 1] WFC drafts in the experiments never came near the old cap of 400  (8²: max 4, 16²: max 14, 32²: max 46, 48²: max 107, 64²: max 184)
 PASS [Prop 2] without Phase B, a level is unplayable exactly when the player's region has fewer than 3 cells  (30/30 seeds agree)
 PASS [Prop 1] Phase C places P, K, D validly on the smallest legal region (3 cells)
+PASS [Prop 1] every enemy auction ends on a free floor cell and places exactly the asked number, any tau, up to a full floor  (498 runs)
+PASS [Prop 1] at tau = 0 each enemy takes a cell that keeps the most learned windows (exhaustive)  (102 placements)
 PASS [Prop 3] Stage A objective strictly increases in every round with a commit  (120 rounds checked, WFC and noisy drafts, 16^2 and 32^2)
 PASS [Prop 3] no two agents sharing a 2x2 window ever move in the same round
 PASS [Prop 3] Stage A reaches a local optimum (no agent can gain) within the default 40 rounds  (max 5 rounds, mean 3.0)
 PASS [Remark 2] Stage A output is identical for every tau
 PASS [Remark 2] enemy count is the same function of support size for every tau
-PASS [Prop 4] Stage D leaves the level valid after every round (dungeon and lock-and-key, WFC and noisy drafts)  (162 rounds checked)
+PASS [Prop 4] Stage D leaves the level valid after every round (dungeon and lock-and-key, WFC and noisy drafts)  (154 rounds checked)
 PASS [Prop 4] Stage D objective strictly increases in every round that keeps a move
 PASS [Prop 6] every adversarial input becomes a valid ordered lock-and-key level (q = 1..3, tau 0-10, Stage D on and off, sizes from 5x5)  (504/504 runs, shallow-support guard used 6 times; first failure: None)
 PASS [Prop 7] every adversarial input becomes a valid Sokoban level whose certificate solves it (m = 1..3, tau 0-10, Stage D on and off, sizes from 4x4)  (504/504 runs; guard used 0 times; first failure: None)
@@ -22,4 +24,4 @@ PASS [Prop 9] the canonical fallback layout is valid at the minimum grid size fo
 PASS [Prop 10] re-auction: every intermediate plan valid, walls and docks fixed, each move saves at least 2 steps, moves within the bound  (70 runs, 114 moves)
 PASS [Prop 10] re-auction stops only when no single machine has a shorter valid site (exhaustive pricing, 16x16, k = 2, 4)
 
-23/23 checks passed
+25/25 checks passed

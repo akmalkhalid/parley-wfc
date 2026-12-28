@@ -1,25 +1,25 @@
- 16 seed  0 ASP-budget      feasible    60.0s fid 0.773 changes   31 valid True
+ 16 seed  0 ASP-budget      feasible    60.0s fid 0.800 changes   25 valid True
  16 seed  1 ASP-budget      unknown     60.0s 
- 16 seed  2 ASP-budget      feasible    60.0s fid 0.924 changes   27 valid True
- 16 seed  3 ASP-budget      feasible    60.0s fid 0.924 changes   39 valid True
- 16 seed  4 ASP-budget      feasible    60.0s fid 0.836 changes   41 valid True
- 16 seed  5 ASP-budget      feasible    60.0s fid 0.924 changes   43 valid True
- 16 seed  6 ASP-budget      feasible    60.0s fid 0.756 changes   36 valid True
- 16 seed  7 ASP-budget      feasible    60.0s fid 0.880 changes   50 valid True
- 16 seed  8 ASP-budget      feasible    60.0s fid 0.867 changes   46 valid True
- 16 seed  9 ASP-budget      feasible    60.0s fid 0.849 changes   54 valid True
+ 16 seed  2 ASP-budget      feasible    60.0s fid 0.938 changes   15 valid True
+ 16 seed  3 ASP-budget      feasible    60.0s fid 0.862 changes   31 valid True
+ 16 seed  4 ASP-budget      feasible    60.0s fid 0.822 changes   34 valid True
+ 16 seed  5 ASP-budget      feasible    60.0s fid 0.956 changes   33 valid True
+ 16 seed  6 ASP-budget      unknown     60.0s 
+ 16 seed  7 ASP-budget      feasible    60.0s fid 0.916 changes   46 valid True
+ 16 seed  8 ASP-budget      feasible    60.0s fid 0.791 changes   41 valid True
+ 16 seed  9 ASP-budget      feasible    60.0s fid 0.880 changes   38 valid True
  32 seed  0 ASP-budget      unknown     60.1s 
- 32 seed  1 ASP-budget      feasible    60.1s fid 0.842 changes  138 valid True
+ 32 seed  1 ASP-budget      unknown     60.1s 
  32 seed  2 ASP-budget      unknown     60.1s 
- 32 seed  3 ASP-budget      feasible    60.1s fid 0.836 changes  146 valid True
+ 32 seed  3 ASP-budget      unknown     60.1s 
  32 seed  4 ASP-budget      unknown     60.1s 
- 32 seed  5 ASP-budget      feasible    60.1s fid 0.845 changes  119 valid True
+ 32 seed  5 ASP-budget      unknown     60.1s 
  32 seed  6 ASP-budget      unknown     60.1s 
  32 seed  7 ASP-budget      unknown     60.1s 
  32 seed  8 ASP-budget      unknown     60.1s 
  32 seed  9 ASP-budget      unknown     60.1s 
  64 seed  0 ASP-budget      unknown     60.3s 
- 64 seed  1 ASP-budget      unknown     60.4s 
- 64 seed  2 ASP-budget      unknown     60.4s 
+ 64 seed  1 ASP-budget      unknown     60.3s 
+ 64 seed  2 ASP-budget      unknown     60.3s 
  64 seed  3 ASP-budget      unknown     60.3s 
- 64 seed  4 ASP-budget      unknown     60.4s 
+ 64 seed  4 ASP-budget      unknown     60.3s 

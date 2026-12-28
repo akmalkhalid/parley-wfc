@@ -4,12 +4,12 @@
       "n": 10,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.863111111111111,
-      "changes": 39.9,
-      "floor": 0.38671875,
-      "fitness": 0.9225214882194267,
-      "diversity": 0.5052083333333334,
-      "time": 0.008206901499988817,
+      "fidelity": 0.9137777777777778,
+      "changes": 33.1,
+      "floor": 0.38203125,
+      "fitness": 0.9217840258439465,
+      "diversity": 0.5035590277777777,
+      "time": 0.007757933500101899,
       "status": {
         "done": 10
       }
@@ -18,12 +18,12 @@
       "n": 10,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.8666666666666666,
-      "changes": 41.9,
-      "floor": 0.38359375,
-      "fitness": 0.8980005373058313,
-      "diversity": 0.5018229166666667,
-      "time": 0.007757673500009332,
+      "fidelity": 0.8764444444444445,
+      "changes": 40.9,
+      "floor": 0.3796875,
+      "fitness": 0.9003568508974377,
+      "diversity": 0.4991319444444444,
+      "time": 0.008719282499896508,
       "status": {
         "done": 10
       }
@@ -58,17 +58,17 @@
     },
     "16/ASP-budget": {
       "n": 10,
-      "solved": 0.9,
+      "solved": 0.8,
       "valid": 1.0,
-      "fidelity": 0.8592592592592593,
-      "changes": 40.77777777777778,
-      "floor": 0.3901909722222222,
-      "fitness": 0.8939422824609711,
-      "diversity": 0.5010850694444444,
-      "time": 60.0133615000002,
+      "fidelity": 0.8705555555555556,
+      "changes": 32.875,
+      "floor": 0.38330078125,
+      "fitness": 0.8859689492465852,
+      "diversity": 0.5099051339285714,
+      "time": 60.01291351400005,
       "status": {
-        "unknown": 1,
-        "feasible": 9
+        "feasible": 8,
+        "unknown": 2
       }
     },
     "16/ASP-fidelity": {
@@ -159,12 +159,12 @@
       "n": 10,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.9158168574401664,
-      "changes": 135.4,
+      "fidelity": 0.9508844953173778,
+      "changes": 119.8,
       "floor": 0.36650390625,
-      "fitness": 0.8834674275653207,
-      "diversity": 0.4781901041666667,
-      "time": 0.03662687650012231,
+      "fitness": 0.8814021119651206,
+      "diversity": 0.47662760416666666,
+      "time": 0.04153078349997941,
       "status": {
         "done": 10
       }
@@ -173,12 +173,12 @@
       "n": 10,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.9157127991675337,
-      "changes": 144.2,
-      "floor": 0.37177734375,
-      "fitness": 0.8822150164286369,
-      "diversity": 0.4841796875,
-      "time": 0.039175368500082186,
+      "fidelity": 0.9263267429760665,
+      "changes": 143.5,
+      "floor": 0.3720703125,
+      "fitness": 0.8821203705946676,
+      "diversity": 0.4821831597222222,
+      "time": 0.044876357999896754,
       "status": {
         "done": 10
       }
@@ -213,17 +213,16 @@
     },
     "32/ASP-budget": {
       "n": 10,
-      "solved": 0.3,
-      "valid": 1.0,
-      "fidelity": 0.8407908428720082,
-      "changes": 134.33333333333334,
-      "floor": 0.3990885416666667,
-      "fitness": 0.8611874264878852,
-      "diversity": 0.4925130208333333,
-      "time": 60.05902870650016,
+      "solved": 0.0,
+      "valid": null,
+      "fidelity": null,
+      "changes": null,
+      "floor": null,
+      "fitness": null,
+      "diversity": null,
+      "time": 60.05545286200004,
       "status": {
-        "unknown": 7,
-        "feasible": 3
+        "unknown": 10
       }
     },
     "32/ASP-fidelity": {
@@ -286,12 +285,12 @@
       "n": 5,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.9578231292517007,
-      "changes": 491.8,
-      "floor": 0.347314453125,
-      "fitness": 0.8622190970092163,
-      "diversity": 0.4572265625,
-      "time": 0.5377577240005849,
+      "fidelity": 0.9650289745527839,
+      "changes": 471.8,
+      "floor": 0.347021484375,
+      "fitness": 0.8623579544360712,
+      "diversity": 0.4565185546875,
+      "time": 0.41062207899994974,
       "status": {
         "done": 5
       }
@@ -300,12 +299,12 @@
       "n": 5,
       "solved": 1.0,
       "valid": 1.0,
-      "fidelity": 0.9569664902998237,
-      "changes": 528.6,
-      "floor": 0.351611328125,
-      "fitness": 0.8539990625683489,
-      "diversity": 0.46064453125,
-      "time": 0.4318814959997326,
+      "fidelity": 0.9587301587301587,
+      "changes": 519.6,
+      "floor": 0.3521484375,
+      "fitness": 0.8540659397476039,
+      "diversity": 0.4609130859375,
+      "time": 0.4277967430002718,
       "status": {
         "done": 5
       }
@@ -347,7 +346,7 @@
       "floor": null,
       "fitness": null,
       "diversity": null,
-      "time": 60.35471412300012,
+      "time": 60.29522627899996,
       "status": {
         "unknown": 5
       }
@@ -451,24 +450,24 @@
       "changes": 40.5
     },
     "16/ASP-budget/1": {
-      "solved": 0.3,
-      "fidelity": 0.7111111111111111,
-      "changes": 46.0
+      "solved": 0.5,
+      "fidelity": 0.7244444444444444,
+      "changes": 34.0
     },
     "16/ASP-budget/10": {
-      "solved": 0.6,
-      "fidelity": 0.7955555555555556,
-      "changes": 43.5
+      "solved": 0.7,
+      "fidelity": 0.7777777777777778,
+      "changes": 34.0
     },
     "16/ASP-budget/30": {
-      "solved": 0.7,
-      "fidelity": 0.8355555555555556,
-      "changes": 43.0
+      "solved": 0.8,
+      "fidelity": 0.8288888888888889,
+      "changes": 33.0
     },
     "16/ASP-budget/60": {
-      "solved": 0.9,
-      "fidelity": 0.8666666666666667,
-      "changes": 41.0
+      "solved": 0.8,
+      "fidelity": 0.8711111111111112,
+      "changes": 33.5
     },
     "16/ASP-fidelity/1": {
       "solved": 1.0,
@@ -646,9 +645,9 @@
       "changes": null
     },
     "32/ASP-budget/60": {
-      "solved": 0.3,
-      "fidelity": 0.841831425598335,
-      "changes": 138.0
+      "solved": 0.0,
+      "fidelity": null,
+      "changes": null
     },
     "32/ASP-fidelity/1": {
       "solved": 1.0,
@@ -877,18 +876,18 @@
       "method": "ASP-repair-cg",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 30.3,
-      "parley_better": 0.2,
-      "p": 0.123046875,
-      "p_holm": 0.8125
+      "parley_better": 0.3,
+      "p": 0.4453125,
+      "p_holm": 1.0
     },
     {
       "size": 16,
       "method": "ASP-repair-cg",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 0.776888888888889,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -899,10 +898,10 @@
       "method": "ASP-repair",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 36.3,
-      "parley_better": 0.4,
-      "p": 0.23828125,
+      "parley_better": 0.7,
+      "p": 0.220703125,
       "p_holm": 1.0
     },
     {
@@ -910,40 +909,40 @@
       "method": "ASP-repair",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 0.844888888888889,
-      "parley_better": 0.7,
-      "p": 0.232421875,
-      "p_holm": 1.0
+      "parley_better": 0.9,
+      "p": 0.00390625,
+      "p_holm": 0.0625
     },
     {
       "size": 16,
       "method": "ASP-budget",
       "metric": "changes",
-      "n": 9,
-      "parley": 40.888888888888886,
-      "solver": 40.77777777777778,
+      "n": 8,
+      "parley": 33.625,
+      "solver": 32.875,
       "parley_better": 0.0,
-      "p": 1.0,
+      "p": 0.5,
       "p_holm": 1.0
     },
     {
       "size": 16,
       "method": "ASP-budget",
       "metric": "fidelity",
-      "n": 9,
-      "parley": 0.8646913580246914,
-      "solver": 0.8592592592592593,
-      "parley_better": 0.3333333333333333,
-      "p": 0.734375,
-      "p_holm": 1.0
+      "n": 8,
+      "parley": 0.9116666666666666,
+      "solver": 0.8705555555555556,
+      "parley_better": 0.625,
+      "p": 0.1484375,
+      "p_holm": 0.890625
     },
     {
       "size": 16,
       "method": "ASP-fidelity",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 104.7,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -954,7 +953,7 @@
       "method": "ASP-fidelity",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 1.0,
       "parley_better": 0.0,
       "p": 0.001953125,
@@ -965,29 +964,29 @@
       "method": "CPSAT-repair",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 83.7,
-      "parley_better": 0.7,
-      "p": 0.037109375,
-      "p_holm": 0.51953125
+      "parley_better": 0.8,
+      "p": 0.01171875,
+      "p_holm": 0.17578125
     },
     {
       "size": 16,
       "method": "CPSAT-repair",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 0.6173333333333333,
-      "parley_better": 0.8,
-      "p": 0.013671875,
-      "p_holm": 0.21875
+      "parley_better": 1.0,
+      "p": 0.001953125,
+      "p_holm": 0.05859375
     },
     {
       "size": 16,
       "method": "CPSAT-fidelity",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 135.8,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -998,18 +997,18 @@
       "method": "CPSAT-fidelity",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 0.5133333333333334,
       "parley_better": 0.7,
-      "p": 0.025390625,
-      "p_holm": 0.380859375
+      "p": 0.02734375,
+      "p_holm": 0.35546875
     },
     {
       "size": 16,
       "method": "ASP-wfc-pf",
       "metric": "changes",
       "n": 10,
-      "parley": 39.9,
+      "parley": 33.1,
       "solver": 98.5,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1020,7 +1019,7 @@
       "method": "ASP-wfc-pf",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.863111111111111,
+      "parley": 0.9137777777777778,
       "solver": 1.0,
       "parley_better": 0.0,
       "p": 0.001953125,
@@ -1031,18 +1030,18 @@
       "method": "ASP-repair-cg",
       "metric": "changes",
       "n": 10,
-      "parley": 135.4,
+      "parley": 119.8,
       "solver": 115.2,
-      "parley_better": 0.2,
-      "p": 0.09765625,
-      "p_holm": 0.8125
+      "parley_better": 0.5,
+      "p": 0.71484375,
+      "p_holm": 1.0
     },
     {
       "size": 32,
       "method": "ASP-repair-cg",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.9158168574401664,
+      "parley": 0.9508844953173778,
       "solver": 0.8596253902185225,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1053,7 +1052,7 @@
       "method": "ASP-repair",
       "metric": "changes",
       "n": 10,
-      "parley": 135.4,
+      "parley": 119.8,
       "solver": 328.6,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1064,18 +1063,18 @@
       "method": "ASP-repair",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.9158168574401664,
+      "parley": 0.9508844953173778,
       "solver": 0.9368366285119668,
-      "parley_better": 0.1,
-      "p": 0.083984375,
-      "p_holm": 0.8125
+      "parley_better": 0.9,
+      "p": 0.060546875,
+      "p_holm": 0.7265625
     },
     {
       "size": 32,
       "method": "ASP-fidelity",
       "metric": "changes",
       "n": 10,
-      "parley": 135.4,
+      "parley": 119.8,
       "solver": 405.6,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1086,18 +1085,18 @@
       "method": "ASP-fidelity",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.9158168574401664,
+      "parley": 0.9508844953173778,
       "solver": 0.9614984391259105,
-      "parley_better": 0.0,
-      "p": 0.001953125,
-      "p_holm": 0.05859375
+      "parley_better": 0.2,
+      "p": 0.01953125,
+      "p_holm": 0.2734375
     },
     {
       "size": 32,
       "method": "CPSAT-repair",
       "metric": "changes",
       "n": 10,
-      "parley": 135.4,
+      "parley": 119.8,
       "solver": 679.7,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1108,7 +1107,7 @@
       "method": "CPSAT-repair",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.9158168574401664,
+      "parley": 0.9508844953173778,
       "solver": 0.03922996878251821,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1119,7 +1118,7 @@
       "method": "CPSAT-fidelity",
       "metric": "changes",
       "n": 10,
-      "parley": 135.4,
+      "parley": 119.8,
       "solver": 679.9,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1130,7 +1129,7 @@
       "method": "CPSAT-fidelity",
       "metric": "fidelity",
       "n": 10,
-      "parley": 0.9158168574401664,
+      "parley": 0.9508844953173778,
       "solver": 0.052133194588969825,
       "parley_better": 1.0,
       "p": 0.001953125,
@@ -1141,10 +1140,10 @@
       "method": "ASP-repair-cg",
       "metric": "changes",
       "n": 5,
-      "parley": 491.8,
+      "parley": 471.8,
       "solver": 566.2,
       "parley_better": 0.6,
-      "p": 0.4375,
+      "p": 0.3125,
       "p_holm": 1.0
     },
     {
@@ -1152,55 +1151,55 @@
       "method": "ASP-repair-cg",
       "metric": "fidelity",
       "n": 5,
-      "parley": 0.9578231292517007,
+      "parley": 0.9650289745527839,
       "solver": 0.8999244142101285,
       "parley_better": 1.0,
       "p": 0.0625,
-      "p_holm": 0.8125
+      "p_holm": 0.7265625
     },
     {
       "size": 64,
       "method": "ASP-repair",
       "metric": "changes",
       "n": 5,
-      "parley": 491.8,
+      "parley": 471.8,
       "solver": 1329.4,
       "parley_better": 1.0,
       "p": 0.0625,
-      "p_holm": 0.8125
+      "p_holm": 0.7265625
     },
     {
       "size": 64,
       "method": "ASP-repair",
       "metric": "fidelity",
       "n": 5,
-      "parley": 0.9578231292517007,
+      "parley": 0.9650289745527839,
       "solver": 0.9819098009574201,
       "parley_better": 0.0,
       "p": 0.0625,
-      "p_holm": 0.8125
+      "p_holm": 0.7265625
     },
     {
       "size": 64,
       "method": "ASP-fidelity",
       "metric": "changes",
       "n": 5,
-      "parley": 491.8,
+      "parley": 471.8,
       "solver": 1383.0,
       "parley_better": 1.0,
       "p": 0.0625,
-      "p_holm": 0.8125
+      "p_holm": 0.7265625
     },
     {
       "size": 64,
       "method": "ASP-fidelity",
       "metric": "fidelity",
       "n": 5,
-      "parley": 0.9578231292517007,
+      "parley": 0.9650289745527839,
       "solver": 0.9842277651801462,
       "parley_better": 0.0,
       "p": 0.0625,
-      "p_holm": 0.8125
+      "p_holm": 0.7265625
     }
   ]
 }
