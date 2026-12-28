@@ -48,9 +48,11 @@ def load():
 def draw():
     data = load()
     sizes = sorted({k[0] for k in data})
-    fig, axes = plt.subplots(1, len(sizes), figsize=(7.08, 3.6), sharey=True, layout="constrained")
+    # broken fidelity axis: the language models lie far below every other method
+    fig, axes = plt.subplots(2, len(sizes), figsize=(7.08, 4.5), sharex="col", sharey="row", layout="constrained",
+                             gridspec_kw={"height_ratios": [2.6, 1]})
     handles = {}
-    for ax, S in zip(axes, sizes):
+    for (ax, low), S in zip(axes.T, sizes):
         n = 0
         for m, (label, mark, col) in STYLE.items():
             if (S, m) not in data:
@@ -59,17 +61,26 @@ def draw():
             n = max(n, len(a))
             full = a[:, 2].min() == 1
             focal = m.startswith("PARLEY")
-            ax.errorbar(a[:, 0].mean(), a[:, 1].mean(), xerr=interval(a[:, 0]), yerr=interval(a[:, 1]),
-                        fmt=mark, color=col, mfc=col if full else "white", mec=col, ms=9 if mark == "*" else 6,
-                        lw=.9, zorder=4 if focal else 3)
+            for part in (ax, low):
+                part.errorbar(a[:, 0].mean(), a[:, 1].mean(), xerr=interval(a[:, 0]), yerr=interval(a[:, 1]),
+                              fmt=mark, color=col, mfc=col if full else "white", mec=col, ms=9 if mark == "*" else 6,
+                              lw=.9, zorder=4 if focal else 3)
             handles.setdefault(label, plt.Line2D([], [], ls="", marker=mark, color=col, ms=8 if mark == "*" else 5.5))
         ax.set_title(f"{S} × {S} (n = {n})")
-        ax.set_xlabel("Cells changed (%)")
-        ax.grid(lw=.4, color="#DDDDDD")
-        ax.set_axisbelow(True)
-        ax.set_xlim(0, None)
-        ax.margins(y=.06)
-    axes[0].set_ylabel("Pattern fidelity (higher is better)")
+        low.set_xlabel("Cells changed (%)")
+        for part in (ax, low):
+            part.grid(lw=.4, color="#DDDDDD")
+            part.set_axisbelow(True)
+        ax.spines["bottom"].set_visible(False)
+        ax.tick_params(axis="x", length=0)
+        tilt = dict(marker=[(-1, -.6), (1, .6)], ms=6, ls="", color="k", mew=.8, clip_on=False)
+        ax.plot(0, 0, transform=ax.transAxes, **tilt)
+        low.plot(0, 1, transform=low.transAxes, **tilt)
+        low.set_xlim(0, None)
+    axes[0, 0].set_ylim(.845, 1.007)
+    axes[1, 0].set_ylim(.15, .78)
+    axes[1, 0].set_yticks([.2, .4, .6])
+    fig.supylabel("Pattern fidelity (higher is better)", fontsize=9)
     handles["Hollow: some levels invalid"] = plt.Line2D([], [], ls="", marker="o", color="#555555", mfc="white", ms=5.5)
     fig.legend(handles.values(), handles.keys(), loc="outside lower center", ncols=2)
     return fig

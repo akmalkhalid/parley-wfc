@@ -36,7 +36,17 @@ def export():
     print(len(out), "drafts written")
 
 
-NAMES = {"gemma-edit": "Gemma 4 26B", "qwen-edit": "Qwen3.5 4B"}      # label of the full run: name in the tables
+# label of the full run: name in the tables
+NAMES = {"gemma-edit": "Gemma 4 26B", "qwen-edit": "Qwen3.5 4B",
+         "gemma-edit-32": "Gemma 4 26B", "qwen-edit-32": "Qwen3.5 4B"}
+
+
+def runs():
+    """16x16 from the first full run; 32x32 from the re-run, because the first run's length cap
+    (4,072 tokens) cut off most 32x32 answers, which the schema allows to be longer."""
+    for name, size in (("llm_runs.jsonl", 16), ("llm_runs_32.jsonl", 32)):
+        with open(os.path.join(HERE, name)) as fh:
+            yield from (r for r in map(json.loads, fh) if r["size"] == size)
 
 
 def score():
@@ -44,19 +54,18 @@ def score():
     with open(path) as fh:
         keep = [x for x in fh if "model" not in json.loads(x)]
     n = 0
-    with open(os.path.join(HERE, "llm_runs.jsonl")) as fh:
-        for r in map(json.loads, fh):
-            d = get_draft(r["size"], r["seed"])
-            for name, rounds in (("1", r["rounds"][:1]), ("agent", r["rounds"])):
-                row = {"method": f"{NAMES[r['label']]}-{name}", "size": r["size"], "seed": r["seed"], "n_enemy_target": r["n_enemies"],
-                       "trace": [], "model": r["model"], "answers": len(rounds),
-                       "time": sum(x["time"] for x in rounds)}
-                got = [x["rows"] for x in rounds if x["rows"]]
-                # no usable answer leaves the draft as it was, and counts as an invalid level
-                g = np.array([[TILES.index(c) for c in x] for x in got[-1]]) if got else d
-                row.update(measure(AGENT, g, d))
-                keep.append(json.dumps(row) + "\n")
-                n += 1
+    for r in runs():
+        d = get_draft(r["size"], r["seed"])
+        for name, rounds in (("1", r["rounds"][:1]), ("agent", r["rounds"])):
+            row = {"method": f"{NAMES[r['label']]}-{name}", "size": r["size"], "seed": r["seed"], "n_enemy_target": r["n_enemies"],
+                   "trace": [], "model": r["model"], "answers": len(rounds),
+                   "time": sum(x["time"] for x in rounds)}
+            got = [x["rows"] for x in rounds if x["rows"]]
+            # no usable answer leaves the draft as it was, and counts as an invalid level
+            g = np.array([[TILES.index(c) for c in x] for x in got[-1]]) if got else d
+            row.update(measure(AGENT, g, d))
+            keep.append(json.dumps(row) + "\n")
+            n += 1
     with open(path, "w") as fh:
         fh.writelines(keep)
     print(n, "rows scored")

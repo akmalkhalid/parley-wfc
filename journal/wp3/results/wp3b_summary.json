@@ -331,43 +331,43 @@
   },
   "32/Gemma 4 26B-1": {
     "valid": 0.0,
-    "fidelity": 0.9971904266389178,
-    "changes": 3.7,
-    "floor_frac": 0.330859375,
-    "fitness": 0.6333249999999999,
+    "fidelity": 0.9158168574401666,
+    "changes": 37.9,
+    "floor_frac": 0.3484375,
+    "fitness": 0.6197625,
     "n": 10,
-    "time": 56.14078070002142,
-    "diversity": 0.4669921875
+    "time": 63.91317234997405,
+    "diversity": 0.4898003472222222
   },
   "32/Gemma 4 26B-agent": {
-    "valid": 0.0,
-    "fidelity": 0.9453694068678461,
-    "changes": 40.7,
-    "floor_frac": 0.3529296875,
-    "fitness": 0.6474624999999999,
+    "valid": 0.6,
+    "fidelity": 0.6473465140478668,
+    "changes": 313.6,
+    "floor_frac": 0.58505859375,
+    "fitness": 0.8091939642945226,
     "n": 10,
-    "time": 333.81204300001264,
-    "diversity": 0.4781684027777778
+    "time": 724.7148222501273,
+    "diversity": 0.5207682291666667
   },
   "32/Qwen3.5 4B-1": {
     "valid": 0.0,
-    "fidelity": 0.9921956295525494,
-    "changes": 2.7,
-    "floor_frac": 0.33515625,
-    "fitness": 0.62615,
+    "fidelity": 0.8200832466181062,
+    "changes": 137.8,
+    "floor_frac": 0.44990234375,
+    "fitness": 0.6360374999999999,
     "n": 10,
-    "time": 35.748003800050355,
-    "diversity": 0.4703342013888889
+    "time": 44.50586899992777,
+    "diversity": 0.5059678819444444
   },
   "32/Qwen3.5 4B-agent": {
-    "valid": 0.0,
-    "fidelity": 0.8573361082206036,
-    "changes": 104.5,
-    "floor_frac": 0.4203125,
-    "fitness": 0.616525,
+    "valid": 0.5,
+    "fidelity": 0.28917793964620186,
+    "changes": 537.7,
+    "floor_frac": 0.8373046875,
+    "fitness": 0.7822155758203156,
     "n": 10,
-    "time": 317.6552818499622,
-    "diversity": 0.5247395833333334
+    "time": 330.7464975999319,
+    "diversity": 0.28956163194444445
   },
   "32/Hetero-ability": {
     "valid": 1.0,
@@ -710,7 +710,7 @@
       "higher": 1,
       "lower": 8,
       "p": 0.015625,
-      "p_holm": 0.40625
+      "p_holm": 0.375
     },
     {
       "size": 16,
@@ -765,7 +765,7 @@
       "higher": 20,
       "lower": 6,
       "p": 0.027867779198728924,
-      "p_holm": 0.6688267007694941
+      "p_holm": 0.6130911423720363
     },
     {
       "size": 16,
@@ -798,7 +798,7 @@
       "higher": 5,
       "lower": 0,
       "p": 0.03389485352468927,
-      "p_holm": 0.7795816310678532
+      "p_holm": 0.7117919240184746
     },
     {
       "size": 16,
@@ -897,7 +897,7 @@
       "higher": 19,
       "lower": 11,
       "p": 0.024254903250473005,
-      "p_holm": 0.6063725812618251
+      "p_holm": 0.5578627747608791
     },
     {
       "size": 16,
@@ -1062,7 +1062,7 @@
       "higher": 1,
       "lower": 9,
       "p": 0.00390625,
-      "p_holm": 0.1171875
+      "p_holm": 0.109375
     },
     {
       "size": 32,
@@ -1150,7 +1150,7 @@
       "higher": 7,
       "lower": 0,
       "p": 0.013874405883025447,
-      "p_holm": 0.3746089588416871
+      "p_holm": 0.34686014707563617
     },
     {
       "size": 32,
@@ -1201,7 +1201,40 @@
       "method": "Gemma 4 26B-1",
       "metric": "fidelity",
       "n": 10,
-      "diff": -0.04630593132154006,
+      "diff": 0.03506763787721125,
+      "higher": 6,
+      "lower": 4,
+      "p": 0.4921875,
+      "p_holm": 1.0
+    },
+    {
+      "size": 32,
+      "method": "Gemma 4 26B-1",
+      "metric": "changes",
+      "n": 10,
+      "diff": 81.9,
+      "higher": 10,
+      "lower": 0,
+      "p": 0.001953125,
+      "p_holm": 0.09765625
+    },
+    {
+      "size": 32,
+      "method": "Gemma 4 26B-agent",
+      "metric": "fidelity",
+      "n": 10,
+      "diff": 0.30353798126951087,
+      "higher": 10,
+      "lower": 0,
+      "p": 0.001953125,
+      "p_holm": 0.09765625
+    },
+    {
+      "size": 32,
+      "method": "Gemma 4 26B-agent",
+      "metric": "changes",
+      "n": 10,
+      "diff": -193.8,
       "higher": 0,
       "lower": 10,
       "p": 0.001953125,
@@ -1209,54 +1242,32 @@
     },
     {
       "size": 32,
-      "method": "Gemma 4 26B-1",
-      "metric": "changes",
-      "n": 10,
-      "diff": 116.1,
-      "higher": 10,
-      "lower": 0,
-      "p": 0.001953125,
-      "p_holm": 0.09765625
-    },
-    {
-      "size": 32,
-      "method": "Gemma 4 26B-agent",
+      "method": "Qwen3.5 4B-1",
       "metric": "fidelity",
       "n": 10,
-      "diff": 0.005515088449531735,
-      "higher": 5,
-      "lower": 5,
-      "p": 0.576171875,
-      "p_holm": 1.0
-    },
-    {
-      "size": 32,
-      "method": "Gemma 4 26B-agent",
-      "metric": "changes",
-      "n": 10,
-      "diff": 79.1,
+      "diff": 0.13080124869927162,
       "higher": 9,
       "lower": 1,
-      "p": 0.064453125,
-      "p_holm": 1.0
-    },
-    {
-      "size": 32,
-      "method": "Qwen3.5 4B-1",
-      "metric": "fidelity",
-      "n": 10,
-      "diff": -0.0413111342351717,
-      "higher": 1,
-      "lower": 9,
       "p": 0.00390625,
-      "p_holm": 0.1171875
+      "p_holm": 0.109375
     },
     {
       "size": 32,
       "method": "Qwen3.5 4B-1",
       "metric": "changes",
       "n": 10,
-      "diff": 117.1,
+      "diff": -18.0,
+      "higher": 3,
+      "lower": 7,
+      "p": 0.244140625,
+      "p_holm": 1.0
+    },
+    {
+      "size": 32,
+      "method": "Qwen3.5 4B-agent",
+      "metric": "fidelity",
+      "n": 10,
+      "diff": 0.6617065556711758,
       "higher": 10,
       "lower": 0,
       "p": 0.001953125,
@@ -1265,24 +1276,13 @@
     {
       "size": 32,
       "method": "Qwen3.5 4B-agent",
-      "metric": "fidelity",
-      "n": 10,
-      "diff": 0.09354838709677418,
-      "higher": 7,
-      "lower": 3,
-      "p": 0.037109375,
-      "p_holm": 0.81640625
-    },
-    {
-      "size": 32,
-      "method": "Qwen3.5 4B-agent",
       "metric": "changes",
       "n": 10,
-      "diff": 15.3,
-      "higher": 7,
-      "lower": 3,
-      "p": 0.6953125,
-      "p_holm": 1.0
+      "diff": -417.9,
+      "higher": 0,
+      "lower": 10,
+      "p": 0.001953125,
+      "p_holm": 0.09765625
     },
     {
       "size": 32,
@@ -1535,7 +1535,7 @@
       "higher": 8,
       "lower": 1,
       "p": 0.0078125,
-      "p_holm": 0.21875
+      "p_holm": 0.203125
     },
     {
       "size": 64,

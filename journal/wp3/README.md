@@ -199,7 +199,7 @@ them would score a higher fidelity for that reason alone.
 | cWFC-retry | Constrained WFC restarted until valid, 60 s (not run at 64²) | " |
 | EWFC, EWFC-best, EWFC+ | Evolutionary WFC as published; keeping its best level; and given PARLEY's example, count repair and a connectivity term (16² only: 1,000 WFC runs per level) | " |
 | PCGRL | Narrow PCGRL started from the draft, PPO, 10M steps, 3 training seeds, trained at 16² only | `pcg/pcgrl.py`, `train_pcgrl.py` |
-| Gemma 4 26B, Qwen3.5 4B | Local LLM given the rules, the example and the draft. "-1" is its first answer; "-agent" gets a validator's report and answers again, up to 20 answers or 300 s. Each answer is a list of cell changes; reasoning off, temperature 0.7 (30 drafts at 16², 10 at 32²) | `llm/run_llm.py`, `llm/llm_io.py` |
+| Gemma 4 26B, Qwen3.5 4B | Local LLM given the rules, the example and the draft. "-1" is its first answer; "-agent" gets a validator's report and answers again, up to 20 answers or 300 s (1,200 s at 32²). Each answer is a list of cell changes; reasoning off, temperature 0.7 (30 drafts at 16², 10 at 32²) | `llm/run_llm.py`, `llm/llm_io.py` |
 | Hybrid | PARLEY's level polished by CP-SAT for 60 s (10, 10 and 5 drafts) | `run_wp3b.py` |
 | Hetero-* | PARLEY with unlike agents: ability, preference or role | `pcg/hetero.py` |
 | PARLEY-random | PARLEY with `enemy_auction=False`: enemies on random cells, the rule before 28 Dec | `pcg/parley.py` |
@@ -243,10 +243,10 @@ them would score a higher fidelity for that reason alone.
 | 32² | EA-budget | 30 | 100% | 0.978 | 116.1 | 0.35 | 0.888 | 0.470 | 60.0 s |
 | 32² | EA-repair | 30 | 100% | 0.996 | 321.5 | 0.41 | 0.878 | 0.501 | 60.0 s |
 | 32² | PCGRL | 90 | 26% | 0.939 | 220.4 | 0.45 | 0.681 | 0.506 | 1.7 s |
-| 32² | Gemma 4 26B-1 | 10 | 0% | 0.997 | 3.7 | 0.33 | 0.633 | 0.467 | 56.1 s |
-| 32² | Gemma 4 26B-agent | 10 | 0% | 0.945 | 40.7 | 0.35 | 0.647 | 0.478 | 333.8 s |
-| 32² | Qwen3.5 4B-1 | 10 | 0% | 0.992 | 2.7 | 0.34 | 0.626 | 0.470 | 35.7 s |
-| 32² | Qwen3.5 4B-agent | 10 | 0% | 0.857 | 104.5 | 0.42 | 0.617 | 0.525 | 317.7 s |
+| 32² | Gemma 4 26B-1 | 10 | 0% | 0.916 | 37.9 | 0.35 | 0.620 | 0.490 | 63.9 s |
+| 32² | Gemma 4 26B-agent | 10 | 60% | 0.647 | 313.6 | 0.59 | 0.809 | 0.521 | 724.7 s |
+| 32² | Qwen3.5 4B-1 | 10 | 0% | 0.820 | 137.8 | 0.45 | 0.636 | 0.506 | 44.5 s |
+| 32² | Qwen3.5 4B-agent | 10 | 50% | 0.289 | 537.7 | 0.84 | 0.782 | 0.290 | 330.7 s |
 | 32² | Hetero-ability | 30 | 100% | 0.937 | 94.5 | 0.37 | 0.887 | 0.482 | 32 ms |
 | 32² | Hetero-preference | 30 | 100% | 0.947 | 116.5 | 0.37 | 0.886 | 0.482 | 39 ms |
 | 32² | Hetero-role | 30 | 100% | 0.948 | 117.3 | 0.36 | 0.887 | 0.478 | 36 ms |
@@ -306,20 +306,26 @@ Paired tests: `logs/wp3b_summary.log`.
 8. **Hybrid**: the exact polish lifts 16² to 0.981 and 32² to 0.964 but does nothing at 64² in 60 s. For the same time the
    genetic algorithm is about level at 16² with fewer changes, and better at 32² and 64², but without the guarantee.
 9. Keep-largest leaves 2 to 11% floor: read its fidelity with the floor share.
-10. **Local LLMs can repair small levels with a validator in the loop, but slowly and out of style.** No first answer
+10. **Local LLMs can repair some levels with a validator in the loop, but slowly and out of style.** No first answer
     was valid. With feedback at 16², Gemma 4 26B met every rule on 24 of 30 drafts (7 answers, 97 s, medians) and
     Qwen3.5 4B on 15 of 30 (14 answers, 56 s), against 30 of 30 in 7 ms for PARLEY. On the drafts they repaired,
     fidelity is 0.689 and 0.535 against PARLEY's 0.916 and 0.910 (lower on every draft), at 2.0 and 2.9 times
     the changes, because they open the level up (floor share 0.55 and 0.67; the draft's is about 0.37).
-    The table's 90% and 60% are higher because its validity predicate does not ask for the exact enemy count.
-    **32² is not a test of ability yet:** 0 of 10 for both, but 51 of 65 and 75 of 113 answers were cut off at the
-    script's 4,072-token cap and lost. Write "0 of 10 under these limits" or re-run.
+    **At 32²** each model met every rule on 3 of 10 drafts, after 222 to 573 s (Gemma) and 216 to 437 s (Qwen), against
+    10 of 10 in 40 ms for PARLEY. Over all ten drafts fidelity is 0.647 and 0.289 against PARLEY's 0.951, lower on every
+    draft, and Qwen changes over half of all cells: closer to a redraw than a repair. All 14 failures used their 20 answers.
+    The table's validity is higher (90% and 60% at 16², 60% and 50% at 32²) because its predicate does not ask for the
+    exact enemy count.
 
 ### Limitations
 
 - LLMs: two models, one setting each, chosen on 8 held-out drafts (`llm/llm_pilot*.jsonl`). Both ended 3 of 8 valid, so both were
   run in full. Reasoning on (only "high" is offered) used all 12,000 tokens without an answer. Their times come from
-  another machine (below) and are not comparable in detail. The 300 s limit is checked between answers.
+  another machine (below) and are not comparable in detail. The time limit is checked between answers.
+- LLMs at 32²: these rows are a re-run with an 8,192-token cap and 1,200 s per draft (`llm/llm_runs_32.jsonl`; no answer cut off).
+  The first run (4,072 tokens, 300 s) gave 0 of 10 for both models, with 126 of 178 answers cut off and lost, because the
+  schema allows longer answers than that cap. State both limits in the paper. At 16² the first limits stand: no answer was cut off.
+- 3 of 10 each does not show that the two models are equally good.
 - 64² has 10 drafts, so with this many tests nothing there is significant after Holm.
 - Search methods got 60 s on 1 core; the workspace was shared between runs, so timings are approximate.
 - PCGRL was trained at 16² and applied to larger grids; no hyperparameter search was made.
@@ -335,7 +341,9 @@ Magnitude 0.3.55 on Windows 11, Ryzen 7 7800X3D, 32 GB RAM, RTX 5070 Ti 16 GB (d
 
 ```bash
 python journal/wp3/llm/run_llm.py --model MODEL_ID --mode edit --label gemma-edit --extra '{"reasoning_effort": "none"}'   # about 2 h; label qwen-edit for Qwen
-python journal/wp3/llm/llm_io.py      # scores llm_runs.jsonl into results/wp3b_runs.jsonl; expect 160 rows
+python journal/wp3/llm/run_llm.py --model MODEL_ID --mode edit --label gemma-edit-32 --extra '{"reasoning_effort": "none"}' \
+    --sizes 32 --max-tokens 8192 --limit 1200 --out journal/wp3/llm/llm_runs_32.jsonl      # 1 to 2 h per model
+python journal/wp3/llm/llm_io.py      # scores 16² from llm_runs.jsonl and 32² from llm_runs_32.jsonl into results/wp3b_runs.jsonl; expect 160 rows
 ```
 
 ## Limitations / next (WP3a)

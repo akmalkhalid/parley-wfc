@@ -35,10 +35,10 @@
 | 32² | EA-budget | 30 | 100% | 0.978 | 116.1 | 0.35 | 0.888 | 0.470 | 60.0 s |
 | 32² | EA-repair | 30 | 100% | 0.996 | 321.5 | 0.41 | 0.878 | 0.501 | 60.0 s |
 | 32² | PCGRL | 90 | 26% | 0.939 | 220.4 | 0.45 | 0.681 | 0.506 | 1.7 s |
-| 32² | Gemma 4 26B-1 | 10 | 0% | 0.997 | 3.7 | 0.33 | 0.633 | 0.467 | 56.1 s |
-| 32² | Gemma 4 26B-agent | 10 | 0% | 0.945 | 40.7 | 0.35 | 0.647 | 0.478 | 333.8 s |
-| 32² | Qwen3.5 4B-1 | 10 | 0% | 0.992 | 2.7 | 0.34 | 0.626 | 0.470 | 35.7 s |
-| 32² | Qwen3.5 4B-agent | 10 | 0% | 0.857 | 104.5 | 0.42 | 0.617 | 0.525 | 317.7 s |
+| 32² | Gemma 4 26B-1 | 10 | 0% | 0.916 | 37.9 | 0.35 | 0.620 | 0.490 | 63.9 s |
+| 32² | Gemma 4 26B-agent | 10 | 60% | 0.647 | 313.6 | 0.59 | 0.809 | 0.521 | 724.7 s |
+| 32² | Qwen3.5 4B-1 | 10 | 0% | 0.820 | 137.8 | 0.45 | 0.636 | 0.506 | 44.5 s |
+| 32² | Qwen3.5 4B-agent | 10 | 50% | 0.289 | 537.7 | 0.84 | 0.782 | 0.290 | 330.7 s |
 | 32² | Hetero-ability | 30 | 100% | 0.937 | 94.5 | 0.37 | 0.887 | 0.482 | 32 ms |
 | 32² | Hetero-preference | 30 | 100% | 0.947 | 116.5 | 0.37 | 0.886 | 0.482 | 39 ms |
 | 32² | Hetero-role | 30 | 100% | 0.948 | 117.3 | 0.36 | 0.887 | 0.478 | 36 ms |
@@ -78,15 +78,15 @@
 | 16² | PARLEY-random tau=2 | fidelity | 30 | +0.048 | 30 / 0 | 1.5e-04 |
 | 16² | PARLEY-random tau=2 | changes | 30 | -9.533 | 1 / 29 | 2.2e-04 |
 | 16² | Hybrid | fidelity | 10 | -0.067 | 0 / 10 | 9.8e-02 (n.s.) |
-| 16² | Hybrid | changes | 10 | -6.200 | 1 / 8 | 4.1e-01 (n.s.) |
+| 16² | Hybrid | changes | 10 | -6.200 | 1 / 8 | 3.8e-01 (n.s.) |
 | 16² | Keep-largest | fidelity | 30 | +0.048 | 29 / 1 | 1.6e-04 |
 | 16² | Keep-largest | changes | 30 | -24.633 | 0 / 30 | 1.5e-04 |
 | 16² | MGM | fidelity | 30 | -0.024 | 2 / 27 | 9.8e-04 |
 | 16² | MGM | changes | 30 | +21.567 | 30 / 0 | 1.5e-04 |
-| 16² | DSA | fidelity | 30 | +0.009 | 20 / 6 | 6.7e-01 (n.s.) |
+| 16² | DSA | fidelity | 30 | +0.009 | 20 / 6 | 6.1e-01 (n.s.) |
 | 16² | DSA | changes | 30 | -30.967 | 0 / 30 | 1.5e-04 |
 | 16² | EA-budget | fidelity | 30 | -0.064 | 0 / 30 | 1.5e-04 |
-| 16² | EA-budget | changes | 30 | +0.200 | 5 / 0 | 7.8e-01 (n.s.) |
+| 16² | EA-budget | changes | 30 | +0.200 | 5 / 0 | 7.1e-01 (n.s.) |
 | 16² | EA-repair | fidelity | 30 | -0.084 | 0 / 30 | 1.5e-04 |
 | 16² | EA-repair | changes | 30 | -51.800 | 0 / 30 | 1.5e-04 |
 | 16² | PCGRL | fidelity | 30 | -0.000 | 14 / 16 | 1.0e+00 (n.s.) |
@@ -95,7 +95,7 @@
 | 16² | Gemma 4 26B-1 | changes | 30 | +19.833 | 26 / 4 | 5.9e-04 |
 | 16² | Gemma 4 26B-agent | fidelity | 30 | +0.231 | 30 / 0 | 1.5e-04 |
 | 16² | Gemma 4 26B-agent | changes | 30 | -33.733 | 2 / 28 | 1.9e-04 |
-| 16² | Qwen3.5 4B-1 | fidelity | 30 | +0.031 | 19 / 11 | 6.1e-01 (n.s.) |
+| 16² | Qwen3.5 4B-1 | fidelity | 30 | +0.031 | 19 / 11 | 5.6e-01 (n.s.) |
 | 16² | Qwen3.5 4B-1 | changes | 30 | +14.033 | 25 / 5 | 3.9e-03 |
 | 16² | Qwen3.5 4B-agent | fidelity | 30 | +0.352 | 30 / 0 | 1.5e-04 |
 | 16² | Qwen3.5 4B-agent | changes | 30 | -56.333 | 1 / 29 | 1.5e-04 |
@@ -110,7 +110,7 @@
 | 32² | PARLEY-random tau=2 | fidelity | 30 | +0.032 | 30 / 0 | 1.5e-04 |
 | 32² | PARLEY-random tau=2 | changes | 30 | -27.767 | 0 / 30 | 1.5e-04 |
 | 32² | Hybrid | fidelity | 10 | -0.013 | 0 / 10 | 9.8e-02 (n.s.) |
-| 32² | Hybrid | changes | 10 | -6.900 | 1 / 9 | 1.2e-01 (n.s.) |
+| 32² | Hybrid | changes | 10 | -6.900 | 1 / 9 | 1.1e-01 (n.s.) |
 | 32² | Keep-largest | fidelity | 30 | +0.014 | 26 / 4 | 5.7e-04 |
 | 32² | Keep-largest | changes | 30 | -166.733 | 0 / 30 | 1.5e-04 |
 | 32² | MGM | fidelity | 30 | -0.008 | 1 / 28 | 1.7e-04 |
@@ -118,19 +118,19 @@
 | 32² | DSA | fidelity | 30 | +0.007 | 25 / 5 | 2.7e-02 |
 | 32² | DSA | changes | 30 | -155.433 | 0 / 30 | 1.5e-04 |
 | 32² | EA-budget | fidelity | 30 | -0.028 | 0 / 30 | 1.5e-04 |
-| 32² | EA-budget | changes | 30 | +0.300 | 7 / 0 | 3.7e-01 (n.s.) |
+| 32² | EA-budget | changes | 30 | +0.300 | 7 / 0 | 3.5e-01 (n.s.) |
 | 32² | EA-repair | fidelity | 30 | -0.047 | 0 / 30 | 1.5e-04 |
 | 32² | EA-repair | changes | 30 | -205.033 | 0 / 30 | 1.5e-04 |
 | 32² | PCGRL | fidelity | 30 | +0.010 | 28 / 2 | 1.5e-04 |
 | 32² | PCGRL | changes | 30 | -103.933 | 0 / 30 | 1.5e-04 |
-| 32² | Gemma 4 26B-1 | fidelity | 10 | -0.046 | 0 / 10 | 9.8e-02 (n.s.) |
-| 32² | Gemma 4 26B-1 | changes | 10 | +116.100 | 10 / 0 | 9.8e-02 (n.s.) |
-| 32² | Gemma 4 26B-agent | fidelity | 10 | +0.006 | 5 / 5 | 1.0e+00 (n.s.) |
-| 32² | Gemma 4 26B-agent | changes | 10 | +79.100 | 9 / 1 | 1.0e+00 (n.s.) |
-| 32² | Qwen3.5 4B-1 | fidelity | 10 | -0.041 | 1 / 9 | 1.2e-01 (n.s.) |
-| 32² | Qwen3.5 4B-1 | changes | 10 | +117.100 | 10 / 0 | 9.8e-02 (n.s.) |
-| 32² | Qwen3.5 4B-agent | fidelity | 10 | +0.094 | 7 / 3 | 8.2e-01 (n.s.) |
-| 32² | Qwen3.5 4B-agent | changes | 10 | +15.300 | 7 / 3 | 1.0e+00 (n.s.) |
+| 32² | Gemma 4 26B-1 | fidelity | 10 | +0.035 | 6 / 4 | 1.0e+00 (n.s.) |
+| 32² | Gemma 4 26B-1 | changes | 10 | +81.900 | 10 / 0 | 9.8e-02 (n.s.) |
+| 32² | Gemma 4 26B-agent | fidelity | 10 | +0.304 | 10 / 0 | 9.8e-02 (n.s.) |
+| 32² | Gemma 4 26B-agent | changes | 10 | -193.800 | 0 / 10 | 9.8e-02 (n.s.) |
+| 32² | Qwen3.5 4B-1 | fidelity | 10 | +0.131 | 9 / 1 | 1.1e-01 (n.s.) |
+| 32² | Qwen3.5 4B-1 | changes | 10 | -18.000 | 3 / 7 | 1.0e+00 (n.s.) |
+| 32² | Qwen3.5 4B-agent | fidelity | 10 | +0.662 | 10 / 0 | 9.8e-02 (n.s.) |
+| 32² | Qwen3.5 4B-agent | changes | 10 | -417.900 | 0 / 10 | 9.8e-02 (n.s.) |
 | 32² | Hetero-ability | fidelity | 30 | +0.012 | 30 / 0 | 1.5e-04 |
 | 32² | Hetero-ability | changes | 30 | +21.933 | 30 / 0 | 1.5e-04 |
 | 32² | Hetero-preference | fidelity | 30 | +0.002 | 17 / 8 | 1.0e+00 (n.s.) |
@@ -153,7 +153,7 @@
 | 64² | EA-budget | changes | 10 | +0.700 | 3 / 0 | 1.0e+00 (n.s.) |
 | 64² | EA-repair | fidelity | 10 | -0.025 | 0 / 10 | 9.8e-02 (n.s.) |
 | 64² | EA-repair | changes | 10 | -641.700 | 0 / 10 | 9.8e-02 (n.s.) |
-| 64² | PCGRL | fidelity | 10 | +0.019 | 8 / 1 | 2.2e-01 (n.s.) |
+| 64² | PCGRL | fidelity | 10 | +0.019 | 8 / 1 | 2.0e-01 (n.s.) |
 | 64² | PCGRL | changes | 10 | -674.533 | 0 / 10 | 9.8e-02 (n.s.) |
 | 64² | Hetero-ability | fidelity | 10 | +0.013 | 10 / 0 | 9.8e-02 (n.s.) |
 | 64² | Hetero-ability | changes | 10 | +85.300 | 10 / 0 | 9.8e-02 (n.s.) |
