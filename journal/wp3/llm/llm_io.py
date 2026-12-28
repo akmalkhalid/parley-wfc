@@ -1,7 +1,8 @@
 """WP3b, local LLM baseline: write the drafts for run_llm.py and score its answers.
 
     python journal/wp3/llm/llm_io.py --export     # drafts.json (30 at 16x16, 10 at 32x32, 8 pilot drafts)
-    python journal/wp3/llm/llm_io.py              # adds LLM-1 and LLM-agent rows to ../results/wp3b_runs.jsonl
+    python journal/wp3/llm/llm_io.py              # adds two rows per model and draft to ../results/wp3b_runs.jsonl
+"-1" is the model's first answer, "-agent" its last one after validator feedback.
 Scoring uses the same measure() as every other method; the model's own validator is not trusted.
 """
 import argparse
@@ -35,16 +36,19 @@ def export():
     print(len(out), "drafts written")
 
 
+NAMES = {"gemma-edit": "Gemma 4 26B", "qwen-edit": "Qwen3.5 4B"}      # label of the full run: name in the tables
+
+
 def score():
     path = os.path.join(RES, "wp3b_runs.jsonl")
     with open(path) as fh:
-        keep = [x for x in fh if not json.loads(x)["method"].startswith("LLM")]
+        keep = [x for x in fh if "model" not in json.loads(x)]
     n = 0
     with open(os.path.join(HERE, "llm_runs.jsonl")) as fh:
         for r in map(json.loads, fh):
             d = get_draft(r["size"], r["seed"])
-            for name, rounds in (("LLM-1", r["rounds"][:1]), ("LLM-agent", r["rounds"])):
-                row = {"method": name, "size": r["size"], "seed": r["seed"], "n_enemy_target": r["n_enemies"],
+            for name, rounds in (("1", r["rounds"][:1]), ("agent", r["rounds"])):
+                row = {"method": f"{NAMES[r['label']]}-{name}", "size": r["size"], "seed": r["seed"], "n_enemy_target": r["n_enemies"],
                        "trace": [], "model": r["model"], "answers": len(rounds),
                        "time": sum(x["time"] for x in rounds)}
                 got = [x["rows"] for x in rounds if x["rows"]]

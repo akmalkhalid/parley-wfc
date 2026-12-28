@@ -92,22 +92,23 @@ first 3 drafts at 32² and 2 at 64². Same drafts in both columns; "–" = no le
 
 | Size | Method | 60 s: solved, fidelity, changes | 10 min: solved, fidelity, changes |
 |---|---|---|---|
-| 32² | **PARLEY τ=0 (46 ms)** | 3/3, 0.917, 143 | same |
+| 32² | **PARLEY τ=0 (39 ms)** | 3/3, 0.954, 128 | same |
 | 32² | ASP-repair-cg | 3/3, 0.862, 125 | 3/3, 0.855, 125 |
-| 32² | ASP-budget | 1/3, 0.842, 138 | 1/3, 0.846, 138 |
+| 32² | ASP-budget | 0/3 | 1/3, 0.843, 120 |
 | 32² | ASP-wfc-pf | 0/3 | **3/3, 1.000, 391** (first level after 161–206 s; floor share 0.15–0.28) |
 | 32² | ASP-repair (default search) | 3/3, 0.947, 302 | 3/3, 0.874, 205 |
 | 32² | CPSAT-repair | 3/3, 0.031, 702 | 3/3, 0.294, 551 |
-| 64² | **PARLEY τ=0 (0.4 s)** | 2/2, 0.958, 526 | same |
+| 64² | **PARLEY τ=0 (0.4 s)** | 2/2, 0.967, 506 | same |
 | 64² | ASP-repair-cg | 2/2, 0.896, 549 | 2/2, 0.895, 558 |
 | 64² | ASP-wfc-pf | 0/2 | 0/2 |
 | 64² | CPSAT-repair | 0/2 | 1/2, 0.049, 2700 |
 
-- **More time does not change the comparison with the best repair setting.** ASP-repair-cg finds its
+- **More time does not change the comparison with the best repair setting.** (At PARLEY's own, now smaller,
+  change budget ASP solves 1 of 3 drafts at 32² in 10 minutes.) ASP-repair-cg finds its
   last improvement within 4 s and is then stuck; single drafts move both ways between the two
   budgets (e.g. 110 → 151 and 148 → 118 changes) because threads and search order differ.
 - **More time does matter for strict WFC at 32²**: exact, fully pattern-consistent, connected levels
-  appear after about 3 minutes, at 2.7x PARLEY's changes and with less floor. Still nothing at 64².
+  appear after about 3 minutes, at 3.1x PARLEY's changes and with less floor. Still nothing at 64².
 - The default-search and CP-SAT runs keep improving but stay behind PARLEY on changes.
 - Only 3 and 2 drafts, one solver seed each: descriptive, no test is meaningful here.
 
