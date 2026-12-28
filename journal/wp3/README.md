@@ -71,8 +71,9 @@ including the weaker settings and CP-SAT, is in the log):
    (0.859 vs 0.865 on the 9 drafts it solved), solves 3 of 10 drafts at 32² and none at 64².
 4. **Exact strict WFC with connectivity works at 16² and stops there.** ASP-wfc-pf reaches perfect
    fidelity on all ten 16² drafts by changing ~2.5x as many cells as PARLEY; nothing at 32² or 64² in 60 s.
-5. **What PARLEY can claim** is the combination: validity by proof, a balance of few changes and
-   high fidelity that no solver variant matched above 16², in 8 ms to 0.5 s. It cannot claim that
+5. **What PARLEY can claim** is the combination: validity by proof, few changes and a first valid level
+   in 8 ms to 0.5 s. (Corrected in WP3b: "a balance no other method matched" holds only among the
+   *solver* variants above 16²; a genetic algorithm on the same drafts beats it, see below.) It cannot claim that
    solvers fail, nor the fewest changes, nor the highest fidelity.
 6. Fidelity alone misleads: the branch-and-bound ASP runs score 0.94–0.98 at 32²+ by filling the
    level with wall (floor share 0.02–0.15). Keep the floor-share and diversity columns.
@@ -186,7 +187,6 @@ python journal/wp3/compare_reauction.py    # ~2 min; expect 360/360 identical wh
   branch-and-bound ASP rows can move to the supplement.
 - Factory: optimum unproven on 17 of 180 full-pipeline floors.
 - Lock-and-key has no solver baseline yet.
-- Hybrid (PARLEY warm start + CP-SAT polish) as a WP3b variant.
 
 ## Reproduce and validate
 

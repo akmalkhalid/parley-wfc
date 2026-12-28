@@ -48,10 +48,13 @@ def _softmax_choice(scores, rng, temp):
 
 
 class PARLEY:
-    def __init__(self, example, periodic=True):
+    def __init__(self, example, periodic=True, enemy_auction=False):
         """`periodic`: learn 2x2 patterns as if the example wraps around (as the
         WFC model used for the dungeon and Sokoban domains); False for examples
-        with a fixed up and down, such as a side-view platformer."""
+        with a fixed up and down, such as a side-view platformer.
+        `enemy_auction`: place dungeon enemies by pattern-aware bids instead of
+        at random (WP3b option, off by default)."""
+        self.enemy_auction = enemy_auction
         example = np.asarray(example)
         self.example = example
         self.num_tiles = int(example.max()) + 1
@@ -304,6 +307,21 @@ class PARLEY:
         return merges
 
     # ---- Phase C : resource-bidding negotiation ----------------------------
+    def _enemy_auction(self, grid, rng, n, temp):
+        """Place n enemies one by one. Every free floor cell bids the change in
+        valid 2x2 windows if it hosted the enemy; ties fall at random."""
+        H, W = grid.shape
+        for _ in range(n):
+            code = (grid[:-1, :-1] * self._win_w[0] + grid[:-1, 1:] * self._win_w[1]
+                    + grid[1:, :-1] * self._win_w[2] + grid[1:, 1:] * self._win_w[3])
+            now, gain = self.valid_win[code].astype(float), np.zeros((H, W))
+            for k, (dr, dc) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
+                alt = code + (T.Z_ENEMY - grid[dr:dr + H - 1, dc:dc + W - 1]) * self._win_w[k]
+                gain[dr:dr + H - 1, dc:dc + W - 1] += self.valid_win[alt] - now
+            free = np.argwhere(grid == T.Z_FLOOR)
+            free = free[rng.permutation(len(free))]
+            grid[tuple(free[_softmax_choice(gain[free[:, 0], free[:, 1]], rng, temp)])] = T.Z_ENEMY
+
     def _phase_resources(self, grid, rng, n_enemies=None, mode="bid", temp=0.0):
         floor_cells = list(map(tuple, np.argwhere(self._passable(grid))))
         if len(floor_cells) < 3:
@@ -345,7 +363,9 @@ class PARLEY:
             # independent of tau: tau acts only through the contest rule
             n_enemies = max(1, int(0.12 * len(remaining)))
         n_enemies = min(n_enemies, len(remaining), T.ZELDA_MAX_ENEMIES)
-        if n_enemies > 0 and remaining:
+        if self.enemy_auction and mode == "bid":
+            self._enemy_auction(grid, rng, n_enemies, temp)
+        elif n_enemies > 0 and remaining:
             idx = rng.choice(len(remaining), size=n_enemies, replace=False)
             for i in idx:
                 grid[remaining[i]] = T.Z_ENEMY
