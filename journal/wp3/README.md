@@ -61,7 +61,7 @@ including the weaker settings and CP-SAT, is in the log):
 | 64² | ASP-repair-cg | 100% | 0.900 | 566.2 | 0.40 | 0.493 | all within 10 s |
 | 64² | ASP-budget, ASP-wfc-pf | 0% | – | – | – | – | – |
 
-(The draft's floor share is about 0.37 at every size. CP-SAT stays far behind ASP at every size.)
+(The unchanged draft's floor share is about 0.33 at every size. CP-SAT stays far behind ASP at every size.)
 
 ### What it says
 
@@ -71,7 +71,7 @@ including the weaker settings and CP-SAT, is in the log):
    within 1–10 s, and its levels are not degenerate.
 3. **PARLEY keeps the local style better than minimal repair.** Its fidelity is higher than ASP-repair-cg's
    on every draft (25 of 25). Asked for the best fidelity at PARLEY's own change budget, ASP solves 8 of 10
-   drafts at 16² (0.871 vs 0.912 on those; ASP is higher on 5 of the 8) and none at 32² or 64² in 60 s.
+   drafts at 16² (0.871 vs 0.912 on those; PARLEY is higher on 5 of the 8, ASP on 3; not significant) and none at 32² or 64² in 60 s.
 4. **Exact strict WFC with connectivity works at 16² and stops there.** ASP-wfc-pf reaches perfect
    fidelity on all ten 16² drafts by changing ~3x as many cells as PARLEY; nothing at 32² or 64² in 60 s.
 5. **What PARLEY can claim** is the combination: validity by proof, few changes and a first valid level
@@ -283,7 +283,8 @@ Paired tests: `logs/wp3b_summary.log`.
 
 1. **PARLEY does not have the best balance of changes and fidelity.** With the same draft, enemy
    count and number of changes, the genetic algorithm reaches 0.978 / 0.978 / 0.977 against PARLEY's
-   0.914 / 0.949 / 0.965 (16² / 32² / 64²), higher on every draft. The paper must not claim that no
+   0.914 / 0.949 / 0.965 (16² / 32² / 64²), higher on all 70 drafts and with a valid
+   level on 68 (its level was invalid on one draft at 16² and one at 64²). The paper must not claim that no
    method matches PARLEY's balance.
 2. **What PARLEY keeps is the guarantee and the speed.** Its valid level comes in 7 ms / 40 ms / 0.42 s;
    the genetic algorithm's first valid level in 0.11 s / 0.77 s / 7.5 s (medians), 15 to 19 times later.
@@ -310,7 +311,7 @@ Paired tests: `logs/wp3b_summary.log`.
     was valid. With feedback at 16², Gemma 4 26B met every rule on 24 of 30 drafts (7 answers, 97 s, medians) and
     Qwen3.5 4B on 15 of 30 (14 answers, 56 s), against 30 of 30 in 7 ms for PARLEY. On the drafts they repaired,
     fidelity is 0.689 and 0.535 against PARLEY's 0.916 and 0.910 (lower on every draft), at 2.0 and 2.9 times
-    the changes, because they open the level up (floor share 0.55 and 0.67; the draft's is about 0.37).
+    the changes, because they open the level up (floor share 0.55 and 0.67; the draft's is about 0.33, PARLEY's 0.38).
     **At 32²** each model met every rule on 3 of 10 drafts, after 222 to 573 s (Gemma) and 216 to 437 s (Qwen), against
     10 of 10 in 40 ms for PARLEY. Over all ten drafts fidelity is 0.647 and 0.289 against PARLEY's 0.951, lower on every
     draft, and Qwen changes over half of all cells: closer to a redraw than a repair. All 14 failures used their 20 answers.
