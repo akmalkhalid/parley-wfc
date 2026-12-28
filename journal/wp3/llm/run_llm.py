@@ -7,8 +7,8 @@ when that server is local (Magnitude: http://127.0.0.1:10100/inference/v1).
     python run_llm.py --model NAME                               # 30 drafts at 16x16, 10 at 32x32
 
 Each draft gives two rows in llm_runs.jsonl from one conversation:
-  LLM-1      the first answer
-  LLM-agent  a validator reports what is wrong and the model answers again, until the
+  MODEL-1      the first answer
+  MODEL-agent  a validator reports what is wrong and the model answers again, until the
              level is valid, --rounds answers have been given or --limit seconds have passed
 --mode grid: every answer is a whole level, and the model sees the conversation so far.
 --mode edit: every answer is a list of cell changes, applied to the current level; the model
