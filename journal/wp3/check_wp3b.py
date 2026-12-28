@@ -69,10 +69,10 @@ for S in (4, 8, 16, 24):
             for tau in (0.0, 2.0):
                 res.append(hetero.HeteroPARLEY(INP, kind).generate(S, S, rng, init_grid=g, temp=tau)[0])
         for tau in (0.0, 2.0):
-            res.append(PARLEY(INP, enemy_auction=True).generate(S, S, rng, init_grid=g, temp=tau)[0])
+            res.append(PARLEY(INP, enemy_auction=False).generate(S, S, rng, init_grid=g, temp=tau)[0])
         n += len(res)
         bad += sum(not AGENT.is_valid(x) for x in res)
-check("Keep-largest, Hetero-* and PARLEY-bid valid on adversarial inputs", bad == 0, f"({n} levels)")
+check("Keep-largest, Hetero-* and PARLEY-random valid on adversarial inputs", bad == 0, f"({n} levels)")
 
 from pcg import pcgrl  # noqa: E402
 D = np.stack([get_draft(16, i) for i in range(8)])

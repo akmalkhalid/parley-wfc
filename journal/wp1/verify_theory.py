@@ -159,6 +159,36 @@ def main():
                 ok &= zelda.evaluate(out)["playable"]
     check("Prop 1", "Phase C places P, K, D validly on the smallest legal region (3 cells)", ok)
 
+    # ---- Proposition 1 (enemy auctions: feasible winners, exact count, best bid) ----
+    n_place = bad_set = bad_greedy = n_steps = 0
+    for S in (4, 8, 16):
+        for name, g0 in adversarial_inputs(S, np.random.default_rng(S)).items():
+            lvl, _ = agent.generate(S, S, np.random.default_rng(S), init_grid=g0, temp=0.0,
+                                    n_enemies=0, polish=False)
+            free = int((lvl == T.Z_FLOOR).sum())
+            for tau in TEMPS:
+                for n_en in {0, 1, free // 2, free}:
+                    g = lvl.copy()
+                    agent._enemy_auction(g, np.random.default_rng(n_en), n_en, tau)
+                    diff = g != lvl
+                    n_place += 1
+                    bad_set += not (diff.sum() == n_en and (lvl[diff] == T.Z_FLOOR).all()
+                                    and (g[diff] == T.Z_ENEMY).all())
+            g = lvl.copy()                       # tau = 0 against exhaustive evaluation
+            for _ in range(min(free, 5)):
+                best = -1.0
+                for c in map(tuple, np.argwhere(g == T.Z_FLOOR)):
+                    h = g.copy()
+                    h[c] = T.Z_ENEMY
+                    best = max(best, agent.fidelity(h))
+                agent._enemy_auction(g, np.random.default_rng(1), 1, 0.0)
+                n_steps += 1
+                bad_greedy += abs(agent.fidelity(g) - best) > 1e-12
+    check("Prop 1", "every enemy auction ends on a free floor cell and places exactly the asked "
+          "number, any tau, up to a full floor", bad_set == 0, f"{n_place} runs")
+    check("Prop 1", "at tau = 0 each enemy takes a cell that keeps the most learned windows "
+          "(exhaustive)", bad_greedy == 0, f"{n_steps} placements")
+
     # ---- Proposition 3 (Stage A is a monotone anytime repair) ------------------
     def phi(grid):
         H, W = grid.shape

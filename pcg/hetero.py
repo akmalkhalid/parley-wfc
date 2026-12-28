@@ -86,5 +86,9 @@ class HeteroPARLEY(parley.PARLEY):
         rest = np.flatnonzero(~taken)
         if n_enemies is None:
             n_enemies = max(1, int(0.12 * len(rest)))
-        for i in rng.choice(rest, min(n_enemies, len(rest), T.ZELDA_MAX_ENEMIES), replace=False):
-            grid[tuple(pts[i])] = T.Z_ENEMY
+        n_enemies = min(n_enemies, len(rest), T.ZELDA_MAX_ENEMIES)
+        if self.enemy_auction:                  # enemies are nobody's role: all free cells bid
+            self._enemy_auction(grid, rng, n_enemies, temp)
+        else:
+            for i in rng.choice(rest, n_enemies, replace=False):
+                grid[tuple(pts[i])] = T.Z_ENEMY

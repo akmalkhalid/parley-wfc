@@ -151,7 +151,7 @@ def main():
     S = args.size
     inp = T.ZELDA_CANONICAL
     model = wfc.WFCModel(inp, N=2, periodic_input=True, symmetry=1)
-    agent = parley.PARLEY(inp)
+    agent = parley.PARLEY(inp, enemy_auction=False)   # as when this study was run
     if args.drafts == "wfc":
         drafts = [model.generate(S, S, np.random.default_rng(1000 + s), max_restarts=30)[0]
                   for s in range(args.seeds)]

@@ -48,12 +48,12 @@ def _softmax_choice(scores, rng, temp):
 
 
 class PARLEY:
-    def __init__(self, example, periodic=True, enemy_auction=False):
+    def __init__(self, example, periodic=True, enemy_auction=True):
         """`periodic`: learn 2x2 patterns as if the example wraps around (as the
         WFC model used for the dungeon and Sokoban domains); False for examples
         with a fixed up and down, such as a side-view platformer.
-        `enemy_auction`: place dungeon enemies by pattern-aware bids instead of
-        at random (WP3b option, off by default)."""
+        `enemy_auction`: place dungeon enemies by pattern-aware bids (default);
+        False draws their cells at random, as up to WP3b."""
         self.enemy_auction = enemy_auction
         example = np.asarray(example)
         self.example = example
@@ -375,6 +375,13 @@ class PARLEY:
         if p.sum() == 0:
             p = np.ones_like(p)
         return p / p.sum()
+
+    def fidelity(self, grid):
+        """Share of 2x2 windows that are learned patterns."""
+        g = np.asarray(grid).astype(np.int64)
+        code = (g[:-1, :-1] * self._win_w[0] + g[:-1, 1:] * self._win_w[1]
+                + g[1:, :-1] * self._win_w[2] + g[1:, 1:] * self._win_w[3])
+        return float(self.valid_win[code].mean())
 
     # ---- validity predicate used by Stage D ------------------------------------
     def is_valid(self, grid):

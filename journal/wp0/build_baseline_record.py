@@ -244,13 +244,13 @@ def write_markdown(summ, stats, abl, qd, maze, rob, scal, ea16, rnd16, checks):
       "(single process; runs executed two at a time on a 2-core machine).\n")
 
     w("## Table 2: ablation of negotiation phases (tau = 0)\n")
-    w("| Variant | Playable | Single-region | Fitness | Conf. playable / fitness |")
-    w("|---|---|---|---|---|")
+    w("| Variant | Playable | Single-region | Fitness | Pattern fidelity | Conf. playable / fitness |")
+    w("|---|---|---|---|---|---|")
     for k, d in abl.items():
         c = CONF["ablation"].get(k)
         cs = f"{pct(c[0])} / {c[1]:.3f}" if c else "— (new)"
         w(f"| {k} | {pct(d['playable'])} | {pct(d['single_region'])} | "
-          f"{d['fitness_mean']:.3f} | {cs} |")
+          f"{d['fitness_mean']:.3f} | {d.get('fidelity', float('nan')):.3f} | {cs} |")
 
     w("\n## Table 3: quality-diversity temperature sweep\n")
     w("| tau | Playable | Fitness | Pairwise diversity | Unique | Rounds | Concessions "

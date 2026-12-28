@@ -4,7 +4,7 @@ Same WFC drafts and seeds as run_solver_baseline.py. Methods that repair a draft
 get PARLEY's (tau = 0) enemy count on that draft, as the solvers did.
 
   PARLEY tau=0, 2     Stage D on
-  PARLEY-bid tau=0, 2 the same with pattern-aware enemy placement (option, off by default)
+  PARLEY-random tau=0, 2  the same with enemies placed at random (PARLEY before WP3b)
   Keep-largest        keep the largest open region, wall off the rest, random entities
   MGM, DSA            classic DCOP algorithms on one shared utility (pcg/dcop.py)
   EA-repair           genetic algorithm on the draft, --limit seconds
@@ -39,7 +39,7 @@ from pcg import baselines, dcop, hetero, parley, strong_baselines as SB, tiles a
 INP = T.ZELDA_CANONICAL
 AGENT = parley.PARLEY(INP)
 MODEL = wfc.WFCModel(INP, N=2, periodic_input=True, symmetry=1)
-QUICK = ["PARLEY tau=0", "PARLEY tau=2", "PARLEY-bid tau=0", "PARLEY-bid tau=2", "Keep-largest", "MGM", "DSA",
+QUICK = ["PARLEY tau=0", "PARLEY tau=2", "PARLEY-random tau=0", "PARLEY-random tau=2", "Keep-largest", "MGM", "DSA",
          "Hetero-ability", "Hetero-preference", "Hetero-role"]
 SLOW = ["cWFC-retry", "EA-repair", "EA-budget", "EWFC", "EWFC+"]
 
@@ -83,8 +83,8 @@ def run_one(job):
     budget = int(((base != T.Z_SOLID) != (d != T.Z_SOLID)).sum())
     rng = np.random.default_rng(1000 + s)
     trace, extra = [], {}
-    if name.startswith("PARLEY-bid"):
-        out = [(name, *parley.PARLEY(INP, enemy_auction=True).generate(
+    if name.startswith("PARLEY-random"):
+        out = [(name, *parley.PARLEY(INP, enemy_auction=False).generate(
             S, S, rng, init_grid=d, temp=float(name[-1])))]
     elif name.startswith("PARLEY"):
         out = [(name, *AGENT.generate(S, S, rng, init_grid=d, temp=float(name[-1])))]

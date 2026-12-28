@@ -162,7 +162,10 @@ replace every $U$- and $\en$-tile by $\f$; $Q\gets\Pass(x)$\;
 $c_\pl\gets\sel(\text{distance to centroid over }Q)$\;
 $c_\dr\gets\sel(\text{path distance from }c_\pl\text{ over }Q\setminus\{c_\pl\}\text{ reachable from }c_\pl)$\;
 $c_\ke\gets\sel(-|\text{dist}(c_\pl,\cdot)-\text{dist}(c_\dr,\cdot)|\text{ over cells of }Q\setminus\{c_\pl,c_\dr\}\text{ reachable from both})$\;
-place $\pl,\ke,\dr$; place $\min(m_\en,\cdot)$ enemies on other cells of $Q$\;
+place $\pl,\ke,\dr$\;
+\For{each of $\min(m_\en,\cdot)$ enemies}{
+  place $\en$ at $\sel(\text{learned windows gained if the cell held }\en\text{, over the floor cells of }Q)$\;
+}
 \tcp{Stage D: validity-preserving repair (structural cells only)}
 \Repeat{no agent moves or $R_D$ rounds}{
   select movers as in Stage A; keep the largest subsets that leave $x$ valid (group testing)\;
@@ -234,10 +237,22 @@ Because $Q$ is connected, every cell is reachable from $c_\pl$, so the door's
 feasible set is $Q\setminus\{c_\pl\}$, of size at least 2, and the key's is
 $Q\setminus\{c_\pl,c_\dr\}$, of size at least 1. By
 Lemma~\ref{lem:support} each winner is feasible, so the three cells are
-distinct cells of $Q$. Enemies are drawn without replacement from the remaining
-cells of $Q$ and capped at $m_\en$. All placed tiles are passable, so the
+distinct cells of $Q$. The number of enemies is capped at $m_\en$ and at the
+$|Q|-3$ cells left. They are placed one at a time. Each is auctioned over the
+cells of $Q$ that still hold floor, so before each auction at least one feasible
+cell remains, every bid is finite, and by Lemma~\ref{lem:support} the winner is
+a floor cell of $Q$. It then holds $\en$ and leaves the feasible set. All placed tiles are passable, so the
 support stays $Q$, one region, and $\ke,\dr$ are reachable from $\pl$.
 \end{proof}
+
+\paragraph{Pattern-aware enemies.} A floor cell $i$ bids
+$\sum_{Q'\in\mathcal{W}(i)}\big(v(Q'\mid x_i=\en)-v(Q')\big)$ for an enemy, the
+change in the number of learned $2\times2$ windows around it (notation of
+Section~\ref{sec:repair}); equal bids are ordered at random. At $\tau=0$ each
+enemy therefore takes a cell that keeps the most learned windows given the
+enemies already placed. This is a greedy rule: it does not claim the best joint
+placement. The guarantee uses only that the bids are finite, not what they
+measure.
 
 \begin{corollary}[More unique entities]\label{cor:entities}
 The argument extends verbatim to any set $U$ of unique entity types placed by
@@ -312,8 +327,9 @@ stops earlier), and each round evaluates every cell against $|\Sigma_S|$
 candidates over at most four windows and compares it with eight neighbours. By
 Lemma~\ref{lem:merge}, Stage~B performs at most $k_0-1$ merges, each needing
 one region labelling and one breadth-first search, both $O(n)$. Stage~C runs
-two breadth-first searches and three selections over at most $n$ candidates,
-$O(n)$.
+two breadth-first searches, three selections over at most $n$ candidates and at
+most $m_\en$ enemy auctions, each scoring every cell on at most four windows.
+With $m_\en$ fixed this is $O(n)$.
 \end{proof}
 
 Both terms are reached in practice. On WFC drafts $k_0$ is small (at most 184
@@ -322,7 +338,7 @@ at $n=4096$), so the repair is close to linear: from $16^2$ to $64^2$ cells
 $64^2$ checkerboard ($k_0=2048$) the quadratic term dominates: 2{,}016 merges in
 7.5\,s.
 
-\subsection{Local repair}
+\subsection{Local repair}\label{sec:repair}
 
 Write $v(Q)\in\{0,1\}$ for whether the $2\times2$ window $Q$ is a learned
 pattern, $\mathcal{W}(i)$ for the in-grid windows containing cell $i$ (at most
@@ -752,7 +768,7 @@ Result & Mechanism & Code \\
 \midrule
 Lemma~\ref{lem:support} & masked contest rule & \texttt{\_softmax\_choice}, l.~31--47\\
 Lemma~\ref{lem:merge}, Remark~\ref{rem:cap} & corridor carving, merge bound & \texttt{\_phase\_connect}, \texttt{\_carve\_path}\\
-Prop.~\ref{prop:auction}, Cor.~\ref{cor:entities} & masked sequential auctions & \texttt{\_phase\_resources}\\
+Prop.~\ref{prop:auction}, Cor.~\ref{cor:entities} & masked sequential auctions & \texttt{\_phase\_resources}, \texttt{\_enemy\_auction}\\
 Theorem~\ref{thm:validity} & guard before Stage B & \texttt{generate}\\
 Prop.~\ref{prop:mgm} & pattern objective, random priorities & \texttt{\_phase\_local}, \texttt{\_window\_scores}\\
 Remark~\ref{rem:saturation} & $\tau$ only in the contest rule & \texttt{generate}, \texttt{\_phase\_resources}\\
@@ -770,7 +786,7 @@ Prop.~\ref{prop:reauction} & re-auction round & \texttt{pcg/factory.py}, \texttt
 \begin{table}[h]
 \centering\small
 \caption{Empirical checks of the theory (\texttt{verify\_theory.py}, full
-mode; 23 checks).}\label{tab:checks}
+mode; 25 checks).}\label{tab:checks}
 \begin{tabular}{@{}p{3.1cm}p{8.6cm}l@{}}
 \toprule
 Result & Check & Outcome\\
@@ -784,7 +800,9 @@ Remark~\ref{rem:cap} & former bound of 400 fails at $64^2$ (regression guard);
 WFC drafts need at most 184 merges & pass\\
 Prop.~\ref{prop:noB} & without Stage B, failure $\Leftrightarrow$ player region
 $<3$ cells & 30/30 seeds\\
-Prop.~\ref{prop:auction} & three-cell supports, every $\tau$ & pass\\
+Prop.~\ref{prop:auction} & three-cell supports, every $\tau$; enemy auctions on 7
+adversarial inputs, $4^2$ to $16^2$, every $\tau$, up to a full floor: only free
+floor cells, exact number; at $\tau=0$ exhaustive search confirms the best cell & pass\\
 Prop.~\ref{prop:mgm} & $\Phi$ strictly rises in every committing round (120
 rounds, WFC and noisy drafts, $16^2$ and $32^2$); no two movers share a window;
 local optimum within 5 rounds & pass\\

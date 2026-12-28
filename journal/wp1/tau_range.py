@@ -30,7 +30,7 @@ def main():
     args = ap.parse_args()
     inp = T.ZELDA_CANONICAL
     model = wfc.WFCModel(inp, N=2, periodic_input=True, symmetry=1)
-    agent = parley.PARLEY(inp)
+    agent = parley.PARLEY(inp, enemy_auction=False)   # as when this study was run
     drafts = [model.generate(16, 16, np.random.default_rng(1000 + s), max_restarts=30)[0]
               for s in range(args.seeds)]
     out = {}
