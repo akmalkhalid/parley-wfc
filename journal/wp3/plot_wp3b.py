@@ -25,6 +25,7 @@ STYLE = {  # method: (label, marker, colour)
     "DSA": ("DSA (agents, no protocol)", "v", "#555555"),
     "MGM": ("MGM (agents, no protocol)", "<", "#555555"),
     "PCGRL": ("PCGRL (reinforcement learning)", "P", "#8A6D1F"),
+    "LLM-agent": ("Local LLM with validator feedback (n = 30, 10)", "h", "#6B4C9A"),
     "Keep-largest": ("Keep largest region only", "X", "#8A8A8A"),
 }
 

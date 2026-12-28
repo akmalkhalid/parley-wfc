@@ -48,8 +48,9 @@ def score():
                        "trace": [], "model": r["model"], "answers": len(rounds),
                        "time": sum(x["time"] for x in rounds)}
                 got = [x["rows"] for x in rounds if x["rows"]]
-                if got:
-                    row.update(measure(AGENT, np.array([[TILES.index(c) for c in x] for x in got[-1]]), d))
+                # no usable answer leaves the draft as it was, and counts as an invalid level
+                g = np.array([[TILES.index(c) for c in x] for x in got[-1]]) if got else d
+                row.update(measure(AGENT, g, d))
                 keep.append(json.dumps(row) + "\n")
                 n += 1
     with open(path, "w") as fh:

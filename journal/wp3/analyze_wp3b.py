@@ -20,7 +20,7 @@ from pcg import diversity  # noqa: E402
 
 P = "PARLEY tau=0"
 ORDER = [P, "PARLEY tau=2", "PARLEY-random tau=0", "PARLEY-random tau=2", "Hybrid", "Keep-largest", "MGM", "DSA", "EA-budget", "EA-repair",
-         "PCGRL", "Hetero-ability", "Hetero-preference", "Hetero-role",
+         "PCGRL", "LLM-1", "LLM-agent", "Hetero-ability", "Hetero-preference", "Hetero-role",
          "cWFC-retry", "EWFC", "EWFC-best", "EWFC+"]
 GENERATORS = ("cWFC-retry", "EWFC", "EWFC-best", "EWFC+")
 GUARANTEED = (P, "PARLEY tau=2", "PARLEY-random tau=0", "PARLEY-random tau=2", "Hybrid", "Keep-largest", "Hetero-ability",
