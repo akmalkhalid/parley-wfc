@@ -312,11 +312,12 @@ class PARLEY:
         valid 2x2 windows if it hosted the enemy; ties fall at random."""
         H, W = grid.shape
         for _ in range(n):
-            code = (grid[:-1, :-1] * self._win_w[0] + grid[:-1, 1:] * self._win_w[1]
-                    + grid[1:, :-1] * self._win_w[2] + grid[1:, 1:] * self._win_w[3])
+            g = self.alias[grid] if self.alias is not None else grid     # as Stage D scores tiles
+            code = (g[:-1, :-1] * self._win_w[0] + g[:-1, 1:] * self._win_w[1]
+                    + g[1:, :-1] * self._win_w[2] + g[1:, 1:] * self._win_w[3])
             now, gain = self.valid_win[code].astype(float), np.zeros((H, W))
             for k, (dr, dc) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
-                alt = code + (T.Z_ENEMY - grid[dr:dr + H - 1, dc:dc + W - 1]) * self._win_w[k]
+                alt = code + (T.Z_ENEMY - g[dr:dr + H - 1, dc:dc + W - 1]) * self._win_w[k]
                 gain[dr:dr + H - 1, dc:dc + W - 1] += self.valid_win[alt] - now
             free = np.argwhere(grid == T.Z_FLOOR)
             free = free[rng.permutation(len(free))]

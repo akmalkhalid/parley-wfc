@@ -241,12 +241,14 @@ class LockKeyPARLEY(PARLEY):
             grid[doors[j]] = DOORS[j]
         grid[goal] = LK_GOAL
 
-        # 7. enemies: fixed function of the support size, uniform positions
+        # 7. enemies: fixed function of the support size, placed by pattern-aware bids
         free = [c for c in cand if c not in taken]
         if n_enemies is None:
             n_enemies = max(1, int(0.12 * (len(cand) - len(taken))))
         n_enemies = min(n_enemies, T.ZELDA_MAX_ENEMIES, len(free))
-        if n_enemies > 0:
+        if self.enemy_auction:
+            self._enemy_auction(grid, rng, n_enemies, temp)
+        elif n_enemies > 0:
             for i in rng.choice(len(free), size=n_enemies, replace=False):
                 grid[free[i]] = T.Z_ENEMY
         self.last = {"guard": guard, "depth": D, "thresholds": bs, "pruned": pruned,

@@ -19,7 +19,7 @@
 | `journal/wp1/theory.tex` | Prop. 4 (Stage D), Definition 3 and Prop. 6 (ordered lock-and-key), Definition 4 and Prop. 7 (solvable Sokoban), Definition 5 and Prop. 8 (traversable platformer), Definition 6 and Prop. 9 (valid factory layout), Prop. 10 (re-auction round). |
 | `pcg/factory.py` | **Domain 4: production-floor layout.** `FactoryPARLEY(k)` with k machines (`reauction=True` by default); `FACTORY_EXAMPLE` (original 12x16 floor); `is_valid(grid, k)`; `handling_cost(grid, k)`; `min_size(k)`; canonical row-layout fallback. |
 | `journal/wp2/run_factory.py`, `compare_factory.py`, `dock_effect.py`, `make_factory_gallery.py` | Factory experiment, paired comparison with random-valid layouts, split of the cost into dock distance and detour, and `figures/factory_gallery.png`. |
-| `journal/wp1/verify_theory.py` | 23 checks (adds Stage D, lock-and-key, Sokoban, platformer, factory and the re-auction round). |
+| `journal/wp1/verify_theory.py` | 25 checks (adds Stage D, enemy bids, lock-and-key, Sokoban, platformer, factory and the re-auction round). |
 
 ## The lock-and-key domain
 
@@ -44,24 +44,27 @@ needed, and at most 0.9% of the support was pruned.
 
 | Drafts | Size | q | Route length τ=0 / τ=2 | Fidelity without → with Stage D (τ=0) | Diversity | Time (ms) |
 |---|---|---|---|---|---|---|
-| WFC | 16² | 1 | 62 / 39 | 0.786 → 0.851 | 0.506 | 8 |
-| WFC | 16² | 2 | 75 / 48 | 0.769 → 0.836 | 0.515 | 9 |
-| WFC | 16² | 3 | 82 / 54 | 0.753 → 0.825 | 0.520 | 11 |
-| WFC | 32² | 1 | 146 / 94 | 0.865 → 0.915 | 0.481 | 39 |
-| WFC | 32² | 2 | 189 / 106 | 0.861 → 0.912 | 0.482 | 46 |
-| WFC | 32² | 3 | 210 / 122 | 0.855 → 0.906 | 0.484 | 58 |
-| Noise | 16² | 1 | 69 / 42 | 0.720 → 0.804 | 0.562 | 11 |
-| Noise | 16² | 3 | 94 / 58 | 0.687 → 0.768 | 0.572 | 15 |
-| Noise | 32² | 1 | 144 / 97 | 0.834 → 0.895 | 0.523 | 73 |
-| Noise | 32² | 3 | 211 / 133 | 0.824 → 0.884 | 0.526 | 87 |
+| WFC | 16² | 1 | 62 / 38 | 0.873 → 0.903 | 0.503 | 8 |
+| WFC | 16² | 2 | 75 / 46 | 0.853 → 0.888 | 0.510 | 9 |
+| WFC | 16² | 3 | 82 / 53 | 0.835 → 0.877 | 0.518 | 10 |
+| WFC | 32² | 1 | 147 / 94 | 0.923 → 0.946 | 0.479 | 45 |
+| WFC | 32² | 2 | 190 / 106 | 0.919 → 0.943 | 0.480 | 47 |
+| WFC | 32² | 3 | 211 / 125 | 0.912 → 0.937 | 0.483 | 52 |
+| Noise | 16² | 1 | 69 / 42 | 0.828 → 0.866 | 0.556 | 12 |
+| Noise | 16² | 3 | 97 / 59 | 0.790 → 0.832 | 0.567 | 14 |
+| Noise | 32² | 1 | 141 / 91 | 0.891 → 0.928 | 0.522 | 79 |
+| Noise | 32² | 3 | 212 / 134 | 0.881 → 0.919 | 0.525 | 88 |
 
 All 48 cells are in `results/lockkey.json`; every run is in
 `results/lockkey_runs.jsonl`.
 
 What it shows:
-- **Stage D always helps fidelity** (+0.05 to +0.09) and never costs validity.
+- **Stage D always helps fidelity** (+0.02 to +0.07) and never costs validity.
+  The gain was larger (+0.05 to +0.09) when enemies were placed at random,
+  because enemy bids now do part of that work. Those first runs are kept as
+  `results/lockkey_first*`; `run_lockkey.py --random-enemies` reproduces them.
 - **Here temperature controls the route, not diversity.** At tau = 0 the
-  auctions pick the deepest cells, so routes are about 1.5 to 1.7 times
+  auctions pick the deepest cells, so routes are about 1.5 to 1.8 times
   longer than at tau = 2. Diversity barely moves. Temperature is a difficulty
   knob in this domain.
 - **The construction is cheap on WFC drafts**, which are long winding
@@ -332,15 +335,30 @@ Figure: `figures/factory_gallery.png` (one WFC and one noise draft at
 - The random-valid reference also has random docks, about half as far apart as
   at τ = 0, so the savings at τ = 0 are conservative.
 
-## Stage D on the dungeon domain
+## Stage D and enemy bids on the dungeon domain (`zelda_fidelity.py`)
 
-| Size | Fidelity without → with | Fitness without → with | Extra time |
-|---|---|---|---|
-| 16² | 0.792 → 0.866 | 0.905 → 0.904 | +4 ms |
-| 32² | 0.866 → 0.916 | 0.879 → 0.882 | +10 ms |
-| 64² | 0.914 → 0.957 | 0.852 → 0.854 | +68 ms |
+Since 28 Dec 2026 dungeon enemies are placed by pattern-aware bids (Akmal's decision for the paper):
+each free floor cell bids the change in learned 2x2 windows if it held the enemy, and the contest rule
+picks the winner. Before that, enemies fell on random cells. `PARLEY(..., enemy_auction=False)` gives the
+old behaviour. Validity is still proven (Proposition 1 in `theory.tex`).
 
-The full dungeon re-run with Stage D on is in `journal/wp2/zelda/`.
+Pattern fidelity, 30 WFC drafts per cell (10 at 64²), all levels valid:
+
+| Size | τ | Random enemies, no Stage D | Random enemies + Stage D (old) | Enemy bids, no Stage D | **Enemy bids + Stage D** |
+|---|---|---|---|---|---|
+| 16² | 0 | 0.793 | 0.863 | 0.883 | **0.914** |
+| 16² | 2 | 0.792 | 0.866 | 0.812 | **0.877** |
+| 32² | 0 | 0.871 | 0.918 | 0.927 | **0.949** |
+| 32² | 2 | 0.867 | 0.917 | 0.884 | **0.927** |
+| 64² | 0 | 0.920 | 0.958 | 0.935 | **0.965** |
+| 64² | 2 | 0.918 | 0.958 | 0.921 | **0.960** |
+
+- Fitness does not notice the change (0.921 against 0.922 at 16², τ = 0): it does not measure patterns.
+- The gain shrinks as τ grows, because the contest rule then picks lower bids too.
+- Time is unchanged within measurement noise.
+
+All dungeon tables were re-run (`journal/wp2/zelda/`, 13/13 consistency checks). The tables with random
+enemies are kept in `journal/wp2/zelda_first/`. The lock-and-key domain uses the same enemy bids.
 
 ## Reproduce and validate
 
@@ -358,5 +376,8 @@ python journal/wp2/compare_factory.py                      # expect 24/24 signif
 python journal/wp2/dock_effect.py --workers 3              # ~7 min; expect 1080/1080 costs reproduced
 python journal/wp2/run_factory.py --no-reauction           # optional: the first runs, factory_first*
 python journal/wp2/make_factory_gallery.py
-python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 23/23, exit=0 (~30 min)
+python journal/wp2/zelda_fidelity.py --seeds 30            # ~1 min; exit 1 if any level is invalid
+for x in main ablation quality_diversity maze robustness scalability; do python experiments/run_$x.py --seeds 30; done
+python journal/wp0/build_baseline_record.py --out journal/wp2/zelda   # expect 13/13
+python journal/wp1/verify_theory.py; echo "exit=$?"   # expect 25/25, exit=0 (~20 min)
 ```

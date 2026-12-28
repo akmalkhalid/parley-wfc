@@ -3,8 +3,8 @@
 | File | What it is |
 |---|---|
 | `theory.tex` / `theory.pdf` | Draft theory section (11 pages): formal model, the contest rule, monotone merging, sound auctions, the validity theorem, necessity of Stage B, monotone local repair, complexity, the enforceable constraint class, and gated placement for lock-and-key |
-| `verify_theory.py` | 23 empirical checks, one or more per result; exits non-zero on failure |
-| `verify_theory.log`, `results/verify_theory.json` | Output of the full run (23/23 pass, ~30 min) |
+| `verify_theory.py` | 25 empirical checks, one or more per result; exits non-zero on failure |
+| `verify_theory.log`, `results/verify_theory.json` | Output of the full run (25/25 pass, ~20 min) |
 
 ## Results in one line each
 

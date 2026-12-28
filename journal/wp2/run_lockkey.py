@@ -55,10 +55,13 @@ def main():
     ap.add_argument("--sizes", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--qs", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--temps", type=float, nargs="+", default=[0.0, 2.0])
+    ap.add_argument("--random-enemies", action="store_true",
+                    help="enemies on random cells, as in the first runs (lockkey_first*)")
     args = ap.parse_args()
+    out = "lockkey_first" if args.random_enemies else "lockkey"
     model = wfc.WFCModel(T.ZELDA_CANONICAL, N=2, periodic_input=True, symmetry=1)
     os.makedirs(OUT, exist_ok=True)
-    runs_fh = open(os.path.join(OUT, "lockkey_runs.jsonl"), "w")
+    runs_fh = open(os.path.join(OUT, out + "_runs.jsonl"), "w")
     summary = {}
     print(f"{'src':>5} {'S':>3} {'q':>2} {'tau':>4} {'D':>3} | {'valid':>6} {'sol':>6} "
           f"{'walls':>6} {'prune':>6} {'fid':>6} {'div':>6} {'ms':>6} {'guard':>5}")
@@ -66,7 +69,7 @@ def main():
         for S in args.sizes:
             drafts = drafts_for(source, S, args.seeds, model)
             for q in args.qs:
-                agent = LK.LockKeyPARLEY(T.ZELDA_CANONICAL, q=q)
+                agent = LK.LockKeyPARLEY(T.ZELDA_CANONICAL, q=q, enemy_auction=not args.random_enemies)
                 for tau in args.temps:
                     for pol in (True, False):
                         rows, levels = [], []
@@ -107,9 +110,9 @@ def main():
                               f"{d['pruned']:>6.1%} {d['fidelity']:>6.3f} {d['diversity']:>6.3f} "
                               f"{d['time_ms']:>6.0f} {d['guard']:>5.0%}", flush=True)
     runs_fh.close()
-    with open(os.path.join(OUT, "lockkey.json"), "w") as fh:
+    with open(os.path.join(OUT, out + ".json"), "w") as fh:
         json.dump({"config": vars(args), "summary": summary}, fh, indent=2)
-    print("saved journal/wp2/results/lockkey.json")
+    print(f"saved journal/wp2/results/{out}.json")
 
 
 if __name__ == "__main__":

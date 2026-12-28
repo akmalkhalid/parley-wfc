@@ -282,8 +282,8 @@ Proposition~\ref{prop:polish} Stage~D keeps the level strongly valid.
 The proof never uses the input example, the WFC model or the outcome of
 Stage~A. Validity is therefore \emph{by construction}: it does not depend on
 how good the draft is, and Stage~A can only affect quality. This matches the
-ablation, where removing Stage~A changed neither validity nor fitness (0.920
-vs 0.920, $p=0.47$; on WFC drafts there is almost nothing for it to repair, see Proposition~\ref{prop:mgm}).
+ablation, where removing Stage~A changed neither validity nor fitness (0.921
+with it, 0.922 without, $p=0.66$; on WFC drafts there is almost nothing for it to repair, see Proposition~\ref{prop:mgm}).
 
 \subsection{Necessity of connectivity negotiation}
 
@@ -334,7 +334,7 @@ With $m_\en$ fixed this is $O(n)$.
 
 Both terms are reached in practice. On WFC drafts $k_0$ is small (at most 184
 at $n=4096$), so the repair is close to linear: from $16^2$ to $64^2$ cells
-($16\times$ more) its time grew from 4\,ms to 317\,ms, about $n^{1.6}$. On a
+($16\times$ more) its time grew from 9\,ms to 423\,ms, about $n^{1.4}$. On a
 $64^2$ checkerboard ($k_0=2048$) the quadratic term dominates: 2{,}016 merges in
 7.5\,s.
 
@@ -379,12 +379,13 @@ The pattern-based objective is the one WFC itself satisfies. A WFC draft is
 therefore already optimal except where unique entities were reset to floor,
 which is why Stage~A leaves fitness unchanged on WFC drafts. Its value appears
 on drafts from other sources: on uniform noise with 70\% floor, it raises the
-share of learned windows in the final level from 0.49 to 0.74.
+share of learned windows in the final level from 0.54 to 0.78 (before Stage~D).
 
 
 Stage~A runs before corridors are carved and entities placed, so it cannot
-repair the windows those steps break: on WFC drafts, 21\% of the final level's
-windows were outside the learned patterns. Stage~D repeats the same
+repair the windows those steps break: on WFC drafts at $16^2$,
+without Stage~D, 12\% ($\tau=0$) to 19\% ($\tau=2$) of the final level's windows
+are outside the learned patterns. Stage~D repeats the same
 negotiation after Stage~C, but keeps a set of moves only if the level stays
 valid under the domain's own validity predicate $\mathcal{V}$ (strong validity
 for the dungeon, Definition~\ref{def:lockkey} for lock-and-key). Entity cells
@@ -410,9 +411,12 @@ cell. $\Phi$ takes finitely many values and there are $n$ cells, so the
 number of rounds is finite.
 \end{proof}
 
-On the dungeon domain Stage~D raises the share of learned windows from 0.79 to
-0.87 at $16^2$ and from 0.91 to 0.96 at $64^2$, with fitness and validity
-unchanged, and adds 4\,ms at $16^2$ and 68\,ms at $64^2$.
+On the dungeon domain Stage~D raises the share of learned windows from 0.88 to
+0.91 at $16^2$ and from 0.94 to 0.97 at $64^2$ for $\tau=0$, and from 0.81 to
+0.88 and 0.92 to 0.96 for $\tau=2$. Fitness and validity are unchanged, and it
+adds about 4\,ms at $16^2$ and 60\,ms at $64^2$. The enemy bids matter as much:
+with enemies on random cells instead, the full protocol reaches 0.86 at $16^2$
+for $\tau=0$ instead of 0.91.
 
 \begin{remark}[Where the temperature acts]\label{rem:saturation}
 The temperature enters only through $\sel$ in Stages~B and~C. Stage~A uses
@@ -528,8 +532,10 @@ goal is drawn from cells not reachable with $\dr_q$ closed; $f=P[D]\in C_q$
 qualifies and differs from every key, since keys are reachable with $\dr_q$
 closed. By Lemma~\ref{lem:support} every auction returns a feasible cell, which
 gives (i) and (ii). Cells no longer reachable with all doors open are pruned,
-so the support stays one region. By Proposition~\ref{prop:polish}, Stage~D
-preserves validity.
+so the support stays one region. Enemies are placed last, by the auctions of
+Proposition~\ref{prop:auction} over the remaining floor cells; they are passable
+and displace no key, door or goal, so (i) and (ii) are unaffected. By
+Proposition~\ref{prop:polish}, Stage~D preserves validity.
 \end{proof}
 
 The construction costs little on WFC drafts, which are long winding
