@@ -1,0 +1,12 @@
+seed 1/30 doneseed 2/30 doneseed 3/30 doneseed 4/30 doneseed 5/30 doneseed 6/30 doneseed 7/30 doneseed 8/30 doneseed 9/30 doneseed 10/30 doneseed 11/30 doneseed 12/30 doneseed 13/30 doneseed 14/30 doneseed 15/30 doneseed 16/30 doneseed 17/30 doneseed 18/30 doneseed 19/30 doneseed 20/30 doneseed 21/30 doneseed 22/30 doneseed 23/30 doneseed 24/30 doneseed 25/30 doneseed 26/30 doneseed 27/30 doneseed 28/30 doneseed 29/30 doneseed 30/30 done
+
+Method              Play  Excl1  Reach  1-reg  Fitness
+Vanilla WFC          0%     0%     0%     0%  0.639
+Constrained WFC      3%   100%     3%     0%  0.724
+PARLEY (ours)      100%   100%   100%   100%  0.906
+
+vs PARLEY (Mann-Whitney one-sided, Vargha-Delaney A12):
+  Vanilla WFC        p=1.46e-11  A12=1.000
+  Constrained WFC    p=3.02e-11  A12=0.984
+
+saved results/main.json

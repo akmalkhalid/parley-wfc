@@ -1,0 +1,8 @@
+Variant                         Play  1-reg    Fit    Fid         p    A12
+Full PARLEY                    100%   100%  0.921  0.914        --     --
+- Phase A (local repair)       100%   100%  0.922  0.906   6.6e-01   0.47
+- Phase B (connectivity)        60%     0%  0.763  0.960   1.4e-11   1.00
+- Phase C (bidding->random)    100%   100%  0.900  0.857   4.5e-04   0.75
+- Enemy bids (random enemy cells) 100%   100%  0.922  0.863   6.7e-01   0.47
+- Stage D (validity-preserving repair) 100%   100%  0.920  0.883   3.5e-01   0.53
+saved results/ablation.json

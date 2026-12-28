@@ -1,0 +1,4 @@
+Method              Fit   1-reg  Connect  Valid
+Vanilla WFC       0.634   100%    1.000  100%
+PARLEY (ours)     0.634   100%    1.000  100%
+saved results/maze.json

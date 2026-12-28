@@ -3,13 +3,17 @@
 Standard library only. Talks to any OpenAI-compatible server; nothing leaves the machine
 when that server is local (Magnitude: http://127.0.0.1:10100/inference/v1).
 
-    python run_llm.py --model NAME --pilot                       # 4 held-out drafts
+    python run_llm.py --model NAME --pilot                       # 8 held-out drafts
     python run_llm.py --model NAME                               # 30 drafts at 16x16, 10 at 32x32
 
 Each draft gives two rows in llm_runs.jsonl from one conversation:
   LLM-1      the first answer
   LLM-agent  a validator reports what is wrong and the model answers again, until the
-             level is valid or --rounds answers have been given
+             level is valid, --rounds answers have been given or --limit seconds have passed
+--mode grid: every answer is a whole level, and the model sees the conversation so far.
+--mode edit: every answer is a list of cell changes, applied to the current level; the model
+then sees the new level with row and column numbers.
+The request seed is --seed + 1000 * draft + round, so a repeated question can get a new answer.
 Resumable: finished drafts are skipped. drafts.json comes from llm_io.py --export.
 """
 import argparse
@@ -40,7 +44,13 @@ the example: every 2x2 block of cells should be a 2x2 block that occurs in the e
 Example of the style:
 {example}
 
-Answer only with JSON: {{"rows": [{S} strings of exactly {S} characters each]}}"""
+{form}"""
+FORM = {
+    "grid": 'Answer only with JSON: {{"rows": [{S} strings of exactly {S} characters each]}}',
+    "edit": 'You change the level step by step. Rows and columns are numbered from 0. Answer only with JSON:\n'
+            '{{"edits": [{{"row": r, "col": c, "tile": t}}, ...]}}, where t is the new character of that cell.\n'
+            'To join two regions, turn every wall on a path between them into floor. To remove a surplus P, K, D or E, '
+            'turn it into floor. You will see the result and can go on.'}
 
 
 def regions(rows):
@@ -63,6 +73,13 @@ def regions(rows):
     return sorted(out, key=len, reverse=True)
 
 
+def numbered(rows):
+    """The level with row and column numbers, one space between cells."""
+    n = len(rows)
+    return "\n".join(["     " + " ".join(f"{c:>2}" for c in range(n))]
+                     + [f"{r:>3}  " + " ".join(f" {x}" for x in rows[r]) for r in range(n)])
+
+
 def problems(rows, ne):
     """What the validator tells the model; empty when the level is valid."""
     out, reg = [], regions(rows)
@@ -74,6 +91,22 @@ def problems(rows, ne):
         if count[t] != want:
             out.append(f"there are {count[t]} {t}, not {want}")
     return out
+
+
+def apply_edits(text, rows):
+    """The level after the edits in an answer, or a message saying what is wrong with their form."""
+    try:
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+        ed = json.loads(text[text.index("{"):text.rindex("}") + 1])["edits"]
+        g = [list(x) for x in rows]
+        for e in ed:
+            r, c, t = e["row"], e["col"], e["tile"]
+            if not (0 <= r < len(g) and 0 <= c < len(g)) or t not in TILES or len(t) != 1:
+                return None, f"the edit {e} is outside the level or uses an unknown character"
+            g[r][c] = t
+    except (ValueError, KeyError, TypeError):
+        return None, 'the answer is not JSON of the form {"edits": [{"row": r, "col": c, "tile": t}, ...]}'
+    return ["".join(x) for x in g], None if ed else "there were no edits"
 
 
 def parse(text, S):
@@ -97,15 +130,19 @@ def parse(text, S):
     return rows, None
 
 
-def call(a, messages, S):
-    body = {"model": a.model, "messages": messages, "temperature": a.temperature, "seed": a.seed,
-            "max_tokens": a.max_tokens or 3 * S * S + 400}
+def call(a, messages, S, seed):
+    body = {"model": a.model, "messages": messages, "temperature": a.temperature, "seed": seed,
+            "max_tokens": a.max_tokens or 3 * S * S + 1000}
     body.update(json.loads(a.extra))
     if not a.free_text:
+        cell = {"type": "integer", "minimum": 0, "maximum": S - 1}
+        prop = {"rows": {"type": "array", "minItems": S, "maxItems": S,
+                         "items": {"type": "string", "pattern": "^[#.PKDE]{%d}$" % S}}} if a.mode == "grid" else {
+                "edits": {"type": "array", "minItems": 1, "maxItems": S * S // 4, "items": {
+                    "type": "object", "required": ["row", "col", "tile"], "additionalProperties": False,
+                    "properties": {"row": cell, "col": cell, "tile": {"type": "string", "enum": list(TILES)}}}}}
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "level", "strict": True, "schema": {
-            "type": "object", "required": ["rows"], "additionalProperties": False, "properties": {"rows": {
-                "type": "array", "minItems": S, "maxItems": S,
-                "items": {"type": "string", "pattern": "^[#.PKDE]{%d}$" % S}}}}}}
+            "type": "object", "required": list(prop), "additionalProperties": False, "properties": prop}}}
     req = urllib.request.Request(a.url.rstrip("/") + "/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     t0 = time.perf_counter()
@@ -122,13 +159,17 @@ def main():
     ap.add_argument("--sizes", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--seeds", type=int, default=30)
     ap.add_argument("--seeds32", type=int, default=10)
-    ap.add_argument("--rounds", type=int, default=8)
-    ap.add_argument("--temperature", type=float, default=0.0)
+    ap.add_argument("--mode", choices=["grid", "edit"], default="edit")
+    ap.add_argument("--rounds", type=int, default=20)
+    ap.add_argument("--limit", type=float, default=300, help="seconds per draft; no new answer is asked for after it")
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--label", default="", help="name of this setting, part of the resume key")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-tokens", type=int)
     ap.add_argument("--timeout", type=float, default=900)
     ap.add_argument("--extra", default="{}", help="JSON merged into each request, e.g. to turn reasoning off")
-    ap.add_argument("--pilot", action="store_true", help="only the 4 pilot drafts, written to llm_pilot.jsonl")
+    ap.add_argument("--pilot", action="store_true", help="only the 8 pilot drafts, written to llm_pilot.jsonl")
+    ap.add_argument("--no-warmup", action="store_true")
     ap.add_argument("--free-text", action="store_true", help="do not send a JSON schema")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -138,36 +179,49 @@ def main():
     done = set()
     if os.path.exists(a.out):
         with open(a.out) as fh:
-            done = {(r["model"], r["size"], r["seed"]) for r in map(json.loads, fh)}
+            done = {(r["model"], r["label"], r["size"], r["seed"]) for r in map(json.loads, fh)}
+    if not a.no_warmup:                          # load the model before anything is timed
+        call(a, [{"role": "user", "content": "Say hello."}], 4, 0)
     for d in data["drafts"]:
         S, s, ne = d["size"], d["seed"], d["n_enemies"]
         wanted = s >= 9000 if a.pilot else s < (a.seeds32 if S >= 32 else a.seeds)
-        if S not in a.sizes or not wanted or (a.model, S, s) in done:
+        if S not in a.sizes or not wanted or (a.model, a.label, S, s) in done:
             continue
-        msg = [{"role": "system", "content": SYSTEM.format(ne=ne, S=S, example="\n".join(data["example"]))},
-               {"role": "user", "content": "Repair this level:\n" + "\n".join(d["rows"])}]
-        rounds, last = [], None
+        msg = [{"role": "system", "content": SYSTEM.format(ne=ne, S=S, example="\n".join(data["example"]),
+                                                             form=FORM[a.mode].format(S=S))}]
+        edit, now = a.mode == "edit", d["rows"]
+        ask = {"role": "user", "content": "Repair this level:\n" + (numbered(now) if edit else "\n".join(now))
+               + "\nIt is not valid yet: " + ". ".join(problems(now, ne)) + "."}
+        msg.append(ask)
+        rounds, t0 = [], time.perf_counter()
         for k in range(a.rounds):
             try:
-                text, fin, usage, sec = call(a, msg, S)
+                text, fin, usage, sec = call(a, msg, S, a.seed + 1000 * s + k)
             except urllib.error.HTTPError as e:
                 sys.exit(f"server answered {e.code}: {e.read()[:500]!r}")
-            rows, bad = parse(text, S)
-            why = [bad] if bad else problems(rows, ne)
-            last = rows or last
+            rows, bad = apply_edits(text, now) if edit else parse(text, S)
+            now = rows or now
+            why = ([bad] if bad else []) + (problems(now, ne) if edit or not bad else [])
             rounds.append({"time": sec, "rows": rows, "problems": why, "finish": fin, "usage": usage,
                            "raw": None if rows else text[:4000]})
-            if not why:
+            if (rows and not problems(rows, ne)) or time.perf_counter() - t0 > a.limit:
                 break
-            msg = msg[:2] + [{"role": "assistant", "content": text},
-                             {"role": "user", "content": "The level is not valid yet: " + ". ".join(why)
-                              + ".\nAnswer with the whole corrected level in the same JSON form."}]
+            if edit:
+                msg[1:] = [{"role": "user", "content": "This is the level after your changes so far:\n" + numbered(now)
+                            + "\nIt is not valid yet: " + ". ".join(why) + ".\nAnswer with the next changes."}]
+            else:
+                msg += [{"role": "assistant", "content": text},
+                        {"role": "user", "content": "The level is not valid yet: " + ". ".join(why)
+                         + ".\nAnswer with the whole corrected level in the same JSON form."}]
         with open(a.out, "a") as fh:
-            fh.write(json.dumps({"model": a.model, "size": S, "seed": s, "n_enemies": ne, "rounds": rounds,
+            fh.write(json.dumps({"model": a.model, "label": a.label, "mode": a.mode, "size": S, "seed": s, "n_enemies": ne, "rounds": rounds,
                                  "temperature": a.temperature, "llm_seed": a.seed, "schema": not a.free_text, "extra": a.extra,
                                  "host": platform.platform()}) + "\n")
-        print(f"{S:>3} {s:>3} first {'valid' if not rounds[0]['problems'] else 'invalid':<8} "
-              f"after {len(rounds)} answers {'valid' if not rounds[-1]['problems'] else 'invalid':<8} "
+        def state(r):
+            return "valid" if r["rows"] and not problems(r["rows"], ne) else "invalid"
+        diff = sum((x == "#") != (y == "#") for p, q in zip(now, d["rows"]) for x, y in zip(p, q))
+        print(f"{S:>3} {s:>4} first {state(rounds[0]):<8} after {len(rounds):>2} answers {state(rounds[-1]):<8} "
+              f"changed {diff:>4}  left: {'; '.join(problems(now, ne))[:90] or 'nothing'}  "
               f"{sum(r['time'] for r in rounds):7.1f} s", flush=True)
 
 

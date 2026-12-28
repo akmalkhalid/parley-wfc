@@ -1,0 +1,16 @@
+PASS per-seed re-run matches results/main.json: Vanilla WFC
+PASS per-seed re-run matches results/main.json: Constrained WFC
+PASS per-seed re-run matches results/main.json: PARLEY (ours)
+PASS Evolutionary WFC: 30 seeds present
+PASS Random search: 30 seeds present
+PASS PARLEY playable 100% (main, tau=2)
+PASS PARLEY playable 100% (second input example)
+PASS PARLEY playable 100% at every tau
+PASS PARLEY playable 100% at every size
+PASS Full PARLEY playable 100% (ablation, tau=0)
+PASS Removing Phase B breaks playability
+PASS Maze: PARLEY valid 100%
+PASS PARLEY beats every baseline on fitness (Holm p<0.05)
+
+13/13 checks passed
+wrote journal/wp2/zelda/BASELINE_RECORD.md and journal/wp2/zelda/results/baseline_record.json

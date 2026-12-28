@@ -1,6 +1,6 @@
 """WP3b, local LLM baseline: write the drafts for run_llm.py and score its answers.
 
-    python journal/wp3/llm/llm_io.py --export     # drafts.json (30 at 16x16, 10 at 32x32, 4 pilot drafts)
+    python journal/wp3/llm/llm_io.py --export     # drafts.json (30 at 16x16, 10 at 32x32, 8 pilot drafts)
     python journal/wp3/llm/llm_io.py              # adds LLM-1 and LLM-agent rows to ../results/wp3b_runs.jsonl
 Scoring uses the same measure() as every other method; the model's own validator is not trusted.
 """
@@ -25,7 +25,7 @@ def text(g):
 def export():
     out = []
     test = [(S, s) for S, n in ((16, 30), (32, 10)) for s in range(n)]
-    pilot = [(16, 9000), (16, 9001), (16, 9002), (32, 9000)]      # never scored; for choosing settings
+    pilot = [(16, 9000 + i) for i in range(6)] + [(32, 9000), (32, 9001)]      # never scored; for choosing settings
     for S, s in test + pilot:
         d = get_draft(S, s)
         base = AGENT.generate(S, S, np.random.default_rng(1000 + s), init_grid=d, temp=0.0)[0]

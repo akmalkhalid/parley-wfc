@@ -1,0 +1,38 @@
+{
+  "Full PARLEY": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fidelity": 0.9136296296296297,
+    "fitness_mean": 0.9206111083149541
+  },
+  "- Phase A (local repair)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fidelity": 0.9060740740740741,
+    "fitness_mean": 0.9222888440648914
+  },
+  "- Phase B (connectivity)": {
+    "playable": 0.6,
+    "single_region": 0.0,
+    "fidelity": 0.9598518518518517,
+    "fitness_mean": 0.7627819651590351
+  },
+  "- Phase C (bidding->random)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fidelity": 0.8568888888888888,
+    "fitness_mean": 0.8998283784319894
+  },
+  "- Enemy bids (random enemy cells)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fidelity": 0.8628148148148147,
+    "fitness_mean": 0.9218402900043504
+  },
+  "- Stage D (validity-preserving repair)": {
+    "playable": 1.0,
+    "single_region": 1.0,
+    "fidelity": 0.8834074074074074,
+    "fitness_mean": 0.9204073069258935
+  }
+}
